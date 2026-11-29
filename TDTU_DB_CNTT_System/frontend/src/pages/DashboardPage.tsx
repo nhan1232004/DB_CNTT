@@ -164,6 +164,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
   const [loading, setLoading] = React.useState(true);
   const [activeTabSection, setActiveTabSection] = React.useState('all'); // 'all' | 'overview' | 'academic'
   const [declaration, setDeclaration] = React.useState(null);
+  const [deadlineTick, setDeadlineTick] = React.useState(0);
 
   // Bộ lọc dữ liệu biểu đồ & Quản lý biểu đồ (Item 13)
   const [chartMajorFilter, setChartMajorFilter] = React.useState('ALL');
@@ -244,6 +245,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
   React.useEffect(() => {
     loadData();
     const handleUpdate = () => loadData();
+    const handleDeadlineUpdate = () => setDeadlineTick(t => t + 1);
 
     window.addEventListener('tdtu_data_updated', handleUpdate);
     window.addEventListener('tdtu_declarations_updated', handleUpdate);
@@ -252,6 +254,9 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
     window.addEventListener('tdtu_certs_updated', handleUpdate);
     window.addEventListener('tdtu_cv_updated', handleUpdate);
     window.addEventListener('tdtu_semester_changed', handleUpdate);
+    window.addEventListener('tdtu_deadlines_updated', handleDeadlineUpdate);
+    window.addEventListener('tdtu_semester_deadline_updated', handleDeadlineUpdate);
+    window.addEventListener('tdtu_semesters_updated', handleDeadlineUpdate);
     window.addEventListener('storage', handleUpdate);
 
     let bc = null;
@@ -259,6 +264,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
       bc = new BroadcastChannel('tdtu_realtime_sync');
       bc.onmessage = () => {
         handleUpdate();
+        handleDeadlineUpdate();
       };
     } catch {}
 
@@ -273,6 +279,9 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
       window.removeEventListener('tdtu_certs_updated', handleUpdate);
       window.removeEventListener('tdtu_cv_updated', handleUpdate);
       window.removeEventListener('tdtu_semester_changed', handleUpdate);
+      window.removeEventListener('tdtu_deadlines_updated', handleDeadlineUpdate);
+      window.removeEventListener('tdtu_semester_deadline_updated', handleDeadlineUpdate);
+      window.removeEventListener('tdtu_semesters_updated', handleDeadlineUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
   }, [loadData]);
@@ -282,6 +291,38 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
     if (!isStudent) return null;
     return liveStudents.find(s => String(s.mssv || s.studentId).toUpperCase() === studentId) || null;
   }, [isStudent, liveStudents, studentId]);
+
+  // Nhắc nhở hạn sự kiện / việc cần làm gần nhất dành cho Sinh viên trong kỳ (text thuần túy màu đỏ)
+  const studentReminder = React.useMemo(() => {
+    if (!isStudent || !isEnrolledStudent || !window.ApiClient?.getNextStudentReminder) return null;
+    const hasDeclaration = Boolean(
+      declaration?.companyName ||
+      declaration?.internshipStatus === 'has_company' ||
+      declaration?.internshipStatus === 'need_support' ||
+      myStudentRecord?.status === 'Có doanh nghiệp' ||
+      myStudentRecord?.status === 'has_company'
+    );
+    const myCerts = (Array.isArray(allCerts) ? allCerts : []).filter(
+      c => String(c.studentId || c.mssv || '').toUpperCase() === studentId
+    );
+    const hasCertificate = myCerts.some(c => String(c.status || '').toLowerCase() !== 'từ chối');
+    const hasConfirmedCompany = Boolean(
+      declaration?.internshipStatus === 'has_company' ||
+      myStudentRecord?.status === 'Có doanh nghiệp' ||
+      myStudentRecord?.status === 'has_company'
+    );
+    const hasApprovedCert = myCerts.some(c => {
+      const st = String(c.status || '').toLowerCase();
+      return Boolean(c.verified) || st.includes('đạt') || st.includes('duyệt');
+    });
+
+    return window.ApiClient.getNextStudentReminder(activeSemester, {
+      hasDeclaration,
+      hasCertificate,
+      hasConfirmedCompany,
+      hasApprovedCert
+    });
+  }, [isStudent, isEnrolledStudent, activeSemester, declaration, myStudentRecord, allCerts, studentId, deadlineTick]);
 
   // Áp dụng bộ lọc ngành / môn học cho các biểu đồ
   const filteredStudentsForCharts = React.useMemo(() => {
@@ -713,6 +754,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
           <p className="text-[13.5px] text-[#4b5563] mt-0.5">
             Dữ liệu đồng bộ thời gian thực từ danh sách sinh viên ({totalStudents} sinh viên)
           </p>
+          {isStudent && isEnrolledStudent && studentReminder?.message && (
+            <div className="text-[13px] font-bold text-[#dc2626] mt-1.5 leading-snug">
+              {studentReminder.message}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">

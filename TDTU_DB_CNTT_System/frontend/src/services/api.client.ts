@@ -5070,6 +5070,89 @@ class ApiClient {
     };
   }
 
+  static getNextStudentReminder(
+    semesterId: any = null,
+    statusFlags: {
+      hasDeclaration?: boolean;
+      hasCertificate?: boolean;
+      hasConfirmedCompany?: boolean;
+      hasApprovedCert?: boolean;
+    } = {}
+  ) {
+    const dl = this.getSystemDeadlines(semesterId);
+    if (!dl) return null;
+
+    const formatDateVn = (targetEnd: Date | undefined, raw: string) => {
+      if (targetEnd instanceof Date && !isNaN(targetEnd.getTime())) {
+        const dd = String(targetEnd.getDate()).padStart(2, '0');
+        const mm = String(targetEnd.getMonth() + 1).padStart(2, '0');
+        const yyyy = targetEnd.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return String(raw || '').trim();
+    };
+
+    const milestones = [
+      { key: 'declaration', label: 'Nộp khai báo nơi thực tập', date: dl.declarationDeadline, done: Boolean(statusFlags.hasDeclaration) },
+      { key: 'cert', label: 'Nộp chứng chỉ ngoại ngữ', date: dl.certDeadline, done: Boolean(statusFlags.hasCertificate) },
+      {
+        key: 'review',
+        label: 'Hoàn thiện & thẩm định hồ sơ thực tập',
+        date: dl.reviewDeadline,
+        done: Boolean(statusFlags.hasConfirmedCompany && statusFlags.hasApprovedCert)
+      },
+      { key: 'report', label: 'Nộp báo cáo tổng kết thực tập', date: dl.reportDeadline, done: false }
+    ]
+      .filter(m => Boolean(m.date))
+      .map(m => {
+        const info = this.calculateDaysRemaining(m.date);
+        if (!info || !info.targetEnd) return null;
+        return {
+          ...m,
+          days: info.days,
+          isExpired: Boolean(info.isExpired),
+          isToday: Boolean(info.isToday),
+          dateText: formatDateVn(info.targetEnd, m.date)
+        };
+      })
+      .filter(Boolean) as Array<{
+        key: string;
+        label: string;
+        date: string;
+        done: boolean;
+        days: number;
+        isExpired: boolean;
+        isToday: boolean;
+        dateText: string;
+      }>;
+
+    if (milestones.length === 0) return null;
+
+    const pendingUpcoming = milestones.filter(m => !m.done && !m.isExpired).sort((a, b) => a.days - b.days);
+    const pendingOverdue = milestones.filter(m => !m.done && m.isExpired).sort((a, b) => b.days - a.days);
+    const anyUpcoming = milestones.filter(m => !m.isExpired).sort((a, b) => a.days - b.days);
+    const anyLatest = [...milestones].sort((a, b) => b.days - a.days);
+
+    const chosen = pendingUpcoming[0] || pendingOverdue[0] || anyUpcoming[0] || anyLatest[0];
+    if (!chosen) return null;
+
+    let countdownText = '';
+    if (chosen.days > 0) {
+      countdownText = `Còn ${chosen.days} ngày`;
+    } else if (chosen.days === 0) {
+      countdownText = 'Hôm nay là hạn cuối';
+    } else {
+      countdownText = `Đã quá hạn ${Math.abs(chosen.days)} ngày`;
+    }
+
+    const message = `Nhắc hạn: ${chosen.label} — ${countdownText} (Hạn chót: ${chosen.dateText})`;
+    return {
+      ...chosen,
+      countdownText,
+      message
+    };
+  }
+
   static saveSystemDeadlines(deadlines: any) {
     const semId = deadlines.id || deadlines.semesterId || localStorage.getItem('tdtu_active_semester') || 'hk1_2026_2027';
     const nowIso = new Date().toISOString();
