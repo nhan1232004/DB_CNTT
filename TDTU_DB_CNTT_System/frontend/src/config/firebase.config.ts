@@ -5,7 +5,7 @@
     appId: "1:994043078937:web:c0f5d999d4580ac1377d88",
     storageBucket: "dashboard-39cf8.firebasestorage.app",
     apiKey: "AIzaSyDOv1gI7x-9ljsrabTCH6qnsmXtteEtMO0",
-    authDomain: "dashboard-39cf8.firebaseapp.com",
+    authDomain: "fit.jobnet.com.vn",
     messagingSenderId: "994043078937",
     measurementId: "G-QR34BV0C0X"
   };
