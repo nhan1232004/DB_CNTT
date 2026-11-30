@@ -1,0 +1,33 @@
+/* DB_CNTT Responsive Foundation — mobile-first overrides
+   Desktop styles and print layouts remain unchanged above 1023px. */
+:root { --mobile-header-height: 56px; --mobile-nav-height: 64px; }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.touch-target { min-height: 44px; min-width: 44px; }
+.scroll-shadow-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media screen and (max-width: 767px) {
+  :root { --font-h1: 20px; --font-h2: 17px; --font-h3: 14.5px; }
+  p, .prose p, .body-content, .body-desc, .paragraph, .content-text { text-align: left !important; text-justify: auto !important; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea { font-size: 16px !important; }
+  button, [role="button"], select, input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+  button:not(.icon-only) { min-height: 44px; }
+  .ds-card { padding: 16px !important; }
+  .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+  .scroll-shadow-x { position: relative; }
+  table { max-width: 100%; }
+  /* Avoid page-level horizontal overflow from legacy fixed-width elements. */
+  #root, #root > div, main { min-width: 0; max-width: 100vw; }
+  [class*="min-w-[1200px]"], [class*="min-w-[1280px]"], [class*="min-w-[1150px]"], [class*="min-w-[1100px]"] { max-width: 100%; }
+}
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  body { overflow-x: hidden; }
+  #root, #root > div, main { min-width: 0; max-width: 100vw; }
+  .scroll-shadow-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media screen and (max-width: 1023px) {
+  .touch-target { min-height: 44px; min-width: 44px; }
+}
+@media print {
+  .safe-bottom, .touch-target, .scroll-shadow-x { padding: 0 !important; }
+}
