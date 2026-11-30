@@ -371,13 +371,13 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#4b5563] whitespace-nowrap">Học kỳ:</span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <span className="text-xs font-bold text-[#4b5563] whitespace-nowrap shrink-0">Học kỳ:</span>
             <select
               value={currentSemester}
               onChange={handleSemesterSelect}
-              className="px-3 py-2 bg-white text-[#003087] border border-[#cbd5e1] rounded-xl text-xs font-bold shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#003087]"
+              className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 bg-white text-[#003087] border border-[#cbd5e1] rounded-xl text-xs font-bold shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#003087]"
             >
               {semestersList.map(s => (
                 <option key={s.id} value={s.id}>
@@ -391,9 +391,9 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
             type="button"
             onClick={() => loadData(currentSemester)}
             disabled={loading}
-            className="px-4 py-2 bg-white hover:bg-[#f8fafc] text-[#003087] border border-[#e5e7eb] text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2 bg-white hover:bg-[#f8fafc] text-[#003087] border border-[#e5e7eb] text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <svg className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-4 h-4 shrink-0 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span>{loading ? 'Đang đồng bộ...' : 'Làm mới dữ liệu'}</span>
@@ -401,11 +401,11 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
         </div>
       </div>
 
-      {/* 4 Thẻ Thống kê nhanh (KPIs) - Lớn, rõ ràng, không có ô icon rỗng */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 Thẻ Thống kê nhanh (KPIs) - Snap vuốt ngang trên mobile (<640px), Grid 2/4 cột trên sm/lg */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 no-scrollbar">
 
         {/* Card 1: Tổng hồ sơ đã nộp */}
-        <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between">
+        <div className="min-w-[78%] sm:min-w-0 snap-start p-4 sm:p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between shrink-0">
           <div className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">
             Tổng chứng chỉ nộp
           </div>
@@ -415,7 +415,7 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
         </div>
 
         {/* Card 2: Đạt chuẩn tốt nghiệp (B1+) */}
-        <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between">
+        <div className="min-w-[78%] sm:min-w-0 snap-start p-4 sm:p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between shrink-0">
           <div className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">
             Đạt chuẩn Tốt nghiệp (B1+)
           </div>
@@ -425,10 +425,10 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
         </div>
 
         {/* Card 3: Chưa có chứng chỉ tiếng Anh - Tính chuẩn xác theo số lượng thực tế toàn khóa */}
-        <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between">
-          <div className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider flex items-center justify-between">
+        <div className="min-w-[82%] sm:min-w-0 snap-start p-4 sm:p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between shrink-0">
+          <div className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider flex items-center justify-between gap-2">
             <span>Chưa có chứng chỉ tiếng Anh</span>
-            <span className="text-[11px] font-bold text-[#dc2626] bg-[#fef2f2] px-2 py-0.5 rounded-full border border-[#fecaca]">
+            <span className="text-[11px] font-bold text-[#dc2626] bg-[#fef2f2] px-2 py-0.5 rounded-full border border-[#fecaca] shrink-0">
               {totalEffectiveStudents > 0 ? Math.round((unsubmittedCount / totalEffectiveStudents) * 100) : 0}%
             </span>
           </div>
@@ -441,7 +441,7 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
         </div>
 
         {/* Card 4: Cơ cấu loại chứng chỉ */}
-        <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between">
+        <div className="min-w-[85%] sm:min-w-0 snap-start p-4 sm:p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-xs flex flex-col justify-between shrink-0">
           <div className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider mb-2 flex items-center justify-between">
             <span>Cơ cấu chứng chỉ</span>
             <span className="text-[11.5px] text-[#003087] font-bold">Top phổ biến</span>
@@ -546,13 +546,13 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
       </div>
 
       {/* Bảng Dữ liệu Scope All Toàn khoa */}
-      <div className="bg-white  rounded-xl border border-[#e5e7eb]  shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#e5e7eb]  flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-[#1f2937] ">
+      <div className="bg-white rounded-xl border border-[#e5e7eb] shadow-xs overflow-hidden min-w-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-bold text-[#1f2937]">
               Bảng Tổng hợp Chứng chỉ Sinh viên Toàn khoa
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff]  text-[#003087] ">
+            <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087]">
               {filteredCerts.length} bản ghi
             </span>
           </div>
@@ -575,8 +575,89 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
             <p className="text-[13.5px] text-[#4b5563] mt-1">Hãy thử thay đổi từ khóa tìm kiếm hoặc làm mới bộ lọc.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] text-[#1f2937] table-fixed min-w-[1150px]">
+          <>
+            {/* Mobile Card List (< 768px) */}
+            <div className="md:hidden divide-y divide-[#e2e8f0]">
+              {paginatedCerts.map((cert, index) => {
+                if (!cert) return null;
+                const driveUrl = cert.driveLink || cert.proofData || '';
+                const hasDrive = driveUrl && (String(driveUrl).startsWith('http://') || String(driveUrl).startsWith('https://'));
+                const certLevel = String(cert.level || 'B1').toUpperCase();
+                const isPass = ['B1', 'B2', 'C1', 'C2'].includes(certLevel);
+                const certNameUpper = String(cert.name || '').toUpperCase();
+                const certConfig = ENGLISH_CERTIFICATES.find(c =>
+                  (c.key && certNameUpper.includes(c.key)) ||
+                  (c.name && c.name.toUpperCase() === certNameUpper)
+                );
+                const certColorClass = certConfig ? certConfig.color : 'bg-[#f8fafc] text-[#1f2937] border-[#e5e7eb]';
+
+                return (
+                  <div key={`m-cert-${cert.id || index}`} className="p-4 space-y-2.5 bg-white">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-[#1f2937] text-[14.5px] leading-snug">
+                          {String(cert.studentName || 'Sinh viên TDTU')}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5 text-[12px]">
+                          <span className="font-mono font-bold text-[#003087]">
+                            {String(cert.studentId || cert.mssv || '')}
+                          </span>
+                          {cert.className && (
+                            <span className="text-[#4b5563] px-1.5 py-0.5 rounded bg-[#f1f5f9]">
+                              Lớp {String(cert.className)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-extrabold shrink-0 ${
+                        isPass
+                          ? 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
+                          : 'bg-[#f8fafc] text-[#1f2937] border border-[#e5e7eb]'
+                      }`}>
+                        {String(cert.level || 'B1')}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`px-2.5 py-1 rounded-lg text-[12.5px] font-bold border ${certColorClass}`}>
+                        {String(cert.name || 'Chứng chỉ')}
+                      </span>
+                      <span className="text-[14px] font-black text-[#1f2937] font-mono bg-[#f8fafc] px-2.5 py-1 rounded-lg border border-[#e2e8f0]">
+                        Điểm: {typeof cert.score === 'object' ? JSON.stringify(cert.score) : String(cert.score ?? '—')}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                        Đã cam đoan
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[12px] text-[#4b5563]">
+                      <span>Thi: <strong className="font-mono text-[#1f2937]">{formatDateForDisplay(cert.examDate)}</strong></span>
+                      <span>Cấp: <strong className="font-mono text-[#1f2937]">{formatDateForDisplay(cert.issueDate || cert.examDate)}</strong></span>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {hasDrive ? (
+                        <a
+                          href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(driveUrl) : driveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-[42px] px-3 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[12.5px] font-bold transition inline-flex items-center justify-center gap-1.5 shadow-xs"
+                        >
+                          <span>Mở Google Drive minh chứng</span>
+                          <span>↗</span>
+                        </a>
+                      ) : (
+                        <span className="text-[12px] text-[#64748b] italic">Chưa có liên kết minh chứng</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop Table View (md+) */}
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+              <table className="w-full text-left text-[14px] text-[#1f2937] table-fixed min-w-[1150px]">
               <thead className="bg-[#f8fafc] text-[13.5px] font-bold uppercase text-[#1f2937] border-b border-[#e5e7eb]">
                 <tr>
                   <th className="py-4 px-4 w-16 text-center">STT</th>
@@ -708,14 +789,15 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
                   );
                 })}
               </tbody>
-            </table>
-          </div>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Table Footer with Pagination matching FRONTEND_SPEC.md */}
         {!loading && filteredCerts.length > 0 && (
-          <div className="px-5 py-3.5 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748b]">
-            <div className="flex items-center gap-3">
+          <div className="px-4 sm:px-5 py-3.5 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748b]">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
               <span>
                 Hiển thị <strong className="text-[#0f172a] font-bold">{totalItems === 0 ? 0 : startIndex + 1}–{endIndex}</strong> / <strong className="text-[#0f172a] font-bold">{totalItems}</strong> chứng chỉ
               </span>
@@ -738,7 +820,7 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 type="button"
                 disabled={currentPage <= 1}
@@ -801,13 +883,13 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
 
       {/* Modal Xem chi tiết hồ sơ chứng chỉ sinh viên (Thẩm tra Read-only) */}
       {selectedProofModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-6xl xl:max-w-7xl w-[95vw] border border-[#cbd5e1] shadow-2xl p-8 space-y-6">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl sm:max-w-6xl xl:max-w-7xl w-full sm:w-[95vw] border border-[#cbd5e1] shadow-2xl p-4 sm:p-8 space-y-5 sm:space-y-6 max-h-[94dvh] overflow-y-auto safe-bottom">
 
-            <div className="flex items-center justify-between pb-3 border-b border-[#e5e7eb] ">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb] ">
+              <div className="flex items-center gap-2 min-w-0">
 
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-[#1f2937] ">
                     Chi tiết Hồ sơ Chứng chỉ Tiếng Anh
                   </h3>
@@ -819,14 +901,14 @@ const ScopeAllCertificatesView = ({ currentUser, activeSemester = 'hk1_2026_2027
               <button
                 type="button"
                 onClick={() => setSelectedProofModal(null)}
-                className="text-[#1f2937] hover:text-[#1f2937]  text-lg font-bold"
+                className="text-[#1f2937] hover:text-[#1f2937] p-1 text-lg font-bold shrink-0 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#f8fafc]  border border-[#e5e7eb] ">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb]">
                 <div>
                   <span className="text-[#1f2937] block text-[10.5px]">Sinh viên:</span>
                   <strong className="text-[#1f2937] ">{selectedProofModal.studentName}</strong>
@@ -1196,9 +1278,9 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
         <button
           type="button"
           onClick={handleOpenAddModal}
-          className="px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+          className="w-full sm:w-auto px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
           </svg>
           <span>{certs.length > 0 ? 'Khai báo chứng chỉ mới (Thay thế)' : 'Khai báo chứng chỉ mới'}</span>
@@ -1223,10 +1305,10 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
       )}
 
       {/* Hero Overview Card (Chuẩn nhận diện TDTU - FRONTEND_SPEC.md) */}
-      <div className="p-6 rounded-xl bg-white border border-[#e2e8f0] shadow-sm relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-xl md:text-2xl font-bold text-[#0f172a]">
+      <div className="p-4 sm:p-6 rounded-xl bg-white border border-[#e2e8f0] shadow-sm relative overflow-hidden">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-2 min-w-0">
+            <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#0f172a] break-words">
               Sinh viên: {studentName} <span className="font-mono text-[#003087]">({studentId})</span>
             </h2>
             <div className="text-xs text-[#64748b] max-w-2xl leading-relaxed flex items-center gap-2 flex-wrap">
@@ -1236,7 +1318,7 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
             </div>
           </div>
 
-          <div className="flex items-center gap-4 border-t md:border-t-0 md:border-l border-[#e2e8f0] pt-4 md:pt-0 md:pl-6 shrink-0">
+          <div className="flex items-center justify-around md:justify-end gap-4 border-t md:border-t-0 md:border-l border-[#e2e8f0] pt-4 md:pt-0 md:pl-6 shrink-0">
             <div className="text-center px-2">
               <div className="text-2xl font-bold text-[#003087] font-mono">
                 {totalCerts}
@@ -1330,8 +1412,78 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#1f2937] ">
+          <>
+            {/* Mobile Card List (< 768px) */}
+            <div className="md:hidden divide-y divide-[#e5e7eb]">
+              {paginatedCerts.map((c, index) => {
+                if (!c) return null;
+                const driveUrl = c.driveLink || c.proofData || '';
+                const hasDrive = driveUrl && (String(driveUrl).startsWith('http://') || String(driveUrl).startsWith('https://'));
+                const certNameUpper = String(c.name || '').toUpperCase();
+                const certConfig = ENGLISH_CERTIFICATES.find(ec =>
+                  (ec.key && certNameUpper.includes(ec.key)) ||
+                  (ec.name && ec.name.toUpperCase() === certNameUpper)
+                );
+                const certColorClass = certConfig ? certConfig.color : 'bg-[#f8fafc] text-[#1f2937] border-[#e5e7eb]';
+
+                return (
+                  <div key={`m-mycert-${c.id || index}`} className="p-4 space-y-2.5 bg-white">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border ${certColorClass}`}>
+                        {c.name}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[14px] font-black text-[#1f2937] font-mono">{c.score}</span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-extrabold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                          {c.level || 'B1'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[12px] text-[#4b5563]">
+                      <span>Ngày thi: <strong className="font-mono text-[#1f2937]">{formatDateForDisplay(c.examDate)}</strong></span>
+                      <span>Ngày cấp: <strong className="font-mono text-[#1f2937]">{formatDateForDisplay(c.issueDate || c.examDate)}</strong></span>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {hasDrive ? (
+                        <a
+                          href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(driveUrl) : driveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-[42px] px-3 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[12px] font-bold transition inline-flex items-center justify-center gap-1.5 shadow-xs"
+                        >
+                          <span>Mở Google Drive</span>
+                          <span>↗</span>
+                        </a>
+                      ) : (
+                        <span className="flex-1 text-[11.5px] text-[#64748b] italic">Chưa có liên kết Drive</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditModal(c)}
+                        title="Chỉnh sửa thông tin chứng chỉ"
+                        className="min-h-[42px] px-3 py-2 rounded-xl text-[#003087] bg-[#ebf3ff] hover:bg-[#dbeafe] border border-[#bfdbfe] text-[12px] font-bold cursor-pointer"
+                      >
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCert(c.id, c.name)}
+                        title="Xóa chứng chỉ này"
+                        className="min-h-[42px] px-3 py-2 rounded-xl text-[#dc2626] bg-[#fef2f2] hover:bg-[#fee2e2] border border-[#fecaca] text-[12px] font-bold cursor-pointer"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop Table View (md+) */}
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+              <table className="w-full text-left text-xs text-[#1f2937] ">
               <thead className="bg-[#f8fafc]  text-[11px] font-bold uppercase text-[#1f2937]  border-b border-[#e5e7eb] ">
                 <tr>
                   <th className="py-3 px-4 w-12 text-center">STT</th>
@@ -1447,14 +1599,15 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
                   );
                 })}
               </tbody>
-            </table>
-          </div>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Table Footer with Pagination for Student */}
         {!loading && certs.length > 0 && (
-          <div className="p-4 border-t border-[#e5e7eb]  flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#1f2937]">
-            <div className="flex items-center gap-3">
+          <div className="p-3.5 sm:p-4 border-t border-[#e5e7eb] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#1f2937]">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
               <span>
                 Hiển thị <strong>{totalItems === 0 ? 0 : startIndex + 1}–{endIndex}</strong> trên tổng số <strong>{totalItems}</strong> chứng chỉ
               </span>
@@ -1476,7 +1629,7 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 type="button"
                 disabled={currentPage <= 1}
@@ -1539,8 +1692,8 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
 
       {/* Modal Thêm mới / Chỉnh sửa Chứng chỉ tiếng Anh */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-5xl w-[94vw] border border-[#cbd5e1] shadow-2xl p-8 space-y-6 max-h-[94vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl sm:max-w-5xl w-full sm:w-[94vw] border border-[#cbd5e1] shadow-2xl p-4 sm:p-8 space-y-5 sm:space-y-6 max-h-[94dvh] overflow-y-auto safe-bottom">
 
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[#e5e7eb] ">
@@ -1720,19 +1873,19 @@ const StudentPersonalCertificatesView = ({ currentUser, activeSemester = 'hk1_20
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="flex items-center justify-end pt-3 border-t border-[#e5e7eb]">
-                <div className="flex items-center gap-3">
+              <div className="pt-3 border-t border-[#e5e7eb]">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 min-w-[110px] border border-[#e5e7eb] hover:bg-[#f8fafc] rounded-lg font-bold text-[12.5px] text-[#1f2937] cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto px-5 py-2.5 border border-[#e5e7eb] hover:bg-[#f8fafc] rounded-lg font-bold text-[12.5px] text-[#1f2937] cursor-pointer"
                   >
                     Hủy bỏ
                   </button>
                   <button
                     type="submit"
                     disabled={saving || !formData.commitment}
-                    className={`px-6 py-2.5 min-w-[160px] text-white rounded-lg font-bold text-[12.5px] shadow-sm transition cursor-pointer whitespace-nowrap ${saving || !formData.commitment
+                    className={`w-full sm:w-auto px-6 py-2.5 text-white rounded-lg font-bold text-[12.5px] shadow-sm transition cursor-pointer ${saving || !formData.commitment
                       ? 'bg-slate-400 cursor-not-allowed'
                       : 'bg-[#003087] hover:bg-[#002266]'
                       }`}

@@ -462,7 +462,7 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
 
             return (
               <>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="text-[13.5px] font-bold text-[#4b5563] uppercase tracking-wider">Tình trạng hồ sơ</span>
                   <span className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] border ${badgeClass}`}>
                     {badgeLabel}
@@ -510,15 +510,15 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
 
       {/* Stepper Card: Tiến trình hồ sơ (Chỉ hiển thị khi là sinh viên trong kỳ) */}
       {isEnrolledStudent && (
-        <div className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 className="font-bold text-[#1f2937] text-[17px]">Tiến trình hồ sơ</h3>
             <span className="text-[14px] font-bold text-[#003087]">
               {declaration ? (certs.length > 0 ? 'Hoàn thành 4/4 bước' : 'Hoàn thành 3/4 bước') : 'Đang xử lý 2/4 bước'}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-[#003087] text-white flex items-center justify-center font-bold text-sm shrink-0 border border-[#003087] shadow-xs">
                 <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -665,11 +665,22 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
         {/* Khung Review CV trực tiếp của sinh viên - Tự động hiển thị tinh gọn, không nút trùng lặp */}
         {cvLink && (
           <div className="mt-4 pt-4 border-t border-[#e5e7eb] space-y-3 animate-fadeIn">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-              <span className="text-[13.5px] font-bold text-[#003087]">
-                Xem trước CV trực tuyến
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span className="text-[13.5px] font-bold text-[#003087]">
+                  Xem trước CV trực tuyến
+                </span>
+              </div>
+              <a
+                href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(cvLink) : cvLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#ebf3ff] hover:bg-[#dbeafe] text-[#003087] border border-[#bfdbfe] text-[12px] font-bold inline-flex items-center gap-1 transition"
+              >
+                <span>Mở CV toàn màn hình</span>
+                <span>↗</span>
+              </a>
             </div>
 
             {(() => {
@@ -683,7 +694,7 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
                 );
               }
               return (
-                <div className="w-full h-[540px] rounded-xl border border-[#cbd5e1] overflow-hidden bg-[#f8fafc] shadow-inner relative animate-fadeIn">
+                <div className="w-full h-[360px] sm:h-[460px] md:h-[540px] rounded-xl border border-[#cbd5e1] overflow-hidden bg-[#f8fafc] shadow-inner relative animate-fadeIn">
                   <iframe
                     src={window.ApiClient?.formatCvPreviewUrl ? window.ApiClient.formatCvPreviewUrl(cvLink) : cvLink}
                     title="Review CV Sinh viên"
@@ -805,8 +816,8 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
 
       {/* Modal Preview Minh Chứng Chứng Chỉ */}
       {previewCertModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white  rounded-2xl border border-[#e5e7eb]  shadow-2xl max-w-4xl w-full p-7 space-y-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-4xl w-full p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
             <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
               <div className="flex items-center gap-2">
                 <span className="text-xl"></span>

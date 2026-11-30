@@ -21,6 +21,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
   const [statusFilter, setStatusFilter] = React.useState('');
   const [classFilter, setClassFilter] = React.useState('');
   const [quickFilter, setQuickFilter] = React.useState('all');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
   // Selected Row IDs for Export / Bulk Delete
   const [selectedIds, setSelectedIds] = React.useState([]);
@@ -1034,12 +1035,12 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => fetchStudents({ forceRefresh: true })}
             disabled={syncing}
-            className="px-3.5 py-2.5 min-h-[42px] whitespace-nowrap bg-white text-[#1f2937] border border-[#cbd5e1] hover:bg-[#f8fafc] rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 disabled:opacity-60"
+            className="flex-1 sm:flex-initial px-3.5 py-2.5 min-h-[40px] sm:min-h-[42px] bg-white text-[#1f2937] border border-[#cbd5e1] hover:bg-[#f8fafc] rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 disabled:opacity-60"
             title="Đồng bộ mới nhất danh sách sinh viên từ máy chủ"
           >
             <svg className={`w-4 h-4 text-[#003087] ${syncing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1051,10 +1052,10 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <button
               type="button"
               onClick={handleOpenAddStudent}
-              className="px-5 py-2.5 min-w-[160px] min-h-[42px] whitespace-nowrap bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
+              className="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 sm:min-w-[160px] min-h-[40px] sm:min-h-[42px] bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
               title="Thêm mới 1 sinh viên vào học kỳ hiện tại"
             >
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
               </svg>
               <span className="text-white font-bold">Thêm sinh viên</span>
@@ -1068,10 +1069,10 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                 setImportSemester(activeSemester);
                 setImportModalOpen(true);
               }}
-              className="px-5 py-2.5 min-w-[140px] min-h-[42px] whitespace-nowrap bg-white text-[#003087] border border-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
+              className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:min-w-[140px] min-h-[40px] sm:min-h-[42px] bg-white text-[#003087] border border-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
               title="Nhập danh sách sinh viên từ file Excel bên ngoài"
             >
-              <svg className="w-4 h-4 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
               <span>Nhập DS sinh viên (Excel)</span>
@@ -1087,10 +1088,10 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               }
               window.ApiClient.exportStudentsExcel(filteredStudents, activeSemester);
             }}
-            className="px-5 py-2.5 min-w-[140px] min-h-[42px] whitespace-nowrap bg-white text-[#1f2937] border border-[#cbd5e1] hover:bg-[#f8fafc] rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:min-w-[140px] min-h-[40px] sm:min-h-[42px] bg-white text-[#1f2937] border border-[#cbd5e1] hover:bg-[#f8fafc] rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer shrink-0"
             title="Xuất bảng sinh viên hiện tại ra file Excel (.xlsx)"
           >
-            <svg className="w-4 h-4 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span>Xuất DS sinh viên (Excel)</span>
@@ -1100,7 +1101,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <button
               type="button"
               onClick={handleBulkDeleteStudents}
-              className="px-5 py-2.5 min-w-[140px] h-[38px] whitespace-nowrap bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] hover:bg-[#fee2e2] rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+              className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:min-w-[140px] min-h-[38px] bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] hover:bg-[#fee2e2] rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0"
               title="Xóa các sinh viên đang được đánh dấu"
             >
               <span>Xóa đã chọn ({selectedIds.length})</span>
@@ -1111,7 +1112,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <button
               type="button"
               onClick={handleClearAllStudents}
-              className="px-3.5 py-2.5 bg-white text-[#dc2626] border border-[#fecaca] hover:bg-[#fef2f2] rounded-lg text-[13px] font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+              className="w-full sm:w-auto px-3.5 py-2.5 bg-white text-[#dc2626] border border-[#fecaca] hover:bg-[#fef2f2] rounded-lg text-[12.5px] sm:text-[13px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0"
               title="Xóa sạch toàn bộ danh sách để test import file Excel mới"
             >
               <span>Làm sạch DL</span>
@@ -1121,31 +1122,48 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
       </div>
 
       {/* 2. Main Data Card with Compact Integrated Filters */}
-      <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden min-w-0">
         {/* Search & Filter Bar (Chuẩn tuyệt đối: Không đè chữ, Bộ lọc tinh gọn như thanh tìm kiếm) */}
-        <div className="p-4 sm:p-5 border-b border-[#e2e8f0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <form onSubmit={handleSearchSubmit} className="relative w-full lg:w-80 flex items-center">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#4b5563]">
-              <svg className="w-5 h-5 text-[#4b5563]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <div className="p-3.5 sm:p-5 border-b border-[#e2e8f0] flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 w-full lg:w-80 min-w-0">
+            <form onSubmit={handleSearchSubmit} className="relative flex-1 flex items-center min-w-0">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#4b5563]">
+                <svg className="w-5 h-5 text-[#4b5563]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Tìm MSSV, tên, công ty..."
+                style={{ paddingLeft: '44px' }}
+                className="w-full pr-4 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-[14.5px] font-medium text-[#1f2937] outline-none focus:bg-white focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
+              />
+            </form>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(prev => !prev)}
+              className={`md:hidden shrink-0 min-h-[44px] px-3 py-2 rounded-xl border text-[12.5px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                mobileFiltersOpen || quickFilter !== 'all' || majorFilter !== 'all' || classFilter !== 'all'
+                  ? 'bg-[#ebf3ff] text-[#003087] border-[#93c5fd]'
+                  : 'bg-[#f8fafc] text-[#334155] border-[#cbd5e1]'
+              }`}
+              aria-expanded={mobileFiltersOpen}
+            >
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
-            </span>
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Tìm kiếm..."
-              style={{ paddingLeft: '44px' }}
-              className="w-full pr-4 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-[14.5px] font-medium text-[#1f2937] outline-none focus:bg-white focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
-            />
-          </form>
+              <span>Bộ lọc</span>
+            </button>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
+          <div className={`${mobileFiltersOpen ? 'grid' : 'hidden'} md:grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end`}>
             {/* Bộ lọc trạng thái nhanh 8 lựa chọn (Hình 4: Tinh gọn chuẩn kiểu dáng thanh tìm kiếm) */}
             <select
               value={quickFilter}
               onChange={e => setQuickFilter(e.target.value)}
-              className="px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[14px] font-bold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
+              className="w-full lg:w-auto max-w-full min-w-0 px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
             >
               <option value="all">Trạng thái: Tất cả sinh viên ({totalItems})</option>
               <option value="need_support">Cần hỗ trợ</option>
@@ -1161,7 +1179,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <select
               value={activeSemester}
               onChange={e => onSemesterChange && onSemesterChange(e.target.value)}
-              className="px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
+              className="w-full lg:w-auto max-w-full min-w-0 px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
             >
               {semestersList.map(s => (
                 <option key={s.id} value={s.id}>
@@ -1174,7 +1192,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <select
               value={majorFilter}
               onChange={e => setMajorFilter(e.target.value)}
-              className="px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
+              className="w-full lg:w-auto max-w-full min-w-0 px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
             >
               <option value="all">Tất cả ngành</option>
               {availableMajors.map(m => (
@@ -1186,7 +1204,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             <select
               value={classFilter}
               onChange={e => setClassFilter(e.target.value)}
-              className="px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
+              className="w-full lg:w-auto max-w-full min-w-0 px-3.5 py-2.5 bg-white border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14px] font-semibold text-[#1f2937] outline-none cursor-pointer focus:border-[#003087]"
             >
               <option value="all">Tất cả lớp</option>
               {availableClasses.map(c => (
@@ -1203,7 +1221,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                   setClassFilter('all');
                   setSearch('');
                 }}
-                className="px-3 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1f2937] text-[13.5px] font-bold rounded-xl transition cursor-pointer"
+                className="w-full sm:col-span-2 lg:w-auto px-3 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1f2937] text-[13.5px] font-bold rounded-xl transition cursor-pointer"
               >
                 Đặt lại
               </button>
@@ -1211,12 +1229,133 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
           </div>
         </div>
 
-        {/* Table Content */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px] border-collapse table-fixed min-w-[1200px]">
+        {/* Mobile Card List (< 768px) */}
+        <div className="md:hidden divide-y divide-[#e5e7eb]">
+          {paginatedStudents.length === 0 ? (
+            <div className="p-8 text-center text-[#1f2937] font-semibold">
+              Không tìm thấy sinh viên nào khớp với bộ lọc.
+            </div>
+          ) : (
+            paginatedStudents.map((sv, idx) => {
+              const id = sv.studentId || sv.id || `SV_${idx}`;
+              const isChecked = selectedIds.includes(id);
+              const displayName = sv.fullName || sv.name || "Sinh viên";
+              const initials = getInitials(displayName);
+              const cArr = Array.isArray(sv.courses) ? sv.courses.map((c: any) => String(c).toUpperCase()) : [];
+              const cCode = String(sv.courseCode || sv.course_str || sv.courseName || '').toUpperCase();
+              const isDual = Boolean(sv.isDualCourse || cArr.length > 1 || (cCode.includes('KTCN') && cCode.includes('TSNN')) || cCode.includes('SONG SONG'));
+              const isTsnn = !isDual && (cArr.some((c: string) => c.includes('TSNN') || c.includes('TẬP SỰ')) || cCode.includes('TSNN') || cCode.includes('TẬP SỰ') || sv.tsnnEnrolled === 1);
+              const courseLabel = isDual ? 'KTCN & TSNN' : isTsnn ? 'TSNN' : 'KTCN';
+
+              const compStr = String(sv.companyName || sv.company || '').trim();
+              const hasRealComp = Boolean(
+                compStr && compStr !== 'Chưa có' && compStr !== '—' && compStr !== '-' &&
+                !compStr.toLowerCase().includes('chưa có') &&
+                !compStr.toLowerCase().includes('đang tìm') &&
+                !compStr.toLowerCase().includes('hỗ trợ') &&
+                !compStr.toLowerCase().includes('khoa cntt') &&
+                !compStr.toLowerCase().includes('chờ')
+              );
+              const sLower = String(sv.status || '').trim().toLowerCase();
+              const isComp = sLower === 'đã có nơi' || sLower === 'có doanh nghiệp' || sLower === 'has_company' || hasRealComp;
+              const isSupport = !isComp && (sv.noCompanyOption === 'faculty' || sLower.includes('hỗ trợ') || sLower === 'need_support');
+              const isWait = !isComp && !isSupport && (sLower.includes('chờ pv') || sLower.includes('phỏng vấn') || sLower === 'interviewing' || sv.noCompanyOption === 'self');
+              const compDisplay = isSupport
+                ? 'Khoa CNTT hỗ trợ điều phối'
+                : isWait
+                  ? (sv.pendingCompany || 'Đang tìm kiếm / Chờ PV')
+                  : (sv.companyName || sv.company || 'Doanh nghiệp tiếp nhận');
+
+              return (
+                <div
+                  key={`m-sv-${id}`}
+                  className={`p-3.5 space-y-2.5 transition ${isChecked ? 'bg-[#ebf3ff]/40' : 'bg-white'}`}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      {isAdmin && (
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleSelect(id)}
+                          aria-label={`Chọn sinh viên ${displayName}`}
+                          className="w-5 h-5 rounded border-[#cbd5e1] text-[#003087] focus:ring-[#003087] shrink-0"
+                        />
+                      )}
+                      {sv.avatarUrl || sv.photoURL || sv.avatar ? (
+                        <img
+                          src={sv.avatarUrl || sv.photoURL || sv.avatar}
+                          alt={displayName}
+                          referrerPolicy="no-referrer"
+                          className="w-9 h-9 rounded-full object-cover border border-[#bfdbfe] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-[#eff6ff] text-[#003087] flex items-center justify-center font-bold text-[12px] shrink-0 border border-[#bfdbfe]">
+                          {initials}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenStudentDetail(sv)}
+                          className="font-bold text-[#1f2937] hover:text-[#003087] text-[14.5px] text-left leading-snug truncate block w-full cursor-pointer"
+                        >
+                          {displayName}
+                        </button>
+                        <div className="text-[12px] text-[#4b5563] font-medium flex items-center gap-1.5 flex-wrap">
+                          <span className="font-mono font-bold text-[#003087]">{sv.studentId || sv.mssv || '522H0001'}</span>
+                          <span>·</span>
+                          <span className="truncate">{sv.className || sv.class || sv.major || '—'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenStudentDetail(sv)}
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12px] font-bold shrink-0 cursor-pointer"
+                    >
+                      Chi tiết
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-[#eff6ff] text-[#003087] border border-[#bfdbfe]">
+                      {courseLabel}
+                    </span>
+                    {renderStatusBadge(sv.status, sv.noCompanyOption, sv.hasChangedFromSupport, sv.companyName || sv.company)}
+                    {(sv.certificateDisplay || sv.certName || sv.cert) && (
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#f8fafc] text-[#003087] border border-[#bfdbfe]">
+                        {sv.certificateDisplay || (sv.certName ? `${sv.certName} ${sv.certScore || ''}` : sv.cert)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="text-[12.5px] bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-[#003087] truncate">{compDisplay}</div>
+                      {(sv.position || sv.desiredPosition) && (
+                        <div className="text-[11.5px] text-[#4b5563] truncate">
+                          Vị trí: {sv.position || sv.desiredPosition}
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-mono text-[#64748b] shrink-0">
+                      {formatDateVN(sv.updatedAt || sv.updated || '2026-09-22')}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table Content (md+) */}
+        <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+          <table className="w-full text-left text-[14px] border-collapse table-fixed min-w-[1160px]">
             <thead>
               <tr className="bg-[#f8fafc] text-[#1f2937] text-[13.5px] uppercase tracking-wider font-bold border-b border-[#e5e7eb]">
-                <th className="py-4 px-4 w-12 text-center">
+                <th className="py-4 px-4 w-12 text-center md:sticky md:left-0 bg-[#f8fafc] z-10">
                   {isAdmin ? (
                     <input
                       type="checkbox"
@@ -1228,7 +1367,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                     <span className="text-[12px] font-bold text-[#64748b]">STT</span>
                   )}
                 </th>
-                <th className="py-4 px-3 w-28">MSSV</th>
+                <th className="py-4 px-3 w-28 md:sticky md:left-12 bg-[#f8fafc] z-10 md:shadow-[4px_0_6px_-2px_rgba(0,0,0,0.05)]">MSSV</th>
                 <th className="py-4 px-3 w-56">HỌ VÀ TÊN</th>
                 <th className="py-4 px-3 w-36 min-w-[130px] text-center">MÔN HỌC</th>
                 <th className="py-4 px-3 w-40 text-center">TRẠNG THÁI</th>
@@ -1258,7 +1397,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                         isChecked ? 'bg-[#ebf3ff]/40' : ''
                       }`}
                     >
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-3.5 px-4 text-center md:sticky md:left-0 bg-white z-10">
                         {isAdmin ? (
                           <input
                             type="checkbox"
@@ -1273,7 +1412,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                         )}
                       </td>
 
-                      <td className="py-3.5 px-3 font-bold font-mono text-[#003087] text-[14px]">
+                      <td className="py-3.5 px-3 font-bold font-mono text-[#003087] text-[14px] md:sticky md:left-12 bg-white z-10 md:shadow-[4px_0_6px_-2px_rgba(0,0,0,0.05)]">
                         {sv.studentId || sv.mssv || '522H0001'}
                       </td>
 
@@ -1446,8 +1585,8 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
         </div>
 
         {/* Table Footer with Pagination */}
-        <div className="p-4 border-t border-[#e5e7eb] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#4b5563]">
-          <div className="flex items-center gap-3">
+        <div className="p-3.5 sm:p-4 border-t border-[#e5e7eb] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-[13px] text-[#4b5563]">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <span>
               Hiển thị <strong className="text-[#1f2937]">{totalItems === 0 ? 0 : startIndex + 1}–{endIndex}</strong> / <strong className="text-[#1f2937]">{totalItems}</strong> sinh viên
             </span>
@@ -1470,7 +1609,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             </div>
           </div>
 
-          <div className="flex items-center gap-1 font-bold">
+          <div className="flex flex-wrap items-center justify-center gap-1 font-bold">
             <button
               type="button"
               disabled={currentPage <= 1}
@@ -1531,15 +1670,15 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
         </div>
       </div>
 
-            {/* 4. Student Detail Modal (Phóng to 150% max-w-6xl xl:max-w-7xl với cỡ chữ & ô thông tin thoáng rộng) */}
+      {/* 4. Student Detail Modal (Phóng to 150% max-w-6xl xl:max-w-7xl với cỡ chữ & ô thông tin thoáng rộng) */}
       {selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 sm:p-6 animate-fadeIn">
-          <div className="bg-white w-[95vw] max-w-6xl xl:max-w-7xl rounded-3xl shadow-2xl border border-[#cbd5e1] overflow-hidden max-h-[94vh] flex flex-col justify-between">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-6 animate-fadeIn">
+          <div className="bg-white w-full sm:w-[95vw] max-w-6xl xl:max-w-7xl rounded-t-2xl sm:rounded-3xl shadow-2xl border border-[#cbd5e1] overflow-hidden max-h-[95dvh] flex flex-col justify-between safe-bottom">
             {/* Modal Header */}
-            <div className="px-6 py-5 md:px-8 md:py-6 border-b border-[#e5e7eb] flex items-center justify-between bg-white shrink-0">
-              <div>
-                <h3 className="font-extrabold text-[24px] md:text-[26px] text-[#1f2937]">Hồ sơ sinh viên</h3>
-                <div className="text-[13.5px] md:text-[14px] text-[#4b5563] mt-1 font-medium">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 md:px-8 md:py-6 border-b border-[#e5e7eb] flex items-center justify-between gap-2 bg-white shrink-0">
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-[19px] sm:text-[24px] md:text-[26px] text-[#1f2937]">Hồ sơ sinh viên</h3>
+                <div className="text-[12px] sm:text-[13.5px] md:text-[14px] text-[#4b5563] mt-1 font-medium truncate">
                   HK1 2026–2027 · Cập nhật gần nhất lúc {(() => {
                     const raw = selectedStudent.updatedAt || selectedStudent.updated;
                     if (!raw) return '11/09/2026, 15:20';
@@ -1553,7 +1692,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button 
                 type="button"
                 onClick={() => setSelectedStudent(null)}
-                className="w-11 h-11 rounded-xl bg-[#f8fafc] hover:bg-[#fee2e2] text-[#1f2937] hover:text-[#dc2626] flex items-center justify-center font-bold text-xl transition cursor-pointer border border-[#cbd5e1]"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#f8fafc] hover:bg-[#fee2e2] text-[#1f2937] hover:text-[#dc2626] flex items-center justify-center font-bold text-lg sm:text-xl transition cursor-pointer border border-[#cbd5e1] shrink-0"
                 title="Đóng cửa sổ"
               >
                 ✕
@@ -1561,32 +1700,32 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             </div>
 
             {/* Profile Avatar Bar */}
-            <div className="px-6 py-5 md:px-8 md:py-6 bg-[#f8fafc] border-b border-[#e5e7eb] flex flex-wrap items-center justify-between gap-5 shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#ebf3ff] text-[#003087] font-extrabold text-xl flex items-center justify-center border-2 border-[#bfdbfe] shadow-2xs shrink-0">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 md:px-8 md:py-6 bg-[#f8fafc] border-b border-[#e5e7eb] flex flex-wrap items-center justify-between gap-3 sm:gap-5 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#ebf3ff] text-[#003087] font-extrabold text-base sm:text-xl flex items-center justify-center border-2 border-[#bfdbfe] shadow-2xs shrink-0">
                   {getInitials(selectedStudent.fullName || selectedStudent.name)}
                 </div>
-                <div>
-                  <div className="text-[22px] md:text-[24px] font-bold text-[#1f2937] tracking-tight">
+                <div className="min-w-0">
+                  <div className="text-[17px] sm:text-[22px] md:text-[24px] font-bold text-[#1f2937] tracking-tight break-words">
                     {selectedStudent.fullName || selectedStudent.name}
                   </div>
-                  <div className="text-[14px] md:text-[15px] text-[#4b5563] font-semibold mt-1">
-                    <span className="font-mono text-[#003087] font-bold text-[16px]">{selectedStudent.studentId || selectedStudent.mssv}</span>{selectedStudent.className || selectedStudent.class ? ` · Lớp ${selectedStudent.className || selectedStudent.class}` : ''} · Khoa CNTT
+                  <div className="text-[12.5px] sm:text-[14px] md:text-[15px] text-[#4b5563] font-semibold mt-0.5 sm:mt-1 break-words">
+                    <span className="font-mono text-[#003087] font-bold text-[14px] sm:text-[16px]">{selectedStudent.studentId || selectedStudent.mssv}</span>{selectedStudent.className || selectedStudent.class ? ` · Lớp ${selectedStudent.className || selectedStudent.class}` : ''} · Khoa CNTT
                   </div>
                 </div>
               </div>
 
-              <div className="scale-105 origin-right">
+              <div className="sm:scale-105 sm:origin-right">
                 {renderStatusBadge(selectedStudent.status, selectedStudent.noCompanyOption, selectedStudent.hasChangedFromSupport, selectedStudent.companyName || selectedStudent.company)}
               </div>
             </div>
 
             {/* Modal Tabs */}
-            <div className="flex border-b border-[#e5e7eb] px-6 md:px-8 text-[15px] font-bold shrink-0 bg-white gap-8">
+            <div className="flex overflow-x-auto no-scrollbar border-b border-[#e5e7eb] px-4 sm:px-6 md:px-8 text-[13.5px] sm:text-[15px] font-bold shrink-0 bg-white gap-5 sm:gap-8">
               <button
                 type="button"
                 onClick={() => setDetailTab('personal')}
-                className={`py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap ${
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${
                   detailTab === 'personal'
                     ? 'border-[#003087] text-[#003087]'
                     : 'border-transparent text-[#4b5563] hover:text-[#003087]'
@@ -1597,7 +1736,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={() => setDetailTab('company')}
-                className={`py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap ${
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${
                   detailTab === 'company'
                     ? 'border-[#003087] text-[#003087]'
                     : 'border-transparent text-[#4b5563] hover:text-[#003087]'
@@ -1608,7 +1747,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={() => setDetailTab('certs')}
-                className={`py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap ${
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${
                   detailTab === 'certs'
                     ? 'border-[#003087] text-[#003087]'
                     : 'border-transparent text-[#4b5563] hover:text-[#003087]'
@@ -1619,7 +1758,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={() => setDetailTab('cv')}
-                className={`py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap flex items-center gap-1.5 ${
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   detailTab === 'cv'
                     ? 'border-[#003087] text-[#003087]'
                     : 'border-transparent text-[#4b5563] hover:text-[#003087]'
@@ -1633,7 +1772,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={() => setDetailTab('history')}
-                className={`py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap flex items-center gap-2 ${
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 flex items-center gap-2 ${
                   detailTab === 'history'
                     ? 'border-[#003087] text-[#003087]'
                     : 'border-transparent text-[#4b5563] hover:text-[#003087]'
@@ -1647,7 +1786,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             </div>
 
             {/* Modal Body (Scrollable) */}
-            <div className="p-6 md:p-8 space-y-8 overflow-y-auto max-h-[58vh]">
+            <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 overflow-y-auto flex-1 min-h-0">
               {detailTab === 'personal' && (
                 <div className="space-y-8 animate-fadeIn">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
@@ -1982,7 +2121,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                     </div>
 
                     {(studentCvLink || selectedStudent.cvLink) && (
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => {
@@ -1990,7 +2129,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                             navigator.clipboard.writeText(link);
                             alert('Đã sao chép đường link CV vào bộ nhớ tạm: ' + link);
                           }}
-                          className="px-4 py-2 bg-white border border-[#cbd5e1] hover:bg-[#f1f5f9] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer shadow-2xs"
+                          className="flex-1 sm:flex-initial px-4 py-2 bg-white border border-[#cbd5e1] hover:bg-[#f1f5f9] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer shadow-2xs"
                         >
                           Sao chép link
                         </button>
@@ -1998,7 +2137,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                           href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(studentCvLink || selectedStudent.cvLink) : (studentCvLink || selectedStudent.cvLink)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                          className="flex-1 sm:flex-initial px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                         >
                           <span>Mở trên Drive</span>
                           <span>↗</span>
@@ -2021,7 +2160,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                           );
                         }
                         return (
-                          <div className="w-full h-[600px] rounded-2xl border-2 border-[#cbd5e1] overflow-hidden bg-white shadow-inner relative animate-fadeIn">
+                          <div className="w-full h-[360px] sm:h-[480px] md:h-[600px] rounded-2xl border-2 border-[#cbd5e1] overflow-hidden bg-white shadow-inner relative animate-fadeIn">
                             <iframe
                               src={window.ApiClient?.formatCvPreviewUrl ? window.ApiClient.formatCvPreviewUrl(rawLink) : rawLink}
                               title={`Review CV - ${selectedStudent.fullName || selectedStudent.name}`}
@@ -2053,12 +2192,12 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             </div>
 
             {/* Modal Actions (Phóng to 150%) */}
-            <div className="px-6 py-5 md:px-8 md:py-6 border-t border-[#e5e7eb] bg-[#f8fafc] flex flex-wrap items-center justify-between gap-4 shrink-0">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 md:px-8 md:py-6 border-t border-[#e5e7eb] bg-[#f8fafc] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedStudent(null)}
-                  className="px-6 py-3 min-h-[46px] border border-[#cbd5e1] rounded-xl text-[14.5px] font-bold text-[#1f2937] hover:bg-white cursor-pointer transition min-w-[100px]"
+                  className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14.5px] font-bold text-[#1f2937] hover:bg-white cursor-pointer transition"
                 >
                   Đóng
                 </button>
@@ -2068,14 +2207,14 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                     <button
                       type="button"
                       onClick={() => handleOpenEditStudent(selectedStudent)}
-                      className="px-6 py-3 min-h-[46px] bg-white border-2 border-[#003087] text-[#003087] hover:bg-[#ebf3ff] rounded-xl text-[14.5px] font-bold cursor-pointer transition shadow-2xs"
+                      className="flex-1 sm:flex-initial px-4 sm:px-6 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] bg-white border-2 border-[#003087] text-[#003087] hover:bg-[#ebf3ff] rounded-xl text-[13.5px] sm:text-[14.5px] font-bold cursor-pointer transition shadow-2xs"
                     >
                       Sửa thông tin & GPA
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteSingleStudent(selectedStudent)}
-                      className="px-6 py-3 min-h-[46px] bg-[#fef2f2] border-2 border-[#fecaca] text-[#dc2626] hover:bg-[#fee2e2] rounded-xl text-[14.5px] font-bold cursor-pointer transition shadow-2xs"
+                      className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] bg-[#fef2f2] border-2 border-[#fecaca] text-[#dc2626] hover:bg-[#fee2e2] rounded-xl text-[13.5px] sm:text-[14.5px] font-bold cursor-pointer transition shadow-2xs"
                     >
                       Xóa sinh viên
                     </button>
@@ -2086,7 +2225,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={handleSaveInternalNote}
-                className="px-8 py-3 min-h-[46px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14.5px] font-bold transition shadow-xs hover:shadow-md cursor-pointer"
+                className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13.5px] sm:text-[14.5px] font-bold transition shadow-xs hover:shadow-md cursor-pointer"
               >
                 Lưu ghi chú thẩm định
               </button>
@@ -2097,18 +2236,18 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
 
       {/* 5. Modal Thêm mới / Chỉnh sửa Sinh viên (Full CRUD - Phóng to 150%) */}
       {isAdmin && crudModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 sm:p-6 animate-fadeIn">
-          <div className="bg-white w-[94vw] max-w-5xl rounded-3xl shadow-2xl border border-[#cbd5e1] p-8 space-y-6 max-h-[94vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-4">
-              <div>
-                <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1f2937] tracking-tight">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-6 animate-fadeIn">
+          <div className="bg-white w-full sm:w-[94vw] max-w-5xl rounded-t-2xl sm:rounded-3xl shadow-2xl border border-[#cbd5e1] p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3 sm:pb-4">
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-[18px] sm:text-[22px] md:text-[24px] text-[#1f2937] tracking-tight">
                   {editingStudentId ? `Chỉnh sửa hồ sơ sinh viên (${editingStudentId})` : 'Thêm sinh viên mới vào học kỳ'}
                 </h3>
               </div>
               <button 
                 type="button" 
                 onClick={() => setCrudModalOpen(false)} 
-                className="w-11 h-11 rounded-xl bg-[#f8fafc] hover:bg-[#fee2e2] text-[#1f2937] hover:text-[#dc2626] flex items-center justify-center font-bold text-xl cursor-pointer border border-[#cbd5e1]"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#f8fafc] hover:bg-[#fee2e2] text-[#1f2937] hover:text-[#dc2626] flex items-center justify-center font-bold text-lg sm:text-xl cursor-pointer border border-[#cbd5e1] shrink-0"
                 title="Đóng"
               >
                 ✕
@@ -2284,18 +2423,18 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-5 border-t border-[#e5e7eb]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 sm:pt-5 border-t border-[#e5e7eb]">
                 <button
                   type="button"
                   onClick={() => setCrudModalOpen(false)}
-                  className="px-6 py-3 min-h-[46px] border border-[#cbd5e1] rounded-xl font-bold text-[14.5px] text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer transition min-w-[100px]"
+                  className="w-full sm:w-auto px-6 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] border border-[#cbd5e1] rounded-xl font-bold text-[14px] sm:text-[14.5px] text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer transition"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={crudSaving}
-                  className="px-8 py-3 min-h-[46px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl font-bold text-[14.5px] shadow-xs hover:shadow-md cursor-pointer disabled:opacity-50 transition"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl font-bold text-[14px] sm:text-[14.5px] shadow-xs hover:shadow-md cursor-pointer disabled:opacity-50 transition"
                 >
                   {crudSaving ? 'Đang lưu...' : (editingStudentId ? 'Lưu cập nhật hồ sơ' : '+ Thêm sinh viên vào học kỳ')}
                 </button>
@@ -2307,12 +2446,12 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
 
       {/* 6. Modal Import Excel (Enlarged max-w-5xl with Review Preview & Multichoice) */}
       {isAdmin && importModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white w-[95vw] max-w-6xl xl:max-w-7xl rounded-3xl shadow-2xl border border-[#cbd5e1] max-h-[94vh] flex flex-col justify-between overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+          <div className="bg-white w-full sm:w-[95vw] max-w-6xl xl:max-w-7xl rounded-t-2xl sm:rounded-3xl shadow-2xl border border-[#cbd5e1] max-h-[94dvh] flex flex-col justify-between overflow-hidden safe-bottom">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[#e5e7eb] flex items-center justify-between shrink-0 bg-white">
-              <div>
-                <h3 className="font-bold text-[18px] text-[#1f2937] uppercase tracking-wide">
+            <div className="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between gap-2 shrink-0 bg-white">
+              <div className="min-w-0">
+                <h3 className="font-bold text-[15.5px] sm:text-[18px] text-[#1f2937] uppercase tracking-wide">
                   Nhập danh sách sinh viên từ Excel (.xlsx, .xls, .csv)
                 </h3>
                 <p className="text-[12px] text-[#1f2937] mt-0.5">
@@ -2322,14 +2461,14 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-2 text-[#1f2937] hover:text-[#dc2626] font-bold text-lg rounded-lg cursor-pointer"
+                className="p-2 text-[#1f2937] hover:text-[#dc2626] font-bold text-lg rounded-lg cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-4 overflow-y-auto flex-1 text-[12.5px]">
+            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 text-[12.5px]">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block font-bold text-[#1f2937] mb-1.5 uppercase text-[11.5px]">
@@ -2386,10 +2525,10 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
 
               {/* Thống kê tóm tắt tệp đã đọc */}
               {importSummary && (
-                <div className="p-4 bg-[#ebf3ff] border border-[#bfdbfe] rounded-xl text-[#003087] space-y-2">
-                  <div className="font-bold flex items-center justify-between">
-                    <span>Tệp: {importFileName} (Sheet: {importSummary.sheets.join(', ')})</span>
-                    <span className="text-[#dc2626]">Tổng: {importSummary.totalUnique} sinh viên</span>
+                <div className="p-3.5 sm:p-4 bg-[#ebf3ff] border border-[#bfdbfe] rounded-xl text-[#003087] space-y-2">
+                  <div className="font-bold flex flex-wrap items-center justify-between gap-2">
+                    <span className="break-all">Tệp: {importFileName} (Sheet: {importSummary.sheets.join(', ')})</span>
+                    <span className="text-[#dc2626] shrink-0">Tổng: {importSummary.totalUnique} sinh viên</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px] text-[#1f2937] pt-1">
                     <div>• Đăng ký môn KTCN: <strong>{importSummary.ktcnCount}</strong> SV</div>
@@ -2453,11 +2592,11 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex items-center justify-end gap-3 shrink-0">
+            <div className="p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="px-5 py-2.5 min-w-[110px] border border-[#e5e7eb] rounded-lg text-[12.5px] font-bold text-[#1f2937] hover:bg-white cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto px-5 py-2.5 border border-[#e5e7eb] rounded-lg text-[12.5px] font-bold text-[#1f2937] hover:bg-white cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -2465,7 +2604,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                 type="button"
                 disabled={parsedRows.length === 0 || importing}
                 onClick={handleExecuteImport}
-                className="px-6 py-2.5 min-w-[180px] bg-[#003087] hover:bg-[#002266] disabled:opacity-40 text-white rounded-lg text-[12.5px] font-bold transition cursor-pointer shadow-xs whitespace-nowrap"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#003087] hover:bg-[#002266] disabled:opacity-40 text-white rounded-lg text-[12.5px] font-bold transition cursor-pointer shadow-xs"
               >
                 {importing ? 'Đang cập nhật...' : `Xác nhận nạp (${parsedRows.length} SV)`}
               </button>

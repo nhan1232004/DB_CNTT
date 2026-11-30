@@ -80,21 +80,21 @@ const FlexibleChartRenderer = ({ chartType = 'donut', slices = [], centerText = 
   if (chartType === 'bar') {
     const maxCount = Math.max(1, ...slices.map(s => Number(s.count) || 0));
     return (
-      <div className="space-y-4 my-3">
-        <div className="flex items-end justify-between gap-3 h-44 pt-6 pb-2 px-2 border-b border-[#e5e7eb]">
+      <div className="space-y-4 my-3 overflow-x-auto">
+        <div className="flex items-end justify-between gap-1.5 sm:gap-3 h-44 pt-6 pb-2 px-1 sm:px-2 border-b border-[#e5e7eb] min-w-[260px]">
           {slices.map((s, idx) => {
             const count = Number(s.count) || 0;
             const heightPct = maxCount > 0 ? Math.max(count > 0 ? 10 : 3, Math.round((count / maxCount) * 100)) : 3;
             const barColor = s.color || MUTED_CHART_PALETTE[idx % MUTED_CHART_PALETTE.length];
             return (
               <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-0">
-                <span className="text-[12px] font-bold text-[#1f2937] font-mono">{count} {unitLabel}</span>
+                <span className="text-[11px] sm:text-[12px] font-bold text-[#1f2937] font-mono truncate max-w-full">{count} {unitLabel}</span>
                 <div
                   className="w-full max-w-[54px] rounded-t-lg transition-all duration-500"
                   style={{ height: `${heightPct}%`, backgroundColor: barColor }}
                   title={`${s.label}: ${count} ${unitLabel} (${s.percentage}%)`}
                 ></div>
-                <span className="text-[11.5px] font-semibold text-[#1f2937] text-center truncate w-full" title={s.label}>
+                <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#1f2937] text-center truncate w-full" title={s.label}>
                   {s.shortLabel || s.label}
                 </span>
               </div>
@@ -113,12 +113,12 @@ const FlexibleChartRenderer = ({ chartType = 'donut', slices = [], centerText = 
           const barColor = s.color || MUTED_CHART_PALETTE[idx % MUTED_CHART_PALETTE.length];
           return (
             <div key={idx}>
-              <div className="flex items-center justify-between text-[13.5px] mb-1 font-semibold text-[#1f2937]">
-                <span className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 text-[12.5px] sm:text-[13.5px] mb-1 font-semibold text-[#1f2937]">
+                <span className="flex items-center gap-2 min-w-0">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: barColor }}></span>
-                  <span>{s.label}</span>
+                  <span className="break-words">{s.label}</span>
                 </span>
-                <span className="font-bold text-[#1f2937] font-mono">{s.count ?? 0} {unitLabel} ({pct}%)</span>
+                <span className="font-bold text-[#1f2937] font-mono shrink-0">{s.count ?? 0} {unitLabel} ({pct}%)</span>
               </div>
               <div className="w-full bg-[#f1f5f9] rounded-full h-3 overflow-hidden">
                 <div
@@ -134,7 +134,7 @@ const FlexibleChartRenderer = ({ chartType = 'donut', slices = [], centerText = 
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-around gap-6 my-4">
+    <div className="flex flex-col sm:flex-row items-center justify-around gap-4 sm:gap-6 my-4">
       <SvgDonutChart
         slices={slices}
         size={180}
@@ -142,14 +142,16 @@ const FlexibleChartRenderer = ({ chartType = 'donut', slices = [], centerText = 
         centerText={centerText}
         centerSub={centerSub}
       />
-      <div className="space-y-2.5 w-full sm:w-auto text-[13.5px]">
+      <div className="space-y-2 w-full sm:w-auto sm:min-w-0 text-[12.5px] sm:text-[13.5px]">
         {slices.map((s, idx) => {
           const color = s.color || MUTED_CHART_PALETTE[idx % MUTED_CHART_PALETTE.length];
           return (
-            <div key={idx} className="flex items-center justify-between sm:justify-start gap-2.5">
-              <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
-              <span className="font-semibold text-[#1f2937]">{s.label}:</span>
-              <span className="font-bold text-[#1f2937] font-mono">{s.percentage}% ({s.count ?? 0} {unitLabel})</span>
+            <div key={idx} className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
+                <span className="font-semibold text-[#1f2937] break-words">{s.label}:</span>
+              </div>
+              <span className="font-bold text-[#1f2937] font-mono shrink-0">{s.percentage}% ({s.count ?? 0} {unitLabel})</span>
             </div>
           );
         })}
@@ -557,11 +559,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
     switch (cfg.id) {
       case 'progress':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe] shrink-0">
                   {totalStudents} SV
                 </span>
               </div>
@@ -572,7 +574,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 centerSub="đã có nơi"
               />
             </div>
-            <div className="pt-3 border-t border-[#e5e7eb] text-[13px] text-[#4b5563] flex items-center justify-between">
+            <div className="pt-3 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#4b5563] flex flex-wrap items-center justify-between gap-2">
               <span>Đã xác nhận doanh nghiệp: <strong className="text-[#003087]">{hasCompanyCount}/{totalStudents} SV</strong></span>
               <span className="font-bold text-[#dc2626]">Cần hỗ trợ: {needSupportCount} SV</span>
             </div>
@@ -581,11 +583,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       case 'course_source':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <span className="text-[12px] font-bold text-[#0d9488] bg-[#f0fdfa] px-2.5 py-1 rounded-lg border border-[#99f6e4]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <span className="text-[12px] font-bold text-[#0d9488] bg-[#f0fdfa] px-2.5 py-1 rounded-lg border border-[#99f6e4] shrink-0">
                   {dualCourseCount} SV học 2 môn
                 </span>
               </div>
@@ -596,7 +598,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 centerSub="Sinh viên"
               />
             </div>
-            <div className="pt-3 border-t border-[#e5e7eb] text-[13px] text-[#4b5563] flex items-center justify-between">
+            <div className="pt-3 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#4b5563] flex flex-wrap items-center justify-between gap-2">
               <span>Tổng lượt đăng ký môn: <strong className="text-[#003087]">{ktcnOnlyCount + tsnnOnlyCount + dualCourseCount * 2} lượt</strong></span>
               <span>Song song KTCN+TSNN: <strong className="text-[#0d9488]">{pct(dualCourseCount)}%</strong></span>
             </div>
@@ -605,11 +607,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       case 'company_structure':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe] shrink-0">
                   {companyAggregation.uniqueCompanies} Doanh nghiệp
                 </span>
               </div>
@@ -620,7 +622,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 centerSub="Doanh nghiệp"
               />
             </div>
-            <div className="pt-3 border-t border-[#e5e7eb] text-[13px] text-[#4b5563] flex items-center justify-between">
+            <div className="pt-3 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#4b5563] flex flex-wrap items-center justify-between gap-2">
               <span>{hasCompanyPercent} sinh viên có doanh nghiệp</span>
               <span>{hasCompanyCount}/{totalStudents} SV đã tiếp nhận</span>
             </div>
@@ -629,11 +631,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       case 'major_distribution':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <span className="text-[12px] font-bold text-[#1f2937] bg-[#f8fafc] px-2.5 py-1 rounded-lg border border-[#e5e7eb]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <span className="text-[12px] font-bold text-[#1f2937] bg-[#f8fafc] px-2.5 py-1 rounded-lg border border-[#e5e7eb] shrink-0">
                   4 Chuyên ngành
                 </span>
               </div>
@@ -644,7 +646,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 centerSub="Sinh viên"
               />
             </div>
-            <div className="pt-3 border-t border-[#e5e7eb] text-[13px] text-[#4b5563] flex items-center justify-between">
+            <div className="pt-3 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#4b5563] flex flex-wrap items-center justify-between gap-2">
               <span>Đồng bộ trực tiếp từ danh sách SV</span>
               <span className="font-bold text-[#003087]">Tổng: {totalStudents} SV</span>
             </div>
@@ -653,11 +655,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       case 'gpa_distribution':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <div className="flex items-center gap-3 text-[12px] font-bold">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-xs bg-[#003087] inline-block"></span>Xuất sắc</span>
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-xs bg-[#2563eb] inline-block"></span>Giỏi</span>
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-xs bg-[#d97706] inline-block"></span>Khá</span>
@@ -678,9 +680,9 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                   <div className="space-y-3">
                     {majorsStats.map((m, idx) => (
                       <div key={idx} className="space-y-1">
-                        <div className="flex items-center justify-between text-[13px]">
-                          <span className="font-semibold text-[#1f2937]">{m.name}</span>
-                          <span className="font-bold text-[#1f2937] font-mono">{m.total} SV</span>
+                        <div className="flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]">
+                          <span className="font-semibold text-[#1f2937] truncate">{m.name}</span>
+                          <span className="font-bold text-[#1f2937] font-mono shrink-0">{m.total} SV</span>
                         </div>
                         <div className="w-full h-6 bg-[#f1f5f9] rounded-lg overflow-hidden flex">
                           {m.total > 0 ? m.segments.map((seg, sIdx) => {
@@ -707,7 +709,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               )}
             </div>
 
-            <div className="pt-3 mt-2 border-t border-[#e5e7eb] text-[13px] text-[#1f2937] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 mt-2 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#1f2937] flex flex-wrap items-center justify-between gap-2">
               <span>GPA trung bình (Hệ 10): <strong className="text-[#003087] font-mono">{gpaStats.avgGpa10} / 10.0</strong></span>
               <span className="font-bold text-[#15803d]">{gpaStats.khaGioiPct}% Đạt Khá – Giỏi – Xuất sắc</span>
             </div>
@@ -716,11 +718,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       case 'english_certs':
         return (
-          <div key={cfg.id} className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
+          <div key={cfg.id} className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-[#1f2937] text-[17.5px] text-left">{cfg.title}</h3>
-                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
+                <span className="text-[12px] font-bold text-[#003087] bg-[#ebf3ff] px-2.5 py-1 rounded-lg border border-[#bfdbfe] shrink-0">
                   Chuẩn Đảm bảo chất lượng (B1)
                 </span>
               </div>
@@ -731,7 +733,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 centerSub="Đã nộp chứng chỉ"
               />
             </div>
-            <div className="pt-3 border-t border-[#e5e7eb] text-[13px] text-[#4b5563] flex items-center justify-between">
+            <div className="pt-3 border-t border-[#e5e7eb] text-[12.5px] sm:text-[13px] text-[#4b5563] flex flex-wrap items-center justify-between gap-2">
               <span>Đã nộp minh chứng: <strong className="text-[#003087]">{englishSlices[0]?.count || 0} SV</strong></span>
               <span>Chưa nộp: <strong className="text-[#1f2937]">{englishSlices[1]?.count || 0} SV</strong></span>
             </div>
@@ -744,32 +746,32 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
   };
 
   return (
-    <div className="space-y-6 w-full pb-12">
+    <div className="space-y-5 sm:space-y-6 w-full pb-12 min-w-0">
       {/* 1. PAGE HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#e5e7eb]">
-        <div>
-          <h1 className="text-[26px] sm:text-[28px] font-bold text-[#1f2937] text-left tracking-tight">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[#e5e7eb]">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[28px] font-bold text-[#1f2937] text-left tracking-tight">
             {isStudent ? 'Tổng quan Tiến độ Thực tập' : 'Bảng điều khiển'}
           </h1>
-          <p className="text-[13.5px] text-[#4b5563] mt-0.5">
+          <p className="text-[13px] sm:text-[13.5px] text-[#4b5563] mt-0.5">
             Dữ liệu đồng bộ thời gian thực từ danh sách sinh viên ({totalStudents} sinh viên)
           </p>
           {isStudent && isEnrolledStudent && studentReminder?.message && (
-            <div className="text-[13px] font-bold text-[#dc2626] mt-1.5 leading-snug">
+            <div className="text-[12.5px] sm:text-[13px] font-bold text-[#dc2626] mt-1.5 leading-snug">
               {studentReminder.message}
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto">
           {/* Nút Quản lý biểu đồ - Chỉ hiển thị cho Giảng viên / Ban Quản trị, ẩn đối với Sinh viên */}
           {!isStudent && (
             <button
               type="button"
               onClick={() => setShowChartManager(true)}
-              className="px-5 py-2.5 min-w-[150px] bg-white hover:bg-[#f8fafc] text-[#003087] border border-[#003087] font-bold text-[12.5px] rounded-lg transition flex items-center justify-center gap-2 shadow-xs cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto px-4 sm:px-5 py-2.5 bg-white hover:bg-[#f8fafc] text-[#003087] border border-[#003087] font-bold text-[12.5px] rounded-lg transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
-              <svg className="w-4 h-4 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
               </svg>
@@ -791,90 +793,90 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
       )}
 
       {/* 3. TOP 5 EXECUTIVE KPI METRIC CARDS (100% DỮ LIỆU THỰC TẾ) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">Tổng sinh viên</span>
-            <div className="p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe]">
-              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[11.5px] sm:text-[13px] font-bold text-[#4b5563] uppercase tracking-wider leading-snug">Tổng sinh viên</span>
+            <div className="p-1.5 sm:p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe] shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-[#1f2937] font-mono leading-none">{totalStudents}</span>
-            <span className="text-[13.5px] font-bold text-[#003087]">(100%)</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-[24px] sm:text-[32px] font-bold text-[#1f2937] font-mono leading-none">{totalStudents}</span>
+            <span className="text-[12px] sm:text-[13.5px] font-bold text-[#003087]">(100%)</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">Đã có nơi TT</span>
-            <div className="p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe]">
-              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[11.5px] sm:text-[13px] font-bold text-[#4b5563] uppercase tracking-wider leading-snug">Đã có nơi TT</span>
+            <div className="p-1.5 sm:p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe] shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-[#1f2937] font-mono leading-none">{hasCompanyCount}</span>
-            <span className="text-[13.5px] font-bold text-[#003087]">({hasCompanyPercent})</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-[24px] sm:text-[32px] font-bold text-[#1f2937] font-mono leading-none">{hasCompanyCount}</span>
+            <span className="text-[12px] sm:text-[13.5px] font-bold text-[#003087]">({hasCompanyPercent})</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">Chưa có / Chờ PV</span>
-            <div className="p-2 bg-[#f8fafc] text-[#1f2937] rounded-lg border border-[#e5e7eb]">
-              <svg className="w-5 h-5 text-[#1f2937]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[11.5px] sm:text-[13px] font-bold text-[#4b5563] uppercase tracking-wider leading-snug">Chưa có / Chờ PV</span>
+            <div className="p-1.5 sm:p-2 bg-[#f8fafc] text-[#1f2937] rounded-lg border border-[#e5e7eb] shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#1f2937]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-[#1f2937] font-mono leading-none">{inProgressCount}</span>
-            <span className="text-[13.5px] font-bold text-[#1f2937]">({inProgressPercent})</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-[24px] sm:text-[32px] font-bold text-[#1f2937] font-mono leading-none">{inProgressCount}</span>
+            <span className="text-[12px] sm:text-[13.5px] font-bold text-[#1f2937]">({inProgressPercent})</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-[#fecaca] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#dc2626] uppercase tracking-wider">Cần Khoa hỗ trợ</span>
-            <div className="p-2 bg-[#fef2f2] text-[#dc2626] rounded-lg border border-[#fecaca]">
-              <svg className="w-5 h-5 text-[#dc2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-[#fecaca] shadow-xs flex flex-col justify-between min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[11.5px] sm:text-[13px] font-bold text-[#dc2626] uppercase tracking-wider leading-snug">Cần Khoa hỗ trợ</span>
+            <div className="p-1.5 sm:p-2 bg-[#fef2f2] text-[#dc2626] rounded-lg border border-[#fecaca] shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#dc2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-[#dc2626] font-mono leading-none">{needSupportCount}</span>
-            <span className="text-[13.5px] font-bold text-[#dc2626]">({needSupportPercent})</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-[24px] sm:text-[32px] font-bold text-[#dc2626] font-mono leading-none">{needSupportCount}</span>
+            <span className="text-[12px] sm:text-[13.5px] font-bold text-[#dc2626]">({needSupportPercent})</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#4b5563] uppercase tracking-wider">Học song song 2 môn</span>
-            <div className="p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe]">
-              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs flex flex-col justify-between col-span-2 sm:col-span-1 min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[11.5px] sm:text-[13px] font-bold text-[#4b5563] uppercase tracking-wider leading-snug">Học song song 2 môn</span>
+            <div className="p-1.5 sm:p-2 bg-[#ebf3ff] text-[#003087] rounded-lg border border-[#bfdbfe] shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-[#1f2937] font-mono leading-none">{dualCourseCount}</span>
-            <span className="text-[13.5px] font-bold text-[#003087]">({pct(dualCourseCount)}%)</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-[24px] sm:text-[32px] font-bold text-[#1f2937] font-mono leading-none">{dualCourseCount}</span>
+            <span className="text-[12px] sm:text-[13.5px] font-bold text-[#003087]">({pct(dualCourseCount)}%)</span>
           </div>
         </div>
       </div>
 
       {/* 4. THANH ĐIỀU KHIỂN & LỌC BIỂU ĐỒ */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#e5e7eb] pt-2 pb-3">
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <button
             type="button"
             onClick={() => setActiveTabSection('all')}
-            className={`px-3.5 py-2 rounded-xl text-[13.5px] font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-bold transition-all cursor-pointer ${
               activeTabSection === 'all'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-[#f8fafc] text-[#4b5563] hover:text-[#003087] border border-[#e5e7eb]'
@@ -885,7 +887,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
           <button
             type="button"
             onClick={() => setActiveTabSection('overview')}
-            className={`px-3.5 py-2 rounded-xl text-[13.5px] font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-bold transition-all cursor-pointer ${
               activeTabSection === 'overview'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-[#f8fafc] text-[#4b5563] hover:text-[#003087] border border-[#e5e7eb]'
@@ -896,7 +898,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
           <button
             type="button"
             onClick={() => setActiveTabSection('academic')}
-            className={`px-3.5 py-2 rounded-xl text-[13.5px] font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 rounded-xl text-[12.5px] sm:text-[13.5px] font-bold transition-all cursor-pointer ${
               activeTabSection === 'academic'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-[#f8fafc] text-[#4b5563] hover:text-[#003087] border border-[#e5e7eb]'
@@ -907,11 +909,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
         </div>
 
         {/* Bộ lọc biểu đồ trực tiếp */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 w-full lg:w-auto">
           <select
             value={chartMajorFilter}
             onChange={e => setChartMajorFilter(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#d1d5db] rounded-xl text-[13px] font-semibold text-[#1f2937] focus:outline-none focus:border-[#003087]"
+            className="w-full lg:w-auto max-w-full px-3 py-2 bg-white border border-[#d1d5db] rounded-xl text-[13px] font-semibold text-[#1f2937] focus:outline-none focus:border-[#003087]"
           >
             <option value="ALL">Tất cả chuyên ngành</option>
             <option value="KHMT">Khoa học máy tính</option>
@@ -923,7 +925,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
           <select
             value={chartCourseFilter}
             onChange={e => setChartCourseFilter(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#d1d5db] rounded-xl text-[13px] font-semibold text-[#1f2937] focus:outline-none focus:border-[#003087]"
+            className="w-full lg:w-auto max-w-full px-3 py-2 bg-white border border-[#d1d5db] rounded-xl text-[13px] font-semibold text-[#1f2937] focus:outline-none focus:border-[#003087]"
           >
             <option value="ALL">Tất cả học phần</option>
             <option value="KTCN">Kiến tập Công nghiệp (KTCN)</option>
@@ -935,11 +937,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       {/* 5. LƯỚI BIỂU ĐỒ ĐỘNG */}
       {visibleCharts.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {visibleCharts.map(cfg => renderChartCard(cfg))}
         </div>
       ) : (
-        <div className="bg-white p-8 rounded-xl border border-[#e5e7eb] text-center space-y-3">
+        <div className="bg-white p-6 sm:p-8 rounded-xl border border-[#e5e7eb] text-center space-y-3">
           <p className="text-[15px] font-bold text-[#1f2937]">Tất cả biểu đồ trong nhóm này đang được ẩn.</p>
           <button
             type="button"
@@ -955,11 +957,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
 
       {/* 7. MODAL QUẢN LÝ BIỂU ĐỒ (ITEM 13 - ENLARGED & PROFESSIONAL DESIGN) */}
       {showChartManager && !isStudent && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-xl border border-[#e5e7eb] shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-white shrink-0">
-              <div>
-                <h3 className="text-[18px] font-bold text-[#1f2937]">Quản Lý & Tùy Chỉnh Biểu Đồ Tổng Quan</h3>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-3xl w-full overflow-hidden flex flex-col max-h-[94dvh] safe-bottom">
+            <div className="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between gap-2 bg-white shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-[16px] sm:text-[18px] font-bold text-[#1f2937]">Quản Lý & Tùy Chỉnh Biểu Đồ Tổng Quan</h3>
                 <p className="text-[12px] text-[#1f2937] mt-0.5">
                   Bật/tắt, đổi kiểu và sắp xếp biểu đồ.
                 </p>
@@ -967,28 +969,28 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               <button
                 type="button"
                 onClick={() => setShowChartManager(false)}
-                className="p-2 rounded-lg text-[#1f2937] hover:text-[#dc2626] font-bold text-lg cursor-pointer"
+                className="p-2 rounded-lg text-[#1f2937] hover:text-[#dc2626] font-bold text-lg cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-6 space-y-3 max-h-[70vh] overflow-y-auto flex-1 text-[12.5px]">
+            <div className="p-4 sm:p-6 space-y-3 max-h-[70vh] overflow-y-auto flex-1 text-[12.5px]">
               {[...chartConfig].sort((a, b) => a.order - b.order).map((cfg, idx, arr) => (
                 <div
                   key={cfg.id}
-                  className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                  className={`p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
                     cfg.visible ? 'bg-white border-[#bfdbfe]' : 'bg-[#f8fafc] border-[#e5e7eb] opacity-70'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       checked={cfg.visible}
                       onChange={() => toggleChartVisible(cfg.id)}
-                      className="w-4 h-4 accent-[#003087] cursor-pointer"
+                      className="w-4 h-4 mt-0.5 sm:mt-0 accent-[#003087] cursor-pointer shrink-0"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-bold text-[13.5px] text-[#1f2937]">{cfg.title}</div>
                       <div className="text-[11.5px] text-[#1f2937]">
                         Phân nhóm: {cfg.tab === 'overview' ? 'Tiến độ thực tập & Doanh nghiệp' : 'Học vụ, Điểm GPA & Chứng chỉ'}
@@ -996,11 +998,11 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 w-full sm:w-auto">
                     <select
                       value={cfg.chartType}
                       onChange={e => changeChartType(cfg.id, e.target.value)}
-                      className="px-3 py-1.5 bg-[#f8fafc] border border-[#d1d5db] rounded-lg text-[12px] font-semibold text-[#1f2937] outline-none"
+                      className="flex-1 sm:flex-initial min-w-0 px-3 py-1.5 bg-[#f8fafc] border border-[#d1d5db] rounded-lg text-[12px] font-semibold text-[#1f2937] outline-none"
                     >
                       <option value="donut">Biểu đồ Tròn (Donut)</option>
                       <option value="bar">Biểu đồ Cột (Bar)</option>
@@ -1030,18 +1032,18 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               ))}
             </div>
 
-            <div className="p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex items-center justify-between shrink-0">
+            <div className="p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={resetChartConfig}
-                className="px-5 py-2.5 min-w-[140px] bg-white hover:bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] rounded-lg text-[12.5px] font-bold cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] rounded-lg text-[12.5px] font-bold cursor-pointer"
               >
                 Khôi phục mặc định
               </button>
               <button
                 type="button"
                 onClick={() => setShowChartManager(false)}
-                className="px-6 py-2.5 min-w-[140px] bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[12.5px] font-bold cursor-pointer whitespace-nowrap shadow-xs"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[12.5px] font-bold cursor-pointer shadow-xs"
               >
                 Lưu & Đóng
               </button>

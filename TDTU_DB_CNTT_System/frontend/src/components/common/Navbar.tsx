@@ -4,7 +4,7 @@
 // 2. Select học kỳ tùy chỉnh thanh lịch, badge hạn chót (Màu đỏ cảnh báo pulse), chuông thông báo học vụ
 // 3. Giữ nguyên 100% logic: realtime notifications, sync email tự động, modal chi tiết thông báo/khai báo SV, phân quyền học kỳ
 
-const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }) => {
+const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab, onOpenMobileSidebar }) => {
   const isLecturerOrAdmin = currentUser?.role === 'lecturer' || currentUser?.isAdmin;
   const isStudent = currentUser?.role === 'student';
 
@@ -293,98 +293,58 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
   return (
     <>
       <header
-        style={{
-          minHeight: '64px',
-          backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
-          padding: '0 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          position: 'sticky',
-          top: 0,
-          zIndex: 20,
-          flexShrink: 0,
-          boxSizing: 'border-box',
-          gap: '12px',
-        }}
-        className="px-4 sm:px-6"
+        className="no-print sticky top-0 z-20 shrink-0 bg-white border-b border-[#e2e8f0] px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 box-border flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 min-h-[56px] sm:min-h-[64px]"
       >
-        {/* Left Side: System Title Context */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 auto' }}>
-          <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: '800',
-                color: '#003087',
-                letterSpacing: '-0.01em',
-                textTransform: 'uppercase',
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-              className="sm:text-[15px] truncate"
+        {/* Left Side: Mobile Menu Trigger + System Title Context */}
+        <div className="order-1 flex items-center gap-2.5 min-w-0 flex-1">
+          {onOpenMobileSidebar && (
+            <button
+              type="button"
+              onClick={onOpenMobileSidebar}
+              aria-label="Mở menu điều hướng"
+              title="Mở menu điều hướng"
+              className="md:hidden w-11 h-11 rounded-xl border border-[#e2e8f0] bg-white hover:bg-[#eff6ff] hover:border-[#bfdbfe] text-[#003087] flex items-center justify-center shrink-0 transition cursor-pointer"
             >
-              CỔNG THỰC TẬP CNTT — KHOA CNTT
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] sm:text-[14.5px] lg:text-[15px] font-extrabold text-[#003087] tracking-[-0.01em] uppercase leading-tight truncate">
+              <span className="sm:hidden">CNTT TDTU</span>
+              <span className="hidden sm:inline">CỔNG THỰC TẬP CNTT — KHOA CNTT</span>
             </div>
-            <div
-              style={{
-                fontSize: '11px',
-                color: '#64748b',
-                fontWeight: '500',
-                marginTop: '2px',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-              className="hidden md:block truncate"
-            >
+            <div className="hidden md:block text-[11px] text-[#64748b] font-medium mt-0.5 truncate">
               Học phần KTCN & TSNN · Trường Đại học Tôn Đức Thắng
             </div>
           </div>
         </div>
 
-        {/* Right Side Controls: Semester Selector, Deadline Pill, Notification Bell */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        {/* Center/Right Controls: Semester Selector & Deadline Pill (Row 2 on <sm, inline on sm+) */}
+        <div className="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#f1f5f9] min-w-0">
           {/* Custom Semester Selector Dropdown */}
           {(() => {
             const currentSemesterObj = displaySemester;
             const currentSemesterLabel = currentSemesterObj ? (currentSemesterObj.name || currentSemesterObj.id) : 'HK1 2026–2027 (Hiện tại)';
             return (
-              <div className="relative" ref={semesterDropdownRef}>
+              <div className="relative min-w-0 flex-1 sm:flex-initial" ref={semesterDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setIsSemesterOpen(prev => !prev)}
                   title="Chọn học kỳ để xem dữ liệu tương ứng"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '6px 12px',
-                    backgroundColor: '#eff6ff',
-                    borderRadius: '8px',
-                    border: '1px solid #bfdbfe',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    userSelect: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#dbeafe';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#eff6ff';
-                  }}
+                  className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-[#eff6ff] hover:bg-[#dbeafe] rounded-lg border border-[#bfdbfe] cursor-pointer transition select-none max-w-full"
                 >
-                  <svg className="w-4 h-4 text-[#0052cc] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#1e3a8a' }} className="hidden md:inline">
-                    Học kỳ:
-                  </span>
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#003087' }}>
-                    {currentSemesterLabel}
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <svg className="w-4 h-4 text-[#0052cc] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span className="hidden md:inline text-[13px] font-bold text-[#1e3a8a] shrink-0">
+                      Học kỳ:
+                    </span>
+                    <span className="text-[12px] sm:text-[13px] font-bold text-[#003087] truncate max-w-[165px] md:max-w-[220px] lg:max-w-none">
+                      {currentSemesterLabel}
+                    </span>
                   </span>
                   <svg
                     className={`w-3.5 h-3.5 text-[#003087] transition-transform duration-200 shrink-0 ${isSemesterOpen ? 'rotate-180' : ''}`}
@@ -399,19 +359,10 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
                 {/* Dropdown Menu Popup */}
                 {isSemesterOpen && (
                   <div
+                    className="animate-fadeIn absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-[min(280px,calc(100vw-1.5rem))] bg-white rounded-xl border border-[#e2e8f0] py-1.5 z-50"
                     style={{
-                      position: 'absolute',
-                      right: 0,
-                      marginTop: '6px',
-                      width: '260px',
-                      backgroundColor: '#ffffff',
-                      borderRadius: '12px',
                       boxShadow: '0 10px 25px -5px rgba(0, 48, 135, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-                      border: '1px solid #e2e8f0',
-                      padding: '6px 0',
-                      zIndex: 50,
                     }}
-                    className="animate-fadeIn"
                   >
                     <div
                       style={{
@@ -481,34 +432,14 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
           })()}
 
           {/* Urgent Deadline Alert Badge */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              backgroundColor: '#fef2f2',
-              color: '#dc2626',
-              fontWeight: '700',
-              fontSize: '12px',
-              borderRadius: '9999px',
-              border: '1px solid #fecaca',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span
-              style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                backgroundColor: '#dc2626',
-              }}
-              className="animate-pulse"
-            />
-            <span>{deadlineText}</span>
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#fef2f2] text-[#dc2626] font-bold text-[11px] sm:text-[12px] rounded-full border border-[#fecaca] whitespace-nowrap shrink-0 max-w-[165px] sm:max-w-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] animate-pulse shrink-0" />
+            <span className="truncate">{deadlineText}</span>
           </div>
+        </div>
 
-          {/* Notification Service Bell Icon */}
+        {/* Notification Service Bell Icon (Row 1 right on mobile, far right on sm+) */}
+        <div className="order-2 sm:order-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -516,27 +447,7 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
               setShowDrawer(true);
             }}
             title="Hộp thư Thông báo Học vụ & Email Tự động"
-            style={{
-              position: 'relative',
-              padding: '8px',
-              borderRadius: '8px',
-              border: '1px solid #e2e8f0',
-              backgroundColor: '#ffffff',
-              color: '#0f172a',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#eff6ff';
-              e.currentTarget.style.borderColor = '#bfdbfe';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#e2e8f0';
-            }}
+            className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl sm:rounded-lg border border-[#e2e8f0] bg-white hover:bg-[#eff6ff] hover:border-[#bfdbfe] text-[#0f172a] cursor-pointer flex items-center justify-center transition"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -563,21 +474,9 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
       {/* Toast Notification khi có email gửi tự động */}
       {toast && (
         <div
+          className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:max-w-[380px] bg-white text-[#1f2937] p-4 rounded-xl border-2 border-[#003087] flex items-start gap-3"
           style={{
-            position: 'fixed',
-            bottom: '20px',
-            right: '20px',
-            zIndex: 50,
-            maxWidth: '380px',
-            backgroundColor: '#ffffff',
-            color: '#1f2937',
-            padding: '16px',
-            borderRadius: '12px',
             boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-            border: '2px solid #003087',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '12px',
           }}
         >
           <div
@@ -810,21 +709,12 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
             {/* Drawer Bottom Toolbar */}
             {notifications.length > 0 && (
               <div
-                style={{
-                  padding: '12px 16px',
-                  backgroundColor: '#f8fafc',
-                  borderTop: '1px solid #e2e8f0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  flexShrink: 0,
-                }}
+                className="px-4 py-3 bg-[#f8fafc] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 shrink-0"
               >
                 <span style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>
                   {unreadCount > 0 ? `${unreadCount} chưa đọc` : 'Đã đọc tất cả'}
                 </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="flex flex-wrap items-center gap-2">
                   {unreadCount > 0 && (
                     <button
                       type="button"
@@ -1161,7 +1051,7 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab }
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-[#f8fafc] border-t border-[#e2e8f0] flex items-center justify-between gap-2">
+            <div className="p-4 bg-[#f8fafc] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedNotifDetail(null)}

@@ -293,8 +293,8 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
     <div className="space-y-6 w-full pb-12">
 
       {/* Header & Sub-Tabs */}
-      <div className="bg-white  p-6 rounded-xl border border-[#e5e7eb]  shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-colors">
-        <div>
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 transition-colors">
+        <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#1f2937] ">
             {isAdmin ? 'Quản trị Tài khoản & Phân quyền' : 'Hồ sơ & Tài khoản cá nhân'}
           </h1>
@@ -305,7 +305,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
 
         {/* Menu chọn mục dạng danh sách Dropdown gọn gàng (chỉ Admin) */}
         {isAdmin ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
             <label htmlFor="subTabDropdown" className="text-[13.5px] font-bold text-[#4b5563] shrink-0">
               Chế độ xem:
             </label>
@@ -313,7 +313,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
               id="subTabDropdown"
               value={activeSubTab}
               onChange={e => setActiveSubTab(e.target.value)}
-              className="px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[#003087] font-bold text-[14px] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087] shadow-xs"
+              className="w-full sm:w-auto max-w-full min-w-0 px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[#003087] font-bold text-[13.5px] sm:text-[14px] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087] shadow-xs"
             >
               <option value="accounts">Tài khoản & Phân quyền ({nonStudentUsers.length})</option>
               <option value="prime_matrix">Ma trận Prime RBAC (Phân quyền chi tiết)</option>
@@ -348,10 +348,10 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
         <div className="space-y-4">
 
           {/* Action Bar: Lọc vai trò, Ô Tìm kiếm & Nút Tạo Đối tác */}
-          <div className="bg-white p-4 rounded-xl border border-[#e2e8f0] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#e2e8f0] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
 
             {/* Dropdown chọn phân loại tài khoản: Giảng viên & Đối tác */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
               <label htmlFor="roleFilterDropdown" className="text-[13.5px] font-bold text-[#4b5563] shrink-0">
                 Phân loại:
               </label>
@@ -359,7 +359,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                 id="roleFilterDropdown"
                 value={roleFilter}
                 onChange={e => setRoleFilter(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[#1f2937] font-bold text-[14px] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
+                className="w-full sm:w-auto max-w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[#1f2937] font-bold text-[13.5px] sm:text-[14px] outline-none cursor-pointer focus:border-[#003087] focus:ring-2 focus:ring-[#003087]"
               >
                 <option value="all">Tất cả tài khoản ({nonStudentUsers.length})</option>
                 <option value="lecturer">Giảng viên ({nonStudentUsers.filter(u => u.role === 'lecturer').length})</option>
@@ -368,7 +368,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
             </div>
 
             {/* Ô Tìm kiếm (chuẩn padding không đè chữ) & Nút Tạo Đối tác */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full lg:w-auto">
               <div className="relative w-full sm:w-72 flex items-center">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#4b5563]">
                   <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -388,7 +388,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
               <button
                 type="button"
                 onClick={() => setShowPartnerModal(true)}
-                className="px-8 py-3 min-w-[250px] h-12 whitespace-nowrap bg-[#003087] hover:bg-[#002266] text-white text-[14px] font-bold rounded-xl transition shadow-xs hover:shadow-md flex items-center justify-center gap-2.5 shrink-0 cursor-pointer"
+                className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:min-w-[220px] min-h-[44px] bg-[#003087] hover:bg-[#002266] text-white text-[13.5px] sm:text-[14px] font-bold rounded-xl transition shadow-xs hover:shadow-md flex items-center justify-center gap-2.5 shrink-0 cursor-pointer"
               >
                 <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
@@ -399,15 +399,118 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
 
           </div>
 
-          {/* Bảng dữ liệu duy nhất (Table View chuẩn mực, không nhồi nhét, không chia thẻ card dư thừa) */}
+          {/* Danh sách tài khoản: Card View gọn trên Mobile (< 768px) & Bảng dữ liệu trên Tablet/Desktop (md+) */}
           <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden">
             {loading ? (
               <div className="p-12 text-center text-[#4b5563] text-[15px] font-semibold">
                 Đang tải danh sách tài khoản...
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[14px] table-fixed min-w-[1100px]">
+              <>
+                {/* Mobile Card List (< 768px) */}
+                <div className="md:hidden divide-y divide-[#e2e8f0]">
+                  {filteredUsers.length === 0 ? (
+                    <div className="p-8 text-center text-[#4b5563] font-medium">
+                      Không tìm thấy tài khoản nào khớp với bộ lọc.
+                    </div>
+                  ) : (
+                    filteredUsers.map(u => (
+                      <div key={`m-acc-${u.uid}`} className="p-4 space-y-2.5 bg-white">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-[#1f2937] text-[15px] leading-snug">
+                                {u.name || u.displayName}
+                              </span>
+                              {u.isAdmin && (
+                                <span className="px-2 py-0.5 rounded text-[10.5px] font-black bg-[#dc2626] text-white">
+                                  ADMIN
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[12.5px] text-[#4b5563] mt-0.5">
+                              {u.role === 'partner' ? (u.contactName ? `LH: ${u.contactName}` : 'Đối tác') : (u.department || 'Khoa CNTT')}
+                            </div>
+                          </div>
+                          {u.isActive ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0] shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]"></span>
+                              <span>Hoạt động</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626]"></span>
+                              <span>Đã khóa</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                          <span className="font-mono font-bold text-[#003087] bg-[#ebf3ff] px-2 py-0.5 rounded border border-[#bfdbfe]">
+                            {u.taxCode || u.lecturerCode || u.studentId || u.uid || '—'}
+                          </span>
+                          {u.role === 'partner' ? (
+                            <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                              Đối tác DN
+                            </span>
+                          ) : u.role === 'lecturer' ? (
+                            <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]">
+                              Giảng viên
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#f8fafc] text-[#1f2937] border border-[#e2e8f0]">
+                              Sinh viên
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="text-[12.5px] font-mono text-[#334155] break-all">
+                          {u.email}
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {u.role === 'lecturer' && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAdmin(u.email, Boolean(u.isAdmin))}
+                              className={`flex-1 min-h-[42px] px-3 py-2 rounded-xl text-[12.5px] font-bold transition cursor-pointer ${
+                                u.isAdmin
+                                  ? 'bg-[#f1f5f9] text-[#1f2937] hover:bg-[#e2e8f0]'
+                                  : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] hover:bg-[#dbeafe]'
+                              }`}
+                            >
+                              {u.isAdmin ? 'Hủy Admin' : 'Cấp Admin'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(u.uid, Boolean(u.isActive))}
+                            className={`flex-1 min-h-[42px] px-3 py-2 rounded-xl text-[12.5px] font-bold transition cursor-pointer ${
+                              u.isActive
+                                ? 'bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] hover:bg-[#fee2e2]'
+                                : 'bg-[#003087] text-white hover:bg-[#002266]'
+                            }`}
+                          >
+                            {u.isActive ? 'Khóa tài khoản' : 'Mở khóa'}
+                          </button>
+                          {u.role === 'partner' && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u.uid, u.name)}
+                              className="min-h-[42px] px-3.5 py-2 rounded-xl text-[12.5px] font-bold text-[#dc2626] bg-[#fef2f2] border border-[#fecaca] hover:bg-[#fee2e2] transition cursor-pointer"
+                            >
+                              Xóa
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Tablet & Desktop Table View (md+) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-[14px] table-fixed min-w-[1100px]">
                   <thead className="bg-[#f8fafc] text-[#1f2937] uppercase tracking-wider font-extrabold text-[12.5px] border-b border-[#e2e8f0]">
                     <tr>
                       <th className="p-4 w-72">Họ tên / Đơn vị</th>
@@ -416,7 +519,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                       <th className="p-4 w-48 text-center">Vai trò hệ thống</th>
                       <th className="p-4 w-32 text-center">Phân quyền</th>
                       <th className="p-4 w-36 text-center">Trạng thái</th>
-                      <th className="p-4 w-72 min-w-[260px] whitespace-nowrap text-right sticky right-0 bg-[#f8fafc] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]">Tác vụ Quản trị</th>
+                      <th className="p-4 w-72 min-w-[260px] whitespace-nowrap text-right md:sticky md:right-0 bg-[#f8fafc] z-10 md:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]">Tác vụ Quản trị</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#f1f5f9] font-medium">
@@ -488,7 +591,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                             )}
                           </td>
 
-                          <td className="p-4 text-right space-x-2 sticky right-0 bg-white group-hover:bg-[#f8fafc] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)] w-72 min-w-[260px] whitespace-nowrap">
+                          <td className="p-4 text-right space-x-2 md:sticky md:right-0 bg-white group-hover:bg-[#f8fafc] z-10 md:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)] w-72 min-w-[260px] whitespace-nowrap">
                             {u.role === 'lecturer' && (
                               <button
                                 type="button"
@@ -524,8 +627,9 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                       ))
                     )}
                   </tbody>
-                </table>
-              </div>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -539,16 +643,16 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
         <div className="space-y-6">
 
           {/* Top Banner */}
-          <div className="bg-gradient-to-r from-[#003087] to-[#001a4d] text-white p-6 rounded-xl shadow-md border border-blue-800">
-            <h2 className="text-xl font-bold tracking-tight text-white">
+          <div className="bg-gradient-to-r from-[#003087] to-[#001a4d] text-white p-4 sm:p-6 rounded-xl shadow-md border border-blue-800">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
               Ma trận Phân quyền Chức năng
             </h2>
           </div>
 
           {/* Role Selector Pills & Button "Thêm Role Mới" */}
-          <div className="bg-white  p-4 rounded-xl border border-[#e5e7eb]  shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#e5e7eb] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[14px] font-bold text-[#1f2937] mr-1">Chọn vai trò tùy chỉnh:</span>
+              <span className="text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mr-1 w-full sm:w-auto">Chọn vai trò tùy chỉnh:</span>
               {Object.keys(primeMatrix).map(rId => {
                 const roleLabels = {
                   thay_phuc: 'Thầy Phúc (Admin)',
@@ -563,7 +667,7 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                     key={rId}
                     type="button"
                     onClick={() => setSelectedRoleForMatrix(rId)}
-                    className={`px-3 py-1.5 rounded-xl text-[14px] font-bold transition flex items-center gap-1.5 cursor-pointer ${isSelected
+                    className={`px-3 py-1.5 rounded-xl text-[13px] sm:text-[14px] font-bold transition flex items-center gap-1.5 cursor-pointer ${isSelected
                       ? 'bg-[#003087] text-white shadow-xs'
                       : 'bg-white text-[#1f2937] border border-[#e5e7eb] hover:bg-[#ebf3ff] hover:text-[#003087]'
                       }`}
@@ -577,29 +681,29 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
             <button
               type="button"
               onClick={() => setShowNewRoleModal(true)}
-              className="px-6 py-2.5 min-w-[160px] h-11 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14px] font-bold transition shadow-xs hover:shadow-md flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              className="w-full md:w-auto px-5 sm:px-6 py-2.5 min-h-[42px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13.5px] sm:text-[14px] font-bold transition shadow-xs hover:shadow-md flex items-center justify-center gap-2 shrink-0 cursor-pointer"
             >
               <span>+ Thêm Role Mới</span>
             </button>
           </div>
 
           {/* Main Matrix Table */}
-          <div className="bg-white  rounded-xl border border-[#e5e7eb]  shadow-sm overflow-hidden">
-            <div className="p-4 bg-[#f8fafc]  border-b border-[#e5e7eb]  flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-white rounded-xl border border-[#e5e7eb] shadow-sm overflow-hidden">
+            <div className="p-3.5 sm:p-4 bg-[#f8fafc] border-b border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <h3 className="text-sm font-black text-[#1f2937]  uppercase tracking-wider">
-                  Bảng ma trận chức năng cho Role: <span className="text-[#003087] ">[{selectedRoleForMatrix}]</span>
+                <h3 className="text-sm font-black text-[#1f2937] uppercase tracking-wider">
+                  Bảng ma trận chức năng cho Role: <span className="text-[#003087]">[{selectedRoleForMatrix}]</span>
                 </h3>
                 <p className="text-[13px] text-[#1f2937]">
                   Tích để cấp quyền, bỏ tích để thu hồi.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleResetPrimeMatrix}
-                  className="px-3 py-1.5 rounded-xl text-[14px] font-semibold border border-[#e5e7eb]  hover:bg-[#f8fafc]  text-[#1f2937]  transition cursor-pointer"
+                  className="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-[13px] sm:text-[14px] font-semibold border border-[#e5e7eb] hover:bg-[#f8fafc] text-[#1f2937] transition cursor-pointer"
                 >
                   ↺ Mặc định Thầy Phúc
                 </button>
@@ -607,14 +711,69 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                   type="button"
                   onClick={handleSavePrimeMatrix}
                   disabled={savingMatrix}
-                  className="px-4 py-1.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14px] font-bold transition shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="flex-1 sm:flex-initial px-4 py-1.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] sm:text-[14px] font-bold transition shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
-                  <span>{savingMatrix ? 'Đang lưu...' : ' Lưu lên Cloud Firestore'}</span>
+                  <span>{savingMatrix ? 'Đang lưu...' : 'Lưu lên Cloud Firestore'}</span>
                 </button>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Accordion/Card Checklist cho Prime RBAC (< 768px) */}
+            <div className="md:hidden divide-y divide-[#e5e7eb]">
+              {[
+                { id: 'login', name: '1. Đăng nhập hệ thống' },
+                { id: 'dashboard', name: '2. Bảng điều khiển (Dashboard)' },
+                { id: 'declaration', name: '3. Khai báo thực tập (KTCN / TSNN)' },
+                { id: 'students', name: '4. Quản lý danh sách sinh viên' },
+                { id: 'profile', name: '5. Quản lý hồ sơ cá nhân' },
+                { id: 'certificates', name: '6. Quản lý chứng chỉ ngoại ngữ' },
+                { id: 'bulletin', name: '7. Thông báo học vụ & Bảng tin' },
+                { id: 'email_jd', name: '8. Duyệt JD từ Email Forward' },
+                { id: 'semesters', name: '9. Quản lý học kỳ & Hạn chót' },
+                { id: 'import', name: '10. Nhập dữ liệu Excel/CSV' },
+                { id: 'export', name: '11. Xuất báo cáo Ra quyết định' },
+                { id: 'reporting', name: '12. Thống kê & Đồ thị báo cáo' }
+              ].map(feat => {
+                const mask = primeMatrix[selectedRoleForMatrix]?.[feat.id] || 1;
+                const permDefs = [
+                  { prime: 2, label: 'Xem' },
+                  { prime: 3, label: 'Thêm' },
+                  { prime: 5, label: 'Sửa' },
+                  { prime: 7, label: 'Xóa' },
+                  { prime: 11, label: 'Scope All' },
+                  { prime: 13, label: 'Import' },
+                  { prime: 17, label: 'Export' }
+                ];
+                return (
+                  <div key={`m-rbac-${feat.id}`} className="p-3.5 space-y-2.5">
+                    <div className="font-bold text-[13.5px] text-[#1f2937]">{feat.name}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {permDefs.map(p => {
+                        const isChecked = mask > 1 && mask % p.prime === 0;
+                        return (
+                          <button
+                            key={p.prime}
+                            type="button"
+                            onClick={() => handleTogglePrimePermission(feat.id, p.prime)}
+                            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-[12px] font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                              isChecked
+                                ? 'bg-[#003087] text-white border-[#003087] shadow-2xs'
+                                : 'bg-[#f8fafc] text-[#475569] border-[#cbd5e1]'
+                            }`}
+                          >
+                            <span>{isChecked ? '✓' : '○'}</span>
+                            <span>{p.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop Matrix Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="bg-[#f8fafc] border-b border-[#e5e7eb] font-bold text-[#1f2937] text-[13.5px]">
@@ -675,8 +834,8 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
 
           {/* Modal Tạo Role Mới */}
           {showNewRoleModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-              <div className="bg-white  rounded-xl border border-[#e5e7eb]  p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+              <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] p-5 sm:p-6 sm:max-w-md w-full shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto safe-bottom">
                 <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
                   <h3 className="text-base font-bold text-[#1f2937] ">
                     + Thêm Role Mới vào Hệ thống
@@ -740,31 +899,32 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
       {/* MODAL: TẠO TÀI KHOẢN ĐỐI TÁC DOANH NGHIỆP BÊN NGOÀI       */}
       {/* ======================================================== */}
       {showPartnerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white  rounded-2xl border border-[#e5e7eb]  p-7 max-w-2xl w-full shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] p-4 sm:p-7 sm:max-w-2xl w-full shadow-2xl space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
 
-            <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
-              <div>
-                <h3 className="text-base font-bold text-[#1f2937] ">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-[#1f2937]">
                   Tạo tài khoản Đối tác Doanh nghiệp
                 </h3>
-                <p className="text-[14px] text-[#1f2937]">
+                <p className="text-[13px] sm:text-[14px] text-[#1f2937]">
                   Cấp tài khoản cho doanh nghiệp tuyển dụng.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPartnerModal(false)}
-                className="text-[#1f2937] hover:text-[#1f2937] text-lg font-bold"
+                className="text-[#1f2937] hover:text-[#dc2626] text-lg font-bold p-1 cursor-pointer shrink-0"
+                title="Đóng"
               >
-
+                ✕
               </button>
             </div>
 
             <form onSubmit={handleCreatePartnerSubmit} className="space-y-3.5">
 
               <div>
-                <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                   Tên Doanh nghiệp / Tổ chức Đối tác *
                 </label>
                 <input
@@ -772,14 +932,14 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                   value={partnerForm.companyName}
                   onChange={e => setPartnerForm({ ...partnerForm, companyName: e.target.value })}
                   placeholder="VD: FPT Software, KMS Technology, Viettel..."
-                  className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                  className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                  <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                     Người đại diện / HR liên hệ
                   </label>
                   <input
@@ -787,12 +947,12 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                     value={partnerForm.contactName}
                     onChange={e => setPartnerForm({ ...partnerForm, contactName: e.target.value })}
                     placeholder="VD: Trần Thị Bích Thảo"
-                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                  <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                     Mã số thuế (MST)
                   </label>
                   <input
@@ -800,13 +960,13 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                     value={partnerForm.taxCode}
                     onChange={e => setPartnerForm({ ...partnerForm, taxCode: e.target.value })}
                     placeholder="VD: 0101778115"
-                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                   Email đăng nhập đối tác *
                 </label>
                 <input
@@ -814,15 +974,15 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                   value={partnerForm.email}
                   onChange={e => setPartnerForm({ ...partnerForm, email: e.target.value })}
                   placeholder="VD: tuyendung@fpt.com hoặc hr@kms-technology.com"
-                  className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                  className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   required
                 />
                 <span className="text-[12.5px] text-[#1f2937] mt-0.5 block">Email công ty bên ngoài, không cần đuôi @tdtu.edu.vn</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                  <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                     Mật khẩu khởi tạo
                   </label>
                   <input
@@ -830,18 +990,18 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                     value={partnerForm.password}
                     onChange={e => setPartnerForm({ ...partnerForm, password: e.target.value })}
                     placeholder="Mặc định: Partner@2026"
-                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[14px] font-bold text-[#1f2937]  mb-1">
+                  <label className="block text-[13.5px] sm:text-[14px] font-bold text-[#1f2937] mb-1">
                     Lĩnh vực hoạt động
                   </label>
                   <select
                     value={partnerForm.industry}
                     onChange={e => setPartnerForm({ ...partnerForm, industry: e.target.value })}
-                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb]  bg-white  text-[#1f2937]  outline-none focus:ring-2 focus:ring-[#003087]"
+                    className="w-full px-3 py-2 text-[14px] rounded-xl border border-[#e5e7eb] bg-white text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
                   >
                     <option value="Phát triển phần mềm">Phát triển phần mềm</option>
                     <option value="Trí tuệ nhân tạo & Dữ liệu">Trí tuệ nhân tạo & Dữ liệu</option>
@@ -853,18 +1013,18 @@ const AccountsPage = ({ currentUser, onNavigateTab, onSemesterChange, activeSeme
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#e5e7eb]  flex justify-end gap-2.5">
+              <div className="pt-3 border-t border-[#e5e7eb] flex flex-col-reverse sm:flex-row justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowPartnerModal(false)}
-                  className="px-4 py-2 bg-[#f8fafc]  hover:bg-[#e5e7eb] text-[#1f2937]  text-[14px] font-bold rounded-xl transition"
+                  className="w-full sm:w-auto px-4 py-2 bg-[#f8fafc] hover:bg-[#e5e7eb] text-[#1f2937] text-[14px] font-bold rounded-xl transition cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={creatingPartner}
-                  className="px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white text-[14px] font-bold rounded-xl transition shadow-xs disabled:opacity-50"
+                  className="w-full sm:w-auto px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white text-[14px] font-bold rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {creatingPartner ? 'Đang tạo...' : 'Xác nhận tạo tài khoản'}
                 </button>

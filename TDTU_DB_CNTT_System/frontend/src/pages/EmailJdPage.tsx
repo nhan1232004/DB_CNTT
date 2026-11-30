@@ -147,7 +147,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
       
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 px-4 py-3 bg-[#003087] text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-2">
+        <div className="fixed top-20 left-3 right-3 sm:left-auto sm:right-6 z-50 px-4 py-3 bg-[#003087] text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-2">
           <span>{toastMessage}</span>
         </div>
       )}
@@ -162,12 +162,12 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4.5 rounded-2xl border border-[#e2e8f0] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="inline-flex p-2 bg-[#f1f5f9] rounded-2xl border border-[#e2e8f0] gap-3 flex-wrap">
+      <div className="bg-white p-3.5 sm:p-4.5 rounded-2xl border border-[#e2e8f0] shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap p-1.5 sm:p-2 bg-[#f1f5f9] rounded-2xl border border-[#e2e8f0] gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setFilterStatus('all')}
-            className={`px-6 py-2.5 rounded-xl text-[15px] font-bold transition flex items-center justify-center gap-2.5 min-w-[125px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[13.5px] sm:text-[15px] font-bold transition flex items-center justify-center gap-2 sm:gap-2.5 sm:min-w-[125px] cursor-pointer ${
               filterStatus === 'all'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-white text-[#1f2937] border border-[#e2e8f0] hover:bg-[#ebf3ff] hover:text-[#003087]'
@@ -181,7 +181,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
           <button
             type="button"
             onClick={() => setFilterStatus('pending')}
-            className={`px-6 py-2.5 rounded-xl text-[15px] font-bold transition flex items-center justify-center gap-2.5 min-w-[125px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[13.5px] sm:text-[15px] font-bold transition flex items-center justify-center gap-2 sm:gap-2.5 sm:min-w-[125px] cursor-pointer ${
               filterStatus === 'pending'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-white text-[#1f2937] border border-[#e2e8f0] hover:bg-[#ebf3ff] hover:text-[#003087]'
@@ -195,7 +195,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
           <button
             type="button"
             onClick={() => setFilterStatus('approved')}
-            className={`px-6 py-2.5 rounded-xl text-[15px] font-bold transition flex items-center justify-center gap-2.5 min-w-[125px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[13.5px] sm:text-[15px] font-bold transition flex items-center justify-center gap-2 sm:gap-2.5 sm:min-w-[125px] cursor-pointer ${
               filterStatus === 'approved'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'bg-white text-[#1f2937] border border-[#e2e8f0] hover:bg-[#ebf3ff] hover:text-[#003087]'
@@ -208,12 +208,19 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
           </button>
         </div>
 
-        <div className="w-full sm:w-72">
+        <div className="relative w-full lg:w-72 flex items-center">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#4b5563]">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm..." style={{ paddingLeft: "44px" }} className="w-full pr-4 py-2.5 text-[14.5px] bg-[#f8fafc] border border-[#cbd5e1] rounded-xl outline-none focus:ring-2 focus:ring-[#003087] text-[#1f2937]"
+            placeholder="Tìm kiếm..."
+            style={{ paddingLeft: '40px' }}
+            className="w-full pr-4 py-2.5 text-[14.5px] bg-[#f8fafc] border border-[#cbd5e1] rounded-xl outline-none focus:ring-2 focus:ring-[#003087] text-[#1f2937]"
           />
         </div>
       </div>
@@ -231,36 +238,36 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
             return (
               <div
                 key={jd.id}
-                className="bg-white  p-5 rounded-xl border border-[#e5e7eb]  shadow-xs hover:border-blue-400 transition space-y-4"
+                className="bg-white p-4 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs hover:border-blue-400 transition space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[13px] font-bold text-[#4b5563]">{jd.receivedAt}</span>
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="font-mono text-[12.5px] sm:text-[13px] font-bold text-[#4b5563]">{jd.receivedAt}</span>
                       <span className="text-[#1f2937]">•</span>
-                      <span className="text-[13.5px] font-bold text-[#1f2937] ">Từ: <strong className="text-[#1f2937] ">{jd.fromEmail}</strong></span>
+                      <span className="text-[13px] sm:text-[13.5px] font-bold text-[#1f2937] break-all">Từ: <strong className="text-[#1f2937]">{jd.fromEmail}</strong></span>
                       {isPending && (
-                        <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-[#f8fafc] text-[#1f2937] px-3 py-1  border border-[#e5e7eb]">
+                        <span className="rounded-full text-[12px] sm:text-[13px] font-bold bg-[#f8fafc] text-[#1f2937] px-2.5 sm:px-3 py-0.5 sm:py-1 border border-[#e5e7eb]">
                            Chờ Thẩm Duyệt
                         </span>
                       )}
                       {isApproved && (
-                        <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-[#ebf3ff] text-[#003087] px-3 py-1  border border-[#bfdbfe]">
+                        <span className="rounded-full text-[12px] sm:text-[13px] font-bold bg-[#ebf3ff] text-[#003087] px-2.5 sm:px-3 py-0.5 sm:py-1 border border-[#bfdbfe]">
                            Đã Đăng Tuyển
                         </span>
                       )}
                     </div>
-                    <h3 className="text-[18px] font-bold text-[#1f2937] mt-1">
+                    <h3 className="text-[16.5px] sm:text-[18px] font-bold text-[#1f2937] mt-1">
                       {jd.subject}
                     </h3>
                   </div>
 
                   {/* Action Buttons for Thầy Phúc */}
-                  <div className="flex items-center gap-3 shrink-0 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0 w-full lg:w-auto">
                     <button
                       type="button"
                       onClick={() => setSelectedJd(jd)}
-                      className="px-7 py-3 min-w-[180px] h-12 whitespace-nowrap bg-[#f8fafc] hover:bg-[#e5e7eb] text-[#1f2937] border border-[#cbd5e1] rounded-xl text-[14px] font-bold transition cursor-pointer flex items-center justify-center shadow-2xs"
+                      className="flex-1 sm:flex-initial px-4 sm:px-6 py-2.5 sm:min-w-[160px] min-h-[42px] bg-[#f8fafc] hover:bg-[#e5e7eb] text-[#1f2937] border border-[#cbd5e1] rounded-xl text-[13.5px] sm:text-[14px] font-bold transition cursor-pointer flex items-center justify-center shadow-2xs"
                     >
                       Xem chi tiết email
                     </button>
@@ -268,7 +275,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
                       <button
                         type="button"
                         onClick={() => handleApproveJd(jd)}
-                        className="px-8 py-3 min-w-[180px] h-12 whitespace-nowrap bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14px] font-bold transition flex items-center justify-center gap-2.5 shadow-xs hover:shadow-md cursor-pointer"
+                        className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 sm:min-w-[160px] min-h-[42px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13.5px] sm:text-[14px] font-bold transition flex items-center justify-center gap-2 shadow-xs hover:shadow-md cursor-pointer"
                       >
                         <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
@@ -280,7 +287,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
                       <button
                         type="button"
                         onClick={() => handleDeleteJd(jd.id)}
-                        className="px-6 py-3 min-w-[110px] h-12 whitespace-nowrap bg-white hover:bg-[#fef2f2] text-[#dc2626] border-2 border-[#fecaca] rounded-xl text-[13.5px] font-bold transition cursor-pointer flex items-center justify-center shadow-2xs"
+                        className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:min-w-[100px] min-h-[42px] bg-white hover:bg-[#fef2f2] text-[#dc2626] border-2 border-[#fecaca] rounded-xl text-[13.5px] font-bold transition cursor-pointer flex items-center justify-center shadow-2xs"
                         title="Xóa email"
                       >
                         Xóa tin
@@ -290,22 +297,22 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
                 </div>
 
                 {/* Extracted Structured Info */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-[#f8fafc]  rounded-xl border border-[#e5e7eb]  text-xs">
-                  <div>
-                    <span className="text-[#1f2937] block text-[12.5px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Doanh nghiệp</span>
-                    <span className="font-bold text-[#1f2937] text-[15.5px] truncate block">{jd.companyName}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 bg-[#f8fafc] rounded-xl border border-[#e5e7eb] text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[#1f2937] block text-[12px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Doanh nghiệp</span>
+                    <span className="font-bold text-[#1f2937] text-[14.5px] sm:text-[15.5px] truncate block">{jd.companyName}</span>
                   </div>
-                  <div>
-                    <span className="text-[#1f2937] block text-[12.5px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Vị trí</span>
-                    <span className="font-bold text-[#003087] text-[15.5px] truncate block">{jd.position}</span>
+                  <div className="min-w-0">
+                    <span className="text-[#1f2937] block text-[12px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Vị trí</span>
+                    <span className="font-bold text-[#003087] text-[14.5px] sm:text-[15.5px] truncate block">{jd.position}</span>
                   </div>
-                  <div>
-                    <span className="text-[#1f2937] block text-[12.5px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Chỉ tiêu / Lương</span>
-                    <span className="font-bold text-[#1f2937] text-[15px]">{jd.slots} SV · {jd.salary}</span>
+                  <div className="min-w-0">
+                    <span className="text-[#1f2937] block text-[12px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Chỉ tiêu / Lương</span>
+                    <span className="font-bold text-[#1f2937] text-[14px] sm:text-[15px]">{jd.slots} SV · {jd.salary}</span>
                   </div>
-                  <div>
-                    <span className="text-[#1f2937] block text-[12.5px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Hạn nộp hồ sơ</span>
-                    <span className="font-mono font-bold text-[#dc2626] text-[15px]">{jd.deadline}</span>
+                  <div className="min-w-0">
+                    <span className="text-[#1f2937] block text-[12px] uppercase font-extrabold text-[#4b5563] tracking-wider mb-1">Hạn nộp hồ sơ</span>
+                    <span className="font-mono font-bold text-[#dc2626] text-[14px] sm:text-[15px]">{jd.deadline}</span>
                   </div>
                 </div>
               </div>
@@ -316,16 +323,16 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
 
       {/* Modal Xem chi tiết Email Raw & Chỉnh sửa */}
       {selectedJd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-          <div className="bg-white  w-full max-w-4xl rounded-2xl shadow-2xl border border-[#e5e7eb]  p-7 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
-              <h3 className="font-black text-sm text-[#1f2937]  uppercase">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fadeIn">
+          <div className="bg-white w-full sm:max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <h3 className="font-black text-sm text-[#1f2937] uppercase">
                 Chi tiết Email Tuyển dụng Gốc
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedJd(null)}
-                className="text-[#1f2937] hover:text-[#1f2937]  text-base"
+                className="text-[#1f2937] hover:text-[#dc2626] text-base cursor-pointer p-1"
               >
                 ✕
               </button>
@@ -334,27 +341,27 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
             <div className="space-y-3 text-xs">
               <div>
                 <span className="font-bold text-[#1f2937]">Tiêu đề:</span>
-                <div className="text-sm font-bold text-[#1f2937]  mt-0.5">{selectedJd.subject}</div>
+                <div className="text-sm font-bold text-[#1f2937] mt-0.5">{selectedJd.subject}</div>
               </div>
-              <div className="grid grid-cols-2 gap-2 p-3 bg-[#f8fafc]  rounded-xl">
-                <div>Người gửi: <strong>{selectedJd.senderName}</strong> ({selectedJd.fromEmail})</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-[#f8fafc] rounded-xl">
+                <div className="break-all">Người gửi: <strong>{selectedJd.senderName}</strong> ({selectedJd.fromEmail})</div>
                 <div>Thời gian nhận: <strong>{selectedJd.receivedAt}</strong></div>
                 <div>Doanh nghiệp: <strong>{selectedJd.companyName}</strong></div>
                 <div>Địa điểm: <strong>{selectedJd.location}</strong></div>
               </div>
               <div>
                 <span className="font-bold text-[#1f2937]">Nội dung thư gốc (Raw Body):</span>
-                <pre className="mt-1 p-3.5 bg-[#f8fafc]  rounded-xl text-[11px] text-[#1f2937]  font-mono whitespace-pre-wrap max-h-48 overflow-y-auto border border-[#e5e7eb] ">
+                <pre className="mt-1 p-3.5 bg-[#f8fafc] rounded-xl text-[11px] text-[#1f2937] font-mono whitespace-pre-wrap break-words max-h-48 overflow-y-auto border border-[#e5e7eb]">
                   {selectedJd.rawBody}
                 </pre>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e5e7eb] ">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-[#e5e7eb]">
               <button
                 type="button"
                 onClick={() => setSelectedJd(null)}
-                className="px-4 py-2 border border-[#e5e7eb]  rounded-xl text-xs font-semibold text-[#1f2937]  hover:bg-[#f8fafc] cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 border border-[#e5e7eb] rounded-xl text-xs font-semibold text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
               >
                 Đóng
               </button>
@@ -362,7 +369,7 @@ const EmailJdPage = ({ currentUser, onNavigateTab }) => {
                 <button
                   type="button"
                   onClick={() => handleApproveJd(selectedJd)}
-                  className="px-8 py-3 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition shadow-sm hover:shadow-md cursor-pointer whitespace-nowrap min-w-[180px]"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition shadow-sm hover:shadow-md cursor-pointer"
                 >
                   Duyệt & Công bố JD
                 </button>

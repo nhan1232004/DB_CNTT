@@ -361,13 +361,13 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
         <button
           type="button"
           onClick={handleDownloadSampleExcel}
-          className="px-5 py-2.5 min-w-[180px] bg-white text-[#003087] border border-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12.5px] font-bold transition cursor-pointer self-start md:self-auto whitespace-nowrap"
+          className="w-full md:w-auto px-5 py-2.5 bg-white text-[#003087] border border-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12.5px] font-bold transition cursor-pointer"
         >
           Tải file Excel mẫu chuẩn
         </button>
       </div>
 
-      <div className="bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-5">
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-5">
         <h2 className="text-[19px] font-bold text-[#1f2937]">
           Bước 1: Thiết lập Thông số & Chọn Tệp Excel
         </h2>
@@ -436,22 +436,22 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
       </div>
 
       {parsedRows.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#e5e7eb] shadow-xs overflow-hidden space-y-4 p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5e7eb] pb-4">
-            <div>
+        <div className="bg-white rounded-xl border border-[#e5e7eb] shadow-xs overflow-hidden space-y-4 p-4 sm:p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e5e7eb] pb-4">
+            <div className="min-w-0">
               <h2 className="text-[19px] font-bold text-[#1f2937]">
                 Bước 2: Xem Trước & Lựa Chọn Dữ Liệu Cần Nạp
               </h2>
-              <p className="text-[12px] text-[#1f2937] mt-0.5">
+              <p className="text-[12px] text-[#1f2937] mt-0.5 break-all">
                 Tệp tin: <strong className="text-[#003087]">{importFileName}</strong> (Đã nhận diện: {importSummary?.sheets?.join(', ') || 'Sheet'})
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
               <button
                 type="button"
                 onClick={handleResetPreview}
-                className="px-4 py-2 border border-[#e5e7eb] text-[#1f2937] hover:bg-[#f8fafc] rounded-lg text-[12.5px] font-bold cursor-pointer whitespace-nowrap min-w-[100px]"
+                className="flex-1 sm:flex-initial px-4 py-2.5 border border-[#e5e7eb] text-[#1f2937] hover:bg-[#f8fafc] rounded-lg text-[12.5px] font-bold cursor-pointer"
               >
                 Hủy xem trước
               </button>
@@ -459,7 +459,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                 type="button"
                 disabled={selectedMssvs.length === 0 || importing}
                 onClick={handleExecuteImport}
-                className="px-6 py-2.5 bg-[#003087] hover:bg-[#002266] disabled:opacity-40 text-white rounded-lg text-[12.5px] font-bold transition cursor-pointer shadow-xs whitespace-nowrap min-w-[200px]"
+                className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 bg-[#003087] hover:bg-[#002266] disabled:opacity-40 text-white rounded-lg text-[12.5px] font-bold transition cursor-pointer shadow-xs"
               >
                 {importing ? 'Đang cập nhật...' : `Xác nhận nạp (${selectedMssvs.length} sinh viên)`}
               </button>
@@ -467,7 +467,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
           </div>
 
           {importSummary && (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <div className="p-3 bg-[#f8fafc] border border-[#e5e7eb] rounded-lg text-left">
                 <div className="text-[11px] font-bold text-[#1f2937] uppercase">Tổng nhận diện</div>
                 <div className="text-[18px] font-bold text-[#003087] mt-0.5 font-mono">{importSummary.totalUnique} SV</div>
@@ -484,28 +484,28 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                 <div className="text-[11px] font-bold text-[#1f2937] uppercase">Học song song 2 môn</div>
                 <div className="text-[18px] font-bold text-[#003087] mt-0.5 font-mono">{importSummary.dualCount} SV</div>
               </div>
-              <div className="p-3 bg-white border-2 border-[#003087] rounded-lg text-left">
+              <div className="p-3 bg-white border-2 border-[#003087] rounded-lg text-left col-span-2 sm:col-span-1">
                 <div className="text-[11px] font-bold text-[#003087] uppercase">Đang chọn để nạp</div>
                 <div className="text-[18px] font-bold text-[#dc2626] mt-0.5 font-mono">{selectedMssvs.length} SV</div>
               </div>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleSelectAllPreview}
-                className="px-4 py-2 bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12px] font-bold cursor-pointer whitespace-nowrap min-w-[120px]"
+                className="w-full sm:w-auto px-4 py-2 bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12px] font-bold cursor-pointer"
               >
                 {selectedMssvs.length === displayedRows.length ? 'Bỏ chọn tất cả' : `Chọn tất cả (${displayedRows.length})`}
               </button>
 
-              <div className="flex items-center gap-1 border border-[#e5e7eb] rounded-lg p-1 bg-[#f8fafc]">
+              <div className="flex flex-wrap items-center gap-1 border border-[#e5e7eb] rounded-lg p-1 bg-[#f8fafc]">
                 <button
                   type="button"
                   onClick={() => setPreviewCourseFilter('all')}
-                  className={`px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer ${
                     previewCourseFilter === 'all' ? 'bg-[#003087] text-white' : 'text-[#1f2937] hover:text-[#003087]'
                   }`}
                 >
@@ -514,7 +514,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                 <button
                   type="button"
                   onClick={() => setPreviewCourseFilter('dual')}
-                  className={`px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer ${
                     previewCourseFilter === 'dual' ? 'bg-[#003087] text-white' : 'text-[#1f2937] hover:text-[#003087]'
                   }`}
                 >
@@ -523,7 +523,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                 <button
                   type="button"
                   onClick={() => setPreviewCourseFilter('KTCN')}
-                  className={`px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer ${
                     previewCourseFilter === 'KTCN' ? 'bg-[#003087] text-white' : 'text-[#1f2937] hover:text-[#003087]'
                   }`}
                 >
@@ -532,7 +532,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                 <button
                   type="button"
                   onClick={() => setPreviewCourseFilter('TSNN')}
-                  className={`px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11.5px] font-bold transition cursor-pointer ${
                     previewCourseFilter === 'TSNN' ? 'bg-[#003087] text-white' : 'text-[#1f2937] hover:text-[#003087]'
                   }`}
                 >
@@ -541,7 +541,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
               </div>
             </div>
 
-            <div className="w-full sm:w-72">
+            <div className="w-full lg:w-72">
               <input
                 type="text"
                 value={previewSearch}
@@ -552,7 +552,11 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#e5e7eb] rounded-lg max-h-[500px]">
+          <div className="md:hidden mb-2 flex items-center justify-center gap-1.5 text-[11.5px] font-bold text-[#64748b] bg-[#f8fafc] border border-[#e2e8f0] rounded-lg py-1.5 px-3">
+            <span>← Vuốt ngang bảng để xem đầy đủ các cột →</span>
+          </div>
+
+          <div className="overflow-x-auto scroll-shadow-x border border-[#e5e7eb] rounded-lg max-h-[500px]">
             <table className="w-full text-left text-[12.5px]">
               <thead className="bg-[#f8fafc] text-[#1f2937] font-bold uppercase text-[11px] sticky top-0 border-b border-[#e5e7eb] z-10">
                 <tr>
@@ -634,7 +638,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
             </table>
           </div>
 
-          <div className="flex items-center justify-between text-[12px] text-[#1f2937] pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#1f2937] pt-2">
             <div>
               Hiển thị <strong>{displayedRows.length}</strong> / {parsedRows.length} sinh viên đã phân tích.
             </div>

@@ -556,14 +556,14 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
         </div>
 
         {(isAdmin || isLecturer || isPartner) && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {(isAdmin || isLecturer) && (
               <button
                 type="button"
                 onClick={() => setIsEmailModalOpen(true)}
-                className="px-4 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13.5px] font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13.5px] font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 <span>Dán Email Forward (Parser)</span>
@@ -573,9 +573,9 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <button
                 type="button"
                 onClick={() => setIsEmailModalOpen(true)}
-                className="px-4 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13.5px] font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13.5px] font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Đăng tin tuyển dụng mới</span>
@@ -601,16 +601,16 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
       )}
 
       {/* 2. KHUNG THÔNG BÁO TỪ GIẢNG VIÊN & KHOA CNTT */}
-      <div className="bg-white rounded-xl border border-[#e5e7eb] p-6 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-[#e5e7eb] p-4 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5e7eb] pb-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-lg bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold text-sm shrink-0 border border-[#bfdbfe]">
               <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
               </svg>
             </div>
-            <div>
-              <h2 className="text-[16px] font-bold text-[#003087] text-left">
+            <div className="min-w-0">
+              <h2 className="text-[15.5px] sm:text-[16px] font-bold text-[#003087] text-left">
                 Thông báo & Hướng dẫn chính thức từ Khoa CNTT
               </h2>
             </div>
@@ -621,9 +621,9 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               type="button"
               onClick={() => setShowBroadcastModal(true)}
               title="Phát thông báo học vụ tới Toàn trường, Giảng viên hoặc Nhóm sinh viên"
-              className="px-5 py-2.5 min-w-[190px] h-[38px] whitespace-nowrap bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[38px] bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
               </svg>
               <span>Phát thông báo học vụ</span>
@@ -768,11 +768,11 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </svg>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto shrink-0">
               <select
                 value={fieldFilter}
                 onChange={(e) => setFieldFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#e5e7eb] bg-white text-[14.5px] font-semibold text-[#1f2937] focus:border-[#003087] outline-none cursor-pointer"
+                className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-[#e5e7eb] bg-white text-[14px] font-semibold text-[#1f2937] focus:border-[#003087] outline-none cursor-pointer"
               >
                 <option value="all">Lĩnh vực: Tất cả</option>
                 <option value="Phần mềm">Phần mềm</option>
@@ -786,10 +786,10 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 <button
                   type="button"
                   onClick={() => setValidityFilter('valid')}
-                  className={`px-3 py-1.5 rounded text-[14px] font-bold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded text-[13.5px] font-bold transition cursor-pointer ${
                     validityFilter === 'valid'
                       ? 'bg-[#003087] text-white shadow-xs'
-                      : 'text-white hover:text-[#003087]'
+                      : 'text-[#4b5563] hover:text-[#003087]'
                   }`}
                 >
                   Còn hạn
@@ -797,10 +797,10 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 <button
                   type="button"
                   onClick={() => setValidityFilter('all')}
-                  className={`px-3 py-1.5 rounded text-[14px] font-bold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded text-[13.5px] font-bold transition cursor-pointer ${
                     validityFilter === 'all'
                       ? 'bg-[#003087] text-white shadow-xs'
-                      : 'text-white hover:text-[#003087]'
+                      : 'text-[#4b5563] hover:text-[#003087]'
                   }`}
                 >
                   Tất cả
@@ -810,7 +810,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#e5e7eb] bg-white text-[14.5px] font-semibold text-[#1f2937] focus:border-[#003087] outline-none cursor-pointer"
+                className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-[#e5e7eb] bg-white text-[14px] font-semibold text-[#1f2937] focus:border-[#003087] outline-none cursor-pointer"
               >
                 <option value="deadline">Hạn nộp gần nhất</option>
                 <option value="newest">Mới nhất</option>
@@ -940,11 +940,11 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
       {/* 4. LECTURER & ADMIN VIEW: DUYỆT & QUẢN LÝ JD */}
       {!isStudent && (
         <div className="space-y-6">
-          <div className="flex border-b border-[#e5e7eb] text-[14.5px] font-bold gap-4">
+          <div className="flex overflow-x-auto no-scrollbar border-b border-[#e5e7eb] text-[13.5px] sm:text-[14.5px] font-bold gap-4 sm:gap-6">
             <button
               type="button"
               onClick={() => setLecturerSubTab('review')}
-              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer ${
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 lecturerSubTab === 'review'
                   ? 'border-[#003087] text-[#003087]'
                   : 'border-transparent text-[#1f2937] hover:text-[#003087]'
@@ -959,7 +959,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             <button
               type="button"
               onClick={() => setLecturerSubTab('manage')}
-              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer ${
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 lecturerSubTab === 'manage'
                   ? 'border-[#003087] text-[#003087]'
                   : 'border-transparent text-[#1f2937] hover:text-[#003087]'
@@ -974,7 +974,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             <button
               type="button"
               onClick={() => setLecturerSubTab('applications')}
-              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer ${
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 lecturerSubTab === 'applications'
                   ? 'border-[#003087] text-[#003087]'
                   : 'border-transparent text-[#1f2937] hover:text-[#003087]'
@@ -1023,8 +1023,8 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                           {item.company}
                         </div>
 
-                        <div className="text-[14px] text-[#1f2937] space-y-1 pt-1">
-                          <div>Email gửi: <strong className="font-mono">{item.senderEmail}</strong></div>
+                        <div className="text-[13.5px] sm:text-[14px] text-[#1f2937] space-y-1 pt-1">
+                          <div className="break-all">Email gửi: <strong className="font-mono">{item.senderEmail}</strong></div>
                           <div>Chỉ tiêu: <strong className="text-[#003087] font-bold">{item.slots} sinh viên</strong> · Trợ cấp: <strong>{item.salary}</strong></div>
                         </div>
 
@@ -1033,7 +1033,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2 pt-3 border-t border-[#e5e7eb]">
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#e5e7eb]">
                         {(isAdmin || isLecturer) ? (
                           <>
                             <button
@@ -1082,7 +1082,56 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Card List (< 768px) */}
+              <div className="md:hidden divide-y divide-[#e5e7eb]">
+                {publishedJds.length === 0 ? (
+                  <div className="p-8 text-center text-[#1f2937] font-semibold">
+                    Chưa có tin tuyển dụng nào được đăng.
+                  </div>
+                ) : (
+                  publishedJds.map(jd => (
+                    <div key={`m-pubjd-${jd.id}`} className="p-4 space-y-2.5 bg-white">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-[#1f2937] text-[14.5px] leading-snug">{jd.company}</div>
+                          <div className="text-[13.5px] text-[#003087] font-semibold mt-0.5">{jd.position}</div>
+                        </div>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] shrink-0">
+                          Đang nhận hồ sơ
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#4b5563]">
+                        <span>Đăng: <strong className="text-[#1f2937]">{jd.postDate || '01/09/2026'}</strong></span>
+                        <span>Hạn: <strong className="text-[#1f2937]">{jd.deadline}</strong></span>
+                        <span>Lượt chọn: <strong className="font-mono text-[#003087]">{jd.selectCount || 0}</strong></span>
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedJdModal(jd)}
+                          className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[13px] font-bold cursor-pointer"
+                        >
+                          Xem trước
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Lưu trữ tin tuyển dụng ${jd.position}?`)) {
+                              setPublishedJds(publishedJds.filter(item => item.id !== jd.id));
+                            }
+                          }}
+                          className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] text-[13px] font-bold cursor-pointer"
+                        >
+                          Lưu trữ
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Tablet & Desktop Table (md+) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-[14.5px]">
                   <thead className="bg-[#f8fafc] text-[#1f2937] font-bold border-b border-[#e5e7eb]">
                     <tr>
@@ -1185,8 +1234,102 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
 
               <div className="bg-white border border-[#e5e7eb] rounded-xl overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-[#1f2937]">
+                {/* Mobile Card List (< 768px) */}
+                {(() => {
+                  const filteredApps = applications.filter(a => {
+                    if (appStatusFilter === 'all') return true;
+                    if (appStatusFilter === 'pending') {
+                      return !a.status || a.status === 'pending' || a.status === 'submitted';
+                    }
+                    return a.status === appStatusFilter;
+                  });
+                  return (
+                    <div className="md:hidden divide-y divide-[#e5e7eb]">
+                      {filteredApps.length === 0 ? (
+                        <div className="p-8 text-center text-slate-400 text-sm">
+                          Không có đơn ứng tuyển nào phù hợp với bộ lọc hiện tại.
+                        </div>
+                      ) : (
+                        filteredApps.map((app, idx) => {
+                          const isPending = !app.status || app.status === 'pending' || app.status === 'submitted';
+                          const isAccepted = app.status === 'accepted';
+                          const isRejected = app.status === 'rejected';
+                          return (
+                            <div key={`m-app-${app.id || idx}`} className="p-4 space-y-2.5 bg-white">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-bold text-[#1f2937] text-[14.5px] leading-snug">{app.studentName}</div>
+                                  <div className="flex items-center gap-1.5 mt-0.5 text-[12px] text-[#4b5563]">
+                                    <span className="font-mono font-bold text-[#003087]">{app.studentId}</span>
+                                    {app.classId && <span>· Lớp {app.classId}</span>}
+                                  </div>
+                                </div>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
+                                  isAccepted
+                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                    : isRejected
+                                      ? 'bg-rose-100 text-rose-800 border-rose-300'
+                                      : 'bg-amber-100 text-amber-800 border-amber-300'
+                                }`}>
+                                  {isAccepted ? '✓ Đã tiếp nhận' : (isRejected ? '✕ Đã từ chối' : '⏳ Chờ duyệt')}
+                                </span>
+                              </div>
+
+                              <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2">
+                                <div className="font-bold text-[#003087] text-[13px]">{app.position}</div>
+                                <div className="text-[12px] text-[#4b5563]">{app.company}</div>
+                              </div>
+
+                              {app.coverLetter && (
+                                <p className="text-[12px] text-[#4b5563] italic line-clamp-2">
+                                  "{app.coverLetter}"
+                                </p>
+                              )}
+
+                              <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#64748b]">
+                                <span>{app.appliedAtText || (app.appliedAt ? new Date(app.appliedAt).toLocaleString('vi-VN') : '—')}</span>
+                                {app.cvLink && (
+                                  <a
+                                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(app.cvLink) : app.cvLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="min-h-[38px] px-3 py-1.5 bg-[#003087] text-white rounded-lg text-[12px] font-bold inline-flex items-center gap-1"
+                                  >
+                                    <span>Mở CV</span>
+                                    <span>↗</span>
+                                  </a>
+                                )}
+                              </div>
+
+                              {isPending && (
+                                <div className="grid grid-cols-2 gap-2 pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApproveApplication(app)}
+                                    className="min-h-[44px] px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold transition shadow-2xs cursor-pointer"
+                                  >
+                                    ✓ Tiếp nhận
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRejectApplication(app)}
+                                    className="min-h-[44px] px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-[13px] font-bold transition cursor-pointer"
+                                  >
+                                    ✕ Từ chối
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Tablet & Desktop Table (md+) */}
+                <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+                  <table className="w-full text-left text-xs text-[#1f2937] min-w-[960px]">
                     <thead className="bg-[#f8fafc] text-xs font-bold uppercase text-[#1f2937] border-b border-[#e5e7eb]">
                       <tr>
                         <th className="py-3.5 px-4 w-12 text-center">STT</th>
@@ -1327,18 +1470,18 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
 
       {/* 5. MODAL: JD Detail Modal */}
       {selectedJdModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-4xl w-full p-7 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#e5e7eb] pb-3">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg bg-[#ebf3ff] text-[#003087] font-bold text-base flex items-center justify-center border border-[#bfdbfe]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-4xl w-full p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-start justify-between gap-2 border-b border-[#e5e7eb] pb-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#ebf3ff] text-[#003087] font-bold text-sm sm:text-base flex items-center justify-center border border-[#bfdbfe] shrink-0">
                   {selectedJdModal.shortName || 'DN'}
                 </div>
-                <div>
-                  <h3 className="text-[18px] font-bold text-[#1f2937]">
+                <div className="min-w-0">
+                  <h3 className="text-[16px] sm:text-[18px] font-bold text-[#1f2937]">
                     {selectedJdModal.position}
                   </h3>
-                  <div className="text-[14.5px] font-semibold text-[#003087]">
+                  <div className="text-[13px] sm:text-[14.5px] font-semibold text-[#003087] break-words">
                     {selectedJdModal.company} · {selectedJdModal.location}
                   </div>
                 </div>
@@ -1346,7 +1489,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <button
                 type="button"
                 onClick={() => setSelectedJdModal(null)}
-                className="text-[#1f2937] hover:text-[#dc2626] p-1 font-bold"
+                className="text-[#1f2937] hover:text-[#dc2626] p-1 font-bold shrink-0 cursor-pointer"
               >
                 ✕
               </button>
@@ -1403,7 +1546,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#e5e7eb]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e5e7eb]">
               <button
                 type="button"
                 onClick={() => setSelectedJdModal(null)}
@@ -1433,20 +1576,20 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
 
       {/* 6. MODAL: Email Forward Parser */}
       {isEmailModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-3xl w-full p-7 space-y-4">
-            <div className="flex items-start justify-between border-b border-[#e5e7eb] pb-3">
-              <div>
-                <h3 className="text-[16px] font-bold text-[#1f2937]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-3xl w-full p-4 sm:p-7 space-y-4 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-start justify-between gap-2 border-b border-[#e5e7eb] pb-3">
+              <div className="min-w-0">
+                <h3 className="text-[15.5px] sm:text-[16px] font-bold text-[#1f2937]">
                   {isPartner ? 'Đăng tin tuyển dụng thực tập sinh mới' : 'Dán nội dung Email Forward nhận từ Doanh nghiệp'}
                 </h3>
-                <p className="text-[14px] text-[#1f2937] text-justify mt-0.5">
+                <p className="text-[13px] sm:text-[14px] text-[#1f2937] text-justify mt-0.5">
                   {isPartner 
                     ? 'Mô tả vị trí, yêu cầu và quyền lợi.'
                     : 'Hệ thống tự động trích xuất Tên công ty, Vị trí, Yêu cầu, Trợ cấp và Hạn nộp.'}
                 </p>
               </div>
-              <button onClick={() => setIsEmailModalOpen(false)} className="text-[#1f2937] hover:text-[#dc2626] font-bold">✕</button>
+              <button onClick={() => setIsEmailModalOpen(false)} className="text-[#1f2937] hover:text-[#dc2626] font-bold shrink-0 cursor-pointer">✕</button>
             </div>
 
             <textarea
@@ -1454,14 +1597,14 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               value={rawEmailText}
               onChange={(e) => setRawEmailText(e.target.value)}
               placeholder="---------- Forwarded message ---------\\nFrom: hr@doanhnghiep.com\\nSubject: Thông báo Tuyển dụng Thực tập sinh...\\n\\nKính gửi Khoa CNTT Trường ĐH Tôn Đức Thắng..."
-              className="w-full p-3 rounded-lg border border-[#e5e7eb] bg-white text-[14.5px] font-mono outline-none focus:border-[#003087] text-[#1f2937]"
+              className="w-full p-3 rounded-lg border border-[#e5e7eb] bg-white text-[13.5px] sm:text-[14.5px] font-mono outline-none focus:border-[#003087] text-[#1f2937]"
             ></textarea>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setIsEmailModalOpen(false)}
-                className="px-4 py-2 border border-[#e5e7eb] rounded-lg text-[14.5px] font-bold text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 border border-[#e5e7eb] rounded-lg text-[14px] font-bold text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
               >
                 Hủy
               </button>
@@ -1469,7 +1612,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 type="button"
                 onClick={handleParseEmail}
                 disabled={parsingEmail || !rawEmailText.trim()}
-                className="px-5 py-2 bg-[#003087] text-white rounded-lg text-[14.5px] font-bold hover:bg-[#002266] disabled:opacity-50 cursor-pointer shadow-xs"
+                className="w-full sm:w-auto px-5 py-2 bg-[#003087] text-white rounded-lg text-[14px] font-bold hover:bg-[#002266] disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 {parsingEmail ? 'Đang trích xuất...' : 'Phân tích & Thêm vào hàng đợi'}
               </button>
@@ -1480,24 +1623,24 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
 
       {/* 7. MODAL: Đăng thông báo mới */}
       {isAnnouncementModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-3xl w-full p-7 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
-              <h3 className="text-[16px] font-bold text-[#1f2937]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-3xl w-full p-4 sm:p-7 space-y-4 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3">
+              <h3 className="text-[15.5px] sm:text-[16px] font-bold text-[#1f2937]">
                 Đăng Thông báo & Hướng dẫn Mới
               </h3>
               <button
                 type="button"
                 onClick={() => setIsAnnouncementModalOpen(false)}
-                className="text-[#1f2937] hover:text-[#dc2626] font-bold"
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold shrink-0 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleCreateAnnouncement} className="space-y-4 text-[14.5px]">
+            <form onSubmit={handleCreateAnnouncement} className="space-y-4 text-[14px]">
               <div>
-                <label className="block text-[14px] font-bold text-[#1f2937] uppercase mb-1">
+                <label className="block text-[13.5px] font-bold text-[#1f2937] uppercase mb-1">
                   Tiêu đề thông báo *
                 </label>
                 <input
@@ -1511,10 +1654,10 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
 
               <div>
-                <label className="block text-[14px] font-bold text-[#1f2937] uppercase mb-1">
+                <label className="block text-[13.5px] font-bold text-[#1f2937] uppercase mb-1">
                   Mức độ ưu tiên
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-[#1f2937]">
                     <input
                       type="radio"
@@ -1535,7 +1678,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                     />
                     <span>Khẩn cấp</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer ml-auto font-semibold text-[#1f2937]">
+                  <label className="flex items-center gap-1.5 cursor-pointer sm:ml-auto font-semibold text-[#1f2937]">
                     <input
                       type="checkbox"
                       checked={newAnnouncement.pinned}
@@ -1548,7 +1691,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
 
               <div>
-                <label className="block text-[14px] font-bold text-[#1f2937] uppercase mb-1">
+                <label className="block text-[13.5px] font-bold text-[#1f2937] uppercase mb-1">
                   Nội dung chi tiết *
                 </label>
                 <textarea
@@ -1561,18 +1704,18 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#e5e7eb]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-[#e5e7eb]">
                 <button
                   type="button"
                   onClick={() => setIsAnnouncementModalOpen(false)}
-                  className="px-5 py-2.5 min-w-[110px] border border-[#e5e7eb] rounded-lg font-bold text-[12.5px] text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto px-5 py-2.5 border border-[#e5e7eb] rounded-lg font-bold text-[12.5px] text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={savingAnnouncement}
-                  className="px-6 py-2.5 min-w-[160px] bg-[#003087] hover:bg-[#002266] text-white rounded-lg font-bold text-[12.5px] transition shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto px-6 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg font-bold text-[12.5px] transition shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {savingAnnouncement ? 'Đang lưu...' : 'Đăng thông báo'}
                 </button>
@@ -1584,8 +1727,8 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
 
       {/* 7. MODAL: Apply Modal - Chọn CV & Viết Cover Letter nộp Doanh nghiệp */}
       {applyingJd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-2xl w-full p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-[#e5e7eb] pb-4">
               <div>
@@ -1630,13 +1773,13 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                     onChange={() => setApplyForm({ ...applyForm, cvOption: 'existing' })}
                     className="accent-[#003087] mt-1"
                   />
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="font-bold text-[#1f2937] text-[13px]">
                       Sử dụng CV hiện tại đã lưu trong hồ sơ cá nhân
                     </div>
                     {studentSavedCv ? (
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="font-mono text-[11.5px] text-[#003087] truncate max-w-sm">
+                      <div className="flex flex-wrap items-center gap-2 mt-1 min-w-0">
+                        <span className="font-mono text-[11.5px] text-[#003087] truncate max-w-full sm:max-w-sm">
                           {studentSavedCv}
                         </span>
                         <a
@@ -1725,18 +1868,18 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
 
               {/* Modal Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#e5e7eb]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-[#e5e7eb]">
                 <button
                   type="button"
                   onClick={() => setApplyingJd(null)}
-                  className="px-5 py-2.5 border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 rounded-xl font-bold text-xs transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 rounded-xl font-bold text-xs transition cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submittingApply}
-                  className="px-6 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl font-bold text-xs transition shadow-xs disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl font-bold text-xs transition shadow-xs disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submittingApply ? (
                     <>

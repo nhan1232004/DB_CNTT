@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="google" content="notranslate">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -20,7 +20,7 @@
     rel="stylesheet">
 
   <!-- TDTU Official Design System CSS -->
-  <link rel="stylesheet" href="./src/index.css?v=20261102_v55_ui_fit_dropdown_fix">
+  <link rel="stylesheet" href="./src/index.css?v=20261130_v129_responsive_fix">
   <!-- Tailwind CSS CDN with Official TDTU Design Tokens -->
   <script>
     window.tailwind = {
@@ -82,42 +82,30 @@
       color: #1f2937;
       font-size: 12.5px;
       line-height: 1.6;
+      overflow-x: clip;
     }
 
-    /* Paragraphs & body content must be justified */
+    /* Paragraphs & body content wrapping */
     p,
     .prose p,
     .body-content,
     .body-desc {
-      text-align: justify !important;
-      text-justify: inter-word !important;
-      font-size: 12.5px !important;
-      line-height: 1.6;
+      overflow-wrap: break-word;
     }
 
-    /* Strict Headings Hierarchy (H1: 24-28px, H2: 18-20px, H3: 14-16px, Font-Weight: 700) */
     h1,
     .h1 {
-      font-size: 26px !important;
-      font-weight: 700 !important;
-      line-height: 1.3 !important;
       color: #1f2937;
     }
 
     h2,
     .h2 {
-      font-size: 19px !important;
-      font-weight: 700 !important;
-      line-height: 1.35 !important;
       color: #1f2937;
     }
 
     h3,
     .h3,
     .section-title {
-      font-size: 15px !important;
-      font-weight: 700 !important;
-      line-height: 1.4 !important;
       color: #1f2937;
     }
 
@@ -188,7 +176,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Pre-compiled Production Bundle (esbuild - 21 Modules + Real-time SyncEngine & TdtuStore) -->
-  <script src="./dist/app.bundle.js?v=20261129_v128_student_deadline_reminder"></script>
+  <script src="./dist/app.bundle.js?v=20261130_v129_responsive_fix"></script>
 
   <!-- DevTools & Source Protection Guard (Bảo vệ an toàn thông tin & chống lộ mã nguồn F12) -->
   <script>

@@ -230,19 +230,19 @@ const StudentNotificationToast = ({ currentUser, onNavigateToBulletin }) => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-md w-[92vw] sm:w-[420px] bg-white rounded-2xl shadow-2xl border-2 border-[#003087] p-5 transition-all duration-300 animate-slideUp">
+    <div className="fixed bottom-20 left-3 right-3 md:left-auto md:bottom-6 md:right-6 z-50 sm:max-w-md sm:w-[420px] bg-white rounded-2xl shadow-2xl border-2 border-[#003087] p-4 sm:p-5 transition-all duration-300 animate-slideUp">
       {/* Toast Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#e5e7eb] mb-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb] mb-3">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#dc2626] animate-ping shrink-0" />
-          <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#003087] bg-[#ebf3ff] border border-[#bfdbfe] px-2.5 py-1 rounded-full">
+          <span className="text-[11px] sm:text-[11.5px] font-extrabold uppercase tracking-wider text-[#003087] bg-[#ebf3ff] border border-[#bfdbfe] px-2.5 py-1 rounded-full truncate">
             Thông báo từ Giảng viên / Khoa
           </span>
         </div>
         <button
           type="button"
           onClick={handleDismiss}
-          className="w-8 h-8 rounded-lg text-[#64748b] hover:text-[#dc2626] hover:bg-[#fee2e2] flex items-center justify-center font-bold text-sm transition cursor-pointer"
+          className="w-8 h-8 rounded-lg text-[#64748b] hover:text-[#dc2626] hover:bg-[#fee2e2] flex items-center justify-center font-bold text-sm transition cursor-pointer shrink-0"
           title="Đóng thông báo"
         >
           ✕
@@ -260,11 +260,11 @@ const StudentNotificationToast = ({ currentUser, onNavigateToBulletin }) => {
       </div>
 
       {/* Toast Footer */}
-      <div className="flex items-center justify-between pt-3 border-t border-[#f1f5f9] text-[12px]">
-        <div className="text-[#64748b] font-medium truncate max-w-[190px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f1f5f9] text-[12px]">
+        <div className="text-[#64748b] font-medium truncate max-w-full sm:max-w-[180px]">
           {activeAnnouncement.author || 'Khoa CNTT'} · {activeAnnouncement.date || 'Vừa đăng'}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           <button
             type="button"
             onClick={handleDismiss}
@@ -304,6 +304,7 @@ const AppInner = () => {
   });
   const [authChecking, setAuthChecking] = React.useState(true);
   const [syncVersion, setSyncVersion] = React.useState(0);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
   const [activeSemester, setActiveSemester] = React.useState(() => {
     try {
       const saved = localStorage.getItem('tdtu_active_semester');
@@ -319,6 +320,7 @@ const AppInner = () => {
   const setActiveTab = React.useCallback((nextTab, options = {}) => {
     const targetTab = nextTab || 'dashboard';
     setActiveTabState(targetTab);
+    setMobileSidebarOpen(false);
     try {
       if (targetTab !== 'not_found') {
         sessionStorage.setItem('tdtu_last_active_tab', targetTab);
@@ -603,13 +605,14 @@ const AppInner = () => {
       window.history.replaceState(null, '', '/');
     } catch {}
     setCurrentUser(null);
+    setMobileSidebarOpen(false);
     setActiveTabState('dashboard');
   };
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center text-[#1f2937] text-xs">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#003087] mr-3"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center text-[#1f2937] text-xs px-4">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#003087] mr-3 shrink-0"></div>
         <span className="font-bold text-[#1f2937]">Đang kiểm tra phiên làm việc TDTU...</span>
       </div>
     );
@@ -620,28 +623,85 @@ const AppInner = () => {
     return <window.LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
+  // Điều hướng nhanh cố định ở cạnh dưới cho Mobile (< 768px) phân theo Vai trò
+  const navCleanEmail = String(currentUser.email || '').toLowerCase();
+  const navIsAdmin = navCleanEmail === 'duonghuuphuc@tdtu.edu.vn' || navCleanEmail === 'phamvanc@tdtu.edu.vn' || (Boolean(currentUser.isAdmin) && navCleanEmail !== 'nguyenvana@tdtu.edu.vn');
+  const navRoleKey = window.PrimeRbac?.getUserRoleKey?.(currentUser) || (navIsAdmin ? 'thay_phuc' : (currentUser.role === 'student' ? 'sv_trong_ky' : (currentUser.role === 'partner' ? 'partner' : 'giang_vien')));
+  const navIsStudent = currentUser.role === 'student';
+  const navIsPartner = currentUser.role === 'partner' || navRoleKey === 'partner';
+  const navSid = String(currentUser.studentId || currentUser.mssv || '').toUpperCase();
+  const navIsStudentEnrolled = navIsStudent ? (navSid !== '52100999' && isStudentEnrolledInSemester(navSid, activeSemester)) : false;
+
+  const mobileBottomTabs = (() => {
+    const icons = {
+      dashboard: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>,
+      declaration: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
+      students: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>,
+      certs: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>,
+      bulletin: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /></svg>,
+      profile: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
+      accounts: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
+      menu: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>,
+    };
+    if (navIsPartner) {
+      return [
+        { id: 'bulletin', label: 'Bảng tin', icon: icons.bulletin },
+        { id: 'accounts', label: 'Tài khoản', icon: icons.accounts },
+        { id: '__menu__', label: 'Menu', icon: icons.menu },
+      ];
+    }
+    if (navIsStudent && navIsStudentEnrolled) {
+      return [
+        { id: 'dashboard', label: 'Tổng quan', icon: icons.dashboard },
+        { id: 'declaration', label: 'Khai báo', icon: icons.declaration },
+        { id: 'certs', label: 'Chứng chỉ', icon: icons.certs },
+        { id: 'bulletin', label: 'Bảng tin', icon: icons.bulletin },
+        { id: 'profile', label: 'Hồ sơ', icon: icons.profile },
+      ];
+    }
+    if (navIsStudent && !navIsStudentEnrolled) {
+      return [
+        { id: 'dashboard', label: 'Tổng quan', icon: icons.dashboard },
+        { id: 'bulletin', label: 'Bảng tin', icon: icons.bulletin },
+        { id: 'profile', label: 'Hồ sơ', icon: icons.profile },
+        { id: 'accounts', label: 'Tài khoản', icon: icons.accounts },
+        { id: '__menu__', label: 'Menu', icon: icons.menu },
+      ];
+    }
+    return [
+      { id: 'dashboard', label: 'Tổng quan', icon: icons.dashboard },
+      { id: 'students', label: 'Sinh viên', icon: icons.students },
+      { id: 'certs', label: 'Chứng chỉ', icon: icons.certs },
+      { id: 'bulletin', label: 'Bảng tin', icon: icons.bulletin },
+      { id: '__menu__', label: 'Menu', icon: icons.menu },
+    ];
+  })();
+
   return (
-    <div className="flex h-screen bg-white text-[#1f2937] overflow-hidden font-sans">
-      {/* 1. SIDEBAR CỐ ĐỊNH BÊN TRÁI (FULL-HEIGHT) */}
+    <div className="flex h-screen supports-[height:100dvh]:h-[100dvh] bg-white text-[#1f2937] overflow-hidden font-sans">
+      {/* 1. SIDEBAR RESPONSIVE: DRAWER TRÊN MOBILE, ICON RAIL TRÊN TABLET, CỐ ĐỊNH TRÊN DESKTOP */}
       <window.Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         currentUser={currentUser}
         onLogout={handleLogout}
         activeSemester={activeSemester}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
       {/* 2. KHU VỰC NỘI DUNG CHÍNH (HEADER + SCROLLABLE BODY) */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden">
         <window.Navbar
           currentUser={currentUser}
           activeSemester={activeSemester}
           onSemesterChange={handleSemesterChange}
           onNavigateTab={setActiveTab}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5 lg:px-6 bg-white w-full">
-          <div className="w-full">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3 pt-3 pb-24 sm:px-5 sm:pt-4 md:px-6 md:py-5 bg-white w-full min-w-0">
+          <div className="w-full min-w-0">
             <TabErrorBoundary key={activeTab} activeTab={activeTab} onResetToDashboard={() => setActiveTab('dashboard')}>
               {activeTab === 'not_found' && (
                 <div className="p-8 max-w-xl mx-auto my-12 bg-white border border-[#e5e7eb] rounded-2xl shadow-sm text-center space-y-4">
@@ -811,6 +871,44 @@ const AppInner = () => {
         currentUser={currentUser}
         onNavigateToBulletin={() => setActiveTab('bulletin')}
       />
+
+      {/* Thanh điều hướng dưới cùng cho Mobile (< 768px) */}
+      <nav
+        aria-label="Điều hướng nhanh trên di động"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#e2e8f0] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom no-print"
+      >
+        <div className="flex items-stretch justify-around px-1 pt-1">
+          {mobileBottomTabs.map((item) => {
+            const isMenuBtn = item.id === '__menu__';
+            const isActive = isMenuBtn ? mobileSidebarOpen : activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (isMenuBtn) {
+                    setMobileSidebarOpen(true);
+                  } else {
+                    setMobileSidebarOpen(false);
+                    setActiveTab(item.id);
+                  }
+                }}
+                className={`relative flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-lg transition cursor-pointer ${
+                  isActive ? 'text-[#003087]' : 'text-[#64748b] hover:text-[#003087]'
+                }`}
+              >
+                {isActive && (
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#003087]" />
+                )}
+                <span className="shrink-0">{item.icon}</span>
+                <span className={`text-[10.5px] leading-tight truncate max-w-full ${isActive ? 'font-extrabold' : 'font-semibold'}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 };

@@ -356,13 +356,13 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
       
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 px-4 py-3 bg-[#003087] text-white text-[14px] font-bold rounded-xl shadow-lg flex items-center gap-2">
+        <div className="fixed top-20 left-3 right-3 sm:left-auto sm:right-6 z-50 px-4 py-3 bg-[#003087] text-white text-[13.5px] sm:text-[14px] font-bold rounded-xl shadow-lg flex items-center gap-2">
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-[#1f2937]">
             Quản lý học kỳ
@@ -373,7 +373,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14.5px] font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14px] sm:text-[14.5px] font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
           >
             <span>+ Tạo Học kỳ Mới</span>
           </button>
@@ -421,7 +421,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                   const repRem = getRemainingInfo(sem.reportDeadline);
                   return (
                     <div className="space-y-2 py-3 border-y border-[#e5e7eb] text-[14px]">
-                      <div className="flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-dashed border-[#e5e7eb]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1 border-b border-dashed border-[#e5e7eb]">
                         <span className="text-[12.5px] font-bold text-[#4b5563]">Thời gian còn lại của kỳ:</span>
                         <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-bold border ${
                           declRem.isExpired
@@ -431,28 +431,28 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                           {declRem.label}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-[#1f2937]">1. Hạn khai báo DN:</span>
                         <div className="flex items-center gap-1.5">
                           <strong className="font-mono text-[#1f2937]">{formatDateVN(sem.declarationDeadline)}</strong>
                           <span className="text-[11.5px] font-semibold text-[#003087]">({declRem.label})</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-[#1f2937]">2. Hạn nộp chứng chỉ:</span>
                         <div className="flex items-center gap-1.5">
                           <strong className="font-mono text-[#1f2937]">{formatDateVN(sem.certDeadline)}</strong>
                           <span className="text-[11.5px] text-[#4b5563]">({certRem.label})</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-[#1f2937]">3. Hạn GV thẩm định:</span>
                         <div className="flex items-center gap-1.5">
                           <strong className="font-mono text-[#1f2937]">{formatDateVN(sem.reviewDeadline)}</strong>
                           <span className="text-[11.5px] text-[#4b5563]">({revRem.label})</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-[#1f2937]">4. Hạn nộp Báo cáo:</span>
                         <div className="flex items-center gap-1.5">
                           <strong className="font-mono text-[#1f2937]">{formatDateVN(sem.reportDeadline)}</strong>
@@ -514,16 +514,16 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
 
       {/* Modal Chỉnh sửa Học kỳ */}
       {editingSemester && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-          <div className="bg-white  w-full max-w-2xl rounded-2xl shadow-2xl border border-[#e5e7eb]  p-7 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
-              <h3 className="font-black text-sm text-[#1f2937]  uppercase">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fadeIn">
+          <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <h3 className="font-black text-sm text-[#1f2937] uppercase">
                 Chỉnh sửa Học kỳ & Thời hạn
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingSemester(null)}
-                className="text-[#1f2937] hover:text-[#1f2937]  text-base"
+                className="text-[#1f2937] hover:text-[#dc2626] text-base cursor-pointer p-1"
               >
                 ✕
               </button>
@@ -531,21 +531,21 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
 
             <form onSubmit={handleSaveEdit} className="space-y-3.5 text-[14px]">
               <div>
-                <label className="block font-bold text-[#1f2937]  mb-1">
+                <label className="block font-bold text-[#1f2937] mb-1">
                   Tên học kỳ:
                 </label>
                 <input
                   type="text"
                   value={editingSemester.name}
                   onChange={e => setEditingSemester({ ...editingSemester, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-bold outline-none text-[#1f2937] "
+                  className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-bold outline-none text-[#1f2937]"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>1. Hạn khai báo DN (Hạn chót kỳ):</span>
                     <span className="text-[12px] font-bold text-[#dc2626] bg-[#fef2f2] px-2 py-0.5 rounded-full border border-[#fecaca]">
                       {getRemainingInfo(editingSemester.declarationDeadline).label}
@@ -555,12 +555,12 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={editingSemester.declarationDeadline}
                     onChange={e => setEditingSemester({ ...editingSemester, declarationDeadline: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>2. Hạn nộp chứng chỉ:</span>
                     <span className="text-[11.5px] font-semibold text-[#003087]">
                       {getRemainingInfo(editingSemester.certDeadline).label}
@@ -570,15 +570,15 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={editingSemester.certDeadline}
                     onChange={e => setEditingSemester({ ...editingSemester, certDeadline: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>3. Hạn GV thẩm định:</span>
                     <span className="text-[11.5px] font-semibold text-[#003087]">
                       {getRemainingInfo(editingSemester.reviewDeadline).label}
@@ -588,12 +588,12 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={editingSemester.reviewDeadline}
                     onChange={e => setEditingSemester({ ...editingSemester, reviewDeadline: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>4. Hạn nộp Báo cáo:</span>
                     <span className="text-[11.5px] font-semibold text-[#003087]">
                       {getRemainingInfo(editingSemester.reportDeadline).label}
@@ -603,7 +603,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={editingSemester.reportDeadline}
                     onChange={e => setEditingSemester({ ...editingSemester, reportDeadline: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
@@ -621,17 +621,17 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                 ></textarea>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#e5e7eb] ">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#e5e7eb]">
                 <button
                   type="button"
                   onClick={() => setEditingSemester(null)}
-                  className="px-4 py-2 border border-[#e5e7eb]  rounded-xl font-semibold hover:bg-[#f8fafc] cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 border border-[#e5e7eb] rounded-xl font-semibold hover:bg-[#f8fafc] cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#003087] hover:bg-blue-800 text-white rounded-xl font-bold shadow-xs cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 bg-[#003087] hover:bg-blue-800 text-white rounded-xl font-bold shadow-xs cursor-pointer"
                 >
                   Lưu thay đổi
                 </button>
@@ -643,16 +643,16 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
 
       {/* Modal Tạo Mới Học Kỳ */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-          <div className="bg-white  w-full max-w-2xl rounded-2xl shadow-2xl border border-[#e5e7eb]  p-7 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb]  pb-3">
-              <h3 className="font-black text-sm text-[#1f2937]  uppercase">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fadeIn">
+          <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <h3 className="font-black text-sm text-[#1f2937] uppercase">
                 Tạo Học kỳ Mới
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="text-[#1f2937] hover:text-[#1f2937]  text-base"
+                className="text-[#1f2937] hover:text-[#dc2626] text-base cursor-pointer p-1"
               >
                 ✕
               </button>
@@ -660,7 +660,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
 
             <form onSubmit={handleCreateSemester} className="space-y-3.5 text-[14px]">
               <div>
-                <label className="block font-bold text-[#1f2937]  mb-1">
+                <label className="block font-bold text-[#1f2937] mb-1">
                   Tên học kỳ * (VD: Học kỳ 2 / 2026–2027):
                 </label>
                 <input
@@ -668,27 +668,27 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                   value={newSemesterName}
                   onChange={e => setNewSemesterName(e.target.value)}
                   placeholder="Học kỳ 2 / 2026–2027"
-                  className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-bold outline-none text-[#1f2937] "
+                  className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-bold outline-none text-[#1f2937]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#1f2937]  mb-1">
+                <label className="block font-bold text-[#1f2937] mb-1">
                   Năm học:
                 </label>
                 <input
                   type="text"
                   value={newAcademicYear}
                   onChange={e => setNewAcademicYear(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                  className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>Hạn khai báo DN (Hạn chót kỳ):</span>
                     <span className="text-[12px] font-bold text-[#dc2626] bg-[#fef2f2] px-2 py-0.5 rounded-full border border-[#fecaca]">
                       {getRemainingInfo(newDeclarationDeadline).label}
@@ -698,12 +698,12 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={newDeclarationDeadline}
                     onChange={e => setNewDeclarationDeadline(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="flex items-center justify-between font-bold text-[#1f2937] mb-1">
+                  <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
                     <span>Hạn nộp chứng chỉ:</span>
                     <span className="text-[11.5px] font-semibold text-[#003087]">
                       {getRemainingInfo(newCertDeadline).label}
@@ -713,13 +713,13 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     type="date"
                     value={newCertDeadline}
                     onChange={e => setNewCertDeadline(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#f8fafc]  border border-[#e5e7eb]  rounded-xl font-mono outline-none text-[#1f2937] "
+                    className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
                     required
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-[#1f2937]  mb-1">
                     Hạn GV thẩm định:
@@ -759,17 +759,17 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                 ></textarea>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#e5e7eb] ">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#e5e7eb]">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-[#e5e7eb]  rounded-xl font-semibold hover:bg-[#f8fafc] cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 border border-[#e5e7eb] rounded-xl font-semibold hover:bg-[#f8fafc] cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#003087] hover:bg-blue-800 text-white rounded-xl font-bold shadow-xs cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 bg-[#003087] hover:bg-blue-800 text-white rounded-xl font-bold shadow-xs cursor-pointer"
                 >
                   Tạo Học kỳ
                 </button>

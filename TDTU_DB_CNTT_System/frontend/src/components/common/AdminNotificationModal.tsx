@@ -165,13 +165,13 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-xl max-w-3xl w-full border border-[#e5e7eb] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl sm:max-w-3xl w-full border border-[#e5e7eb] shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] safe-bottom">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#e5e7eb] flex items-center justify-between bg-white">
-          <div>
-            <h3 className="text-[17px] font-bold text-[#1f2937] uppercase tracking-tight">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e5e7eb] flex items-center justify-between gap-2 bg-white shrink-0">
+          <div className="min-w-0">
+            <h3 className="text-[15.5px] sm:text-[17px] font-bold text-[#1f2937] uppercase tracking-tight">
               Phát Thông Báo Học Vụ Phân Quyền
             </h3>
             <p className="text-[12px] text-[#1f2937] mt-0.5">
@@ -181,18 +181,18 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#1f2937] hover:text-[#dc2626] text-lg font-bold cursor-pointer"
+            className="p-1.5 rounded-lg text-[#1f2937] hover:text-[#dc2626] text-lg font-bold cursor-pointer shrink-0"
           >
             ✕
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-6 border-b border-[#e5e7eb] flex gap-4 text-[12.5px] font-bold bg-white">
+        <div className="px-4 sm:px-6 border-b border-[#e5e7eb] flex overflow-x-auto no-scrollbar gap-4 text-[12.5px] font-bold bg-white shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('compose')}
-            className={`py-3 border-b-2 transition cursor-pointer ${
+            className={`py-3 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'compose'
                 ? 'border-[#003087] text-[#003087]'
                 : 'border-transparent text-[#1f2937] hover:text-[#003087]'
@@ -203,7 +203,7 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`py-3 border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
+            className={`py-3 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               activeTab === 'history'
                 ? 'border-[#003087] text-[#003087]'
                 : 'border-transparent text-[#1f2937] hover:text-[#003087]'
@@ -219,7 +219,7 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
         </div>
 
         {/* Modal Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 text-[12.5px]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-[12.5px]">
           
           {statusMessage && (
             <div className={`p-3.5 rounded-xl text-xs font-medium border flex items-center gap-2 ${
@@ -383,21 +383,21 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-3 flex items-center justify-between border-t border-[#e5e7eb]">
-                <div className="text-[11.5px] text-[#1f2937]">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 border-t border-[#e5e7eb]">
+                <div className="text-[11.5px] text-[#1f2937] hidden sm:block">
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-5 py-2.5 min-w-[110px] rounded-lg border border-[#e5e7eb] text-[12.5px] font-bold text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-[#e5e7eb] text-[12.5px] font-bold text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
                   >
                     Hủy bỏ
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 min-w-[180px] rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[12.5px] font-bold transition shadow-xs flex items-center justify-center cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[12.5px] font-bold transition shadow-xs flex items-center justify-center cursor-pointer disabled:opacity-60"
                   >
                     {submitting ? 'Đang phát...' : 'Xác nhận phát thông báo'}
                   </button>
@@ -436,8 +436,8 @@ const AdminNotificationModal = ({ isOpen, onClose, currentUser, activeSemester, 
                       key={item.id}
                       className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-xs space-y-1.5"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                             item.priority === 'urgent'
                               ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-300'

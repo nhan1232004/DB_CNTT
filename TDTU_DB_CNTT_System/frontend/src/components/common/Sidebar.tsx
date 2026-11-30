@@ -6,7 +6,7 @@
 //    - Thiết kế hover/active card đẹp mắt, tinh tế theo chuẩn SaaS TDTU
 // 3. Chuẩn hóa màu sắc các khối, badge, trạng thái đồng bộ FRONTEND_SEPC.md (#003087, #0052cc, #dc2626, #16a34a, #d97706)
 
-const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemester = 'hk1_2026_2027' }) => {
+const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemester = 'hk1_2026_2027', mobileOpen = false, onCloseMobile }) => {
   const isStudent = currentUser?.role === 'student';
   const isPartner = currentUser?.role === 'partner';
   const cleanEmail = String(currentUser?.email || '').toLowerCase();
@@ -17,6 +17,21 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
 
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
   const [, setSyncTick] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape' && onCloseMobile) onCloseMobile();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileOpen, onCloseMobile]);
+
+  const handleSelectNav = (tabId) => {
+    setActiveTab(tabId);
+    setTabletExpanded(false);
+    if (onCloseMobile) onCloseMobile();
+  };
 
   React.useEffect(() => {
     const bump = () => setSyncTick(t => t + 1);
@@ -52,6 +67,9 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
       return next;
     });
   };
+
+  // Trạng thái mở rộng Icon Rail trên Tablet (768px - 1023px)
+  const [tabletExpanded, setTabletExpanded] = React.useState(false);
 
   const handleLogoutAction = async () => {
     if (isLoggingOut) return;
@@ -244,94 +262,70 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
       <button
         key={item.id}
         type="button"
-        onClick={() => setActiveTab(item.id)}
-        title={isCollapsed ? item.label : undefined}
-        className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
+        onClick={() => handleSelectNav(item.id)}
+        title={(isCollapsed || !tabletExpanded) ? item.label : undefined}
+        className={`w-full min-h-[44px] flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
           isActive
             ? 'bg-[#ebf3ff] text-[#003087] font-bold shadow-xs'
             : 'text-[#475569] hover:bg-[#f8fafc] hover:text-[#003087]'
-        } ${isCollapsed ? 'justify-center px-0' : ''}`}
+        } ${tabletExpanded ? 'md:justify-start md:px-3.5' : 'md:justify-center md:px-0'} ${isCollapsed ? 'lg:justify-center lg:px-0' : 'lg:justify-start lg:px-3.5'}`}
       >
         <span className={`shrink-0 ${isActive ? 'text-[#003087]' : 'text-[#64748b]'}`}>
           {item.icon}
         </span>
-        {!isCollapsed && (
-          <span className="text-left text-[14px] leading-snug select-none truncate">{item.label}</span>
-        )}
+        <span className={`text-left text-[14px] leading-snug select-none truncate ${tabletExpanded ? 'md:inline' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:inline'}`}>
+          {item.label}
+        </span>
       </button>
     );
   };
 
-  const sidebarWidth = isCollapsed ? '76px' : '260px';
   const isProfileActive = activeTab === 'accounts' || activeTab === 'profile';
 
   return (
-    <aside
-      style={{
-        width: sidebarWidth,
-        backgroundColor: '#ffffff',
-        borderRight: '1px solid #e2e8f0',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        position: 'sticky',
-        top: 0,
-        zIndex: 30,
-        transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-        boxShadow: isCollapsed ? '0 2px 10px rgba(0, 48, 135, 0.04)' : 'none',
-        overflow: 'hidden',
-        whiteSpace: 'nowrap',
-        boxSizing: 'border-box',
-        flexShrink: 0,
-      }}
-    >
-      {/* 1. BRAND & LOGO HEADER */}
-      <div
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs md:hidden no-print transition-opacity"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      {tabletExpanded && (
+        <div
+          className="hidden md:block lg:hidden fixed inset-0 z-20 bg-slate-900/20 no-print"
+          onClick={() => setTabletExpanded(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 md:sticky md:top-0 md:z-30 flex flex-col bg-white border-r border-[#e2e8f0] h-screen supports-[height:100dvh]:h-[100dvh] shrink-0 overflow-hidden whitespace-nowrap box-border transition-all duration-300 ease-out no-print ${
+          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+        } w-[272px] max-w-[85vw] ${tabletExpanded ? 'md:w-[252px] md:shadow-xl lg:shadow-none' : 'md:w-[76px]'} ${isCollapsed ? 'lg:w-[76px]' : 'lg:w-[260px]'}`}
         style={{
-          padding: isCollapsed ? '16px 8px' : '16px 14px',
-          borderBottom: '1px solid #f1f5f9',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          position: 'relative',
-          minHeight: '84px',
-          boxSizing: 'border-box',
+          boxShadow: isCollapsed ? '0 2px 10px rgba(0, 48, 135, 0.04)' : undefined,
         }}
       >
-        {/* Top: Logo TDTU */}
+        {/* 1. BRAND & LOGO HEADER */}
         <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '100%',
-            marginBottom: isCollapsed ? '10px' : '8px',
-          }}
+          className={`border-b border-[#f1f5f9] flex flex-col items-center relative min-h-[76px] lg:min-h-[84px] box-border p-3.5 ${
+            tabletExpanded ? 'md:px-3.5 md:py-4' : 'md:px-2 md:py-3.5'
+          } ${isCollapsed ? 'lg:px-2 lg:py-4' : 'lg:px-3.5 lg:py-4'}`}
         >
-          <img
-            src="./src/assets/logo_tdtu.png"
-            alt="Logo TDTU"
-            style={{
-              height: isCollapsed ? '32px' : '38px',
-              maxWidth: isCollapsed ? '42px' : '140px',
-              objectFit: 'contain',
-              transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-            }}
-          />
-        </div>
+          {/* Top: Logo TDTU */}
+          <div className={`flex items-center justify-center w-full mb-2 ${tabletExpanded ? 'md:mb-2' : 'md:mb-2.5'} ${isCollapsed ? 'lg:mb-2.5' : 'lg:mb-2'}`}>
+            <img
+              src="./src/assets/logo_tdtu.png"
+              alt="Logo TDTU"
+              className={`object-contain transition-all duration-200 h-[36px] max-w-[140px] ${
+                tabletExpanded ? 'md:h-[38px] md:max-w-[140px]' : 'md:h-[32px] md:max-w-[42px]'
+              } ${isCollapsed ? 'lg:h-[32px] lg:max-w-[42px]' : 'lg:h-[38px] lg:max-w-[140px]'}`}
+            />
+          </div>
 
-        {/* Row with Title + Collapse Button */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: isCollapsed ? 'center' : 'space-between',
-            width: '100%',
-            gap: '8px',
-          }}
-        >
-          {!isCollapsed && (
-            <div className="fade-in" style={{ flex: 1, textAlign: 'left', padding: '0 4px', minWidth: 0 }}>
+          {/* Row with Title + Collapse/Close Button */}
+          <div className={`flex items-center justify-between w-full gap-2 ${tabletExpanded ? 'md:justify-between' : 'md:justify-center'} ${isCollapsed ? 'lg:justify-center' : 'lg:justify-between'}`}>
+            <div className={`fade-in flex-1 text-left px-1 min-w-0 ${tabletExpanded ? 'md:block' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:block'}`}>
               <div
                 style={{
                   fontSize: '13px',
@@ -363,112 +357,96 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
                 {sectionTitle}
               </div>
             </div>
-          )}
 
-          {/* Collapse / Expand Button */}
-          <button
-            type="button"
-            onClick={toggleCollapse}
-            title={isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-            style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '8px',
-              padding: '6px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#003087',
-              transition: 'all 0.2s ease',
-              flexShrink: 0,
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#ebf3ff';
-              e.currentTarget.style.borderColor = '#93c5fd';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#f8fafc';
-              e.currentTarget.style.borderColor = '#e2e8f0';
-            }}
-          >
-            {isCollapsed ? (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-              </svg>
-            ) : (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-              </svg>
-            )}
-          </button>
+            {/* Tablet Icon Rail Toggle Button (md to <lg) */}
+            <button
+              type="button"
+              onClick={() => setTabletExpanded(prev => !prev)}
+              title={tabletExpanded ? 'Thu gọn thanh icon' : 'Mở rộng menu'}
+              className="hidden md:flex lg:hidden items-center justify-center bg-[#f8fafc] border border-[#e2e8f0] rounded-lg p-1.5 cursor-pointer text-[#003087] hover:bg-[#ebf3ff] hover:border-[#93c5fd] transition shrink-0"
+            >
+              {tabletExpanded ? (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                </svg>
+              )}
+            </button>
+
+            {/* Desktop Collapse / Expand Button */}
+            <button
+              type="button"
+              onClick={toggleCollapse}
+              title={isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+              className="hidden lg:flex items-center justify-center bg-[#f8fafc] border border-[#e2e8f0] rounded-lg p-1.5 cursor-pointer text-[#003087] hover:bg-[#ebf3ff] hover:border-[#93c5fd] transition shrink-0"
+            >
+              {isCollapsed ? (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                </svg>
+              )}
+            </button>
+
+            {/* Mobile Close Drawer Button */}
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              title="Đóng menu"
+              aria-label="Đóng menu điều hướng"
+              className="flex md:hidden items-center justify-center w-9 h-9 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-[#475569] hover:text-[#dc2626] hover:bg-[#fef2f2] font-bold text-sm cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* 2. NAVIGATION LIST (SCROLLABLE) */}
-      <nav
-        style={{
-          flex: 1,
-          padding: isCollapsed ? '14px 8px' : '14px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
-          overflowY: 'auto',
-          overflowX: 'hidden',
-        }}
-      >
-        {/* Nhóm chức năng chính */}
-        {!isCollapsed && (
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '6px 10px 4px' }}>
+        {/* 2. NAVIGATION LIST (SCROLLABLE) */}
+        <nav
+          className={`flex-1 flex flex-col gap-1 overflow-y-auto overflow-x-hidden py-3.5 px-3 ${
+            tabletExpanded ? 'md:px-3' : 'md:px-2'
+          } ${isCollapsed ? 'lg:px-2' : 'lg:px-3'}`}
+        >
+          {/* Nhóm chức năng chính */}
+          <div className={`text-[11px] font-extrabold text-[#94a3b8] uppercase tracking-wider px-2.5 pt-1.5 pb-1 ${tabletExpanded ? 'md:block' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:block'}`}>
             Học vụ & Thực tập
           </div>
-        )}
-        {visibleMain.map(renderNavButton)}
+          {visibleMain.map(renderNavButton)}
 
-        {/* Nhóm Quản trị & Điều phối */}
-        {visibleAdmin.length > 0 && (
-          <>
-            <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '8px 4px' }} />
-            {!isCollapsed && (
-              <div style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '4px 10px' }}>
+          {/* Nhóm Quản trị & Điều phối */}
+          {visibleAdmin.length > 0 && (
+            <>
+              <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '8px 4px' }} />
+              <div className={`text-[11px] font-extrabold text-[#94a3b8] uppercase tracking-wider px-2.5 py-1 ${tabletExpanded ? 'md:block' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:block'}`}>
                 Quản trị & Điều phối
               </div>
-            )}
-            {visibleAdmin.map(renderNavButton)}
-          </>
-        )}
-      </nav>
+              {visibleAdmin.map(renderNavButton)}
+            </>
+          )}
+        </nav>
 
-      {/* 3. USER PROFILE (HỒ SƠ CÁ NHÂN / CÀI ĐẶT TÀI KHOẢN) & LOGOUT */}
-      <div
-        style={{
-          padding: isCollapsed ? '12px 8px' : '14px 12px',
-          borderTop: '1px solid #f1f5f9',
-          backgroundColor: '#ffffff',
-          boxSizing: 'border-box',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}
-      >
-        {/* Khối Profile tương tác - Nhấn để chuyển sang trang AccountsPage */}
-        {!isCollapsed ? (
+        {/* 3. USER PROFILE (HỒ SƠ CÁ NHÂN / CÀI ĐẶT TÀI KHOẢN) & LOGOUT */}
+        <div
+          className={`border-t border-[#f1f5f9] bg-white box-border flex flex-col gap-2 py-3 px-3 ${
+            tabletExpanded ? 'md:px-3 md:py-3.5' : 'md:px-2 md:py-3'
+          } ${isCollapsed ? 'lg:px-2 lg:py-3' : 'lg:px-3 lg:py-3.5'}`}
+        >
+          {/* Khối Profile tương tác - Hiển thị đầy đủ trên mobile drawer, tablet mở rộng và desktop mở rộng */}
           <div
-            onClick={() => setActiveTab('accounts')}
+            onClick={() => handleSelectNav('accounts')}
             role="button"
             tabIndex={0}
             title="Xem hồ sơ & quản lý tài khoản (Accounts)"
+            className={`flex ${tabletExpanded ? 'md:flex' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:flex'} items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-all text-left`}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '8px 10px',
-              borderRadius: '12px',
               border: isProfileActive ? '1.5px solid #93c5fd' : '1px solid #e2e8f0',
               backgroundColor: isProfileActive ? '#ebf3ff' : '#f8fafc',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              textAlign: 'left',
             }}
             onMouseEnter={(e) => {
               if (!isProfileActive) {
@@ -571,21 +549,17 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-        ) : (
+
+          {/* Khối Profile thu gọn (chỉ tablet icon rail & desktop khi collapsed) */}
           <div
-            onClick={() => setActiveTab('accounts')}
+            onClick={() => handleSelectNav('accounts')}
             role="button"
             tabIndex={0}
             title={`Hồ sơ cá nhân: ${currentUser?.name || 'Tài khoản'}`}
+            className={`hidden ${tabletExpanded ? 'md:hidden' : 'md:flex'} ${isCollapsed ? 'lg:flex' : 'lg:hidden'} justify-center py-1.5 rounded-[10px] cursor-pointer transition-all`}
             style={{
-              display: 'flex',
-              justifyContent: 'center',
-              padding: '6px 0',
-              borderRadius: '10px',
               backgroundColor: isProfileActive ? '#ebf3ff' : 'transparent',
               border: isProfileActive ? '1px solid #bfdbfe' : '1px solid transparent',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
             }}
           >
             {currentUser?.avatarUrl ? (
@@ -620,51 +594,35 @@ const Sidebar = ({ activeTab, setActiveTab, currentUser, onLogout, activeSemeste
               </div>
             )}
           </div>
-        )}
 
-        {/* Logout Action */}
-        <button
-          type="button"
-          onClick={handleLogoutAction}
-          disabled={isLoggingOut}
-          title={isCollapsed ? (isLoggingOut ? 'Đang đăng xuất...' : 'Đăng xuất') : undefined}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: isCollapsed ? '8px 0' : '8px 12px',
-            backgroundColor: isLoggingOut ? '#fee2e2' : '#fef2f2',
-            border: '1px solid #fecaca',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: '700',
-            color: isLoggingOut ? '#991b1b' : '#dc2626',
-            cursor: isLoggingOut ? 'not-allowed' : 'pointer',
-            opacity: isLoggingOut ? 0.8 : 1,
-            transition: 'all 0.2s',
-          }}
-        >
-          {isLoggingOut ? (
-            <>
-              <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              {!isCollapsed && <span>Đang đăng xuất...</span>}
-            </>
-          ) : (
-            <>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              {!isCollapsed && <span>Đăng xuất</span>}
-            </>
-          )}
-        </button>
-      </div>
-    </aside>
+          {/* Logout Action */}
+          <button
+            type="button"
+            onClick={handleLogoutAction}
+            disabled={isLoggingOut}
+            title={(isCollapsed || !tabletExpanded) ? (isLoggingOut ? 'Đang đăng xuất...' : 'Đăng xuất') : undefined}
+            className={`w-full min-h-[42px] flex items-center justify-center gap-2 py-2 px-3 ${tabletExpanded ? 'md:px-3' : 'md:px-0'} ${isCollapsed ? 'lg:px-0' : 'lg:px-3'} bg-[#fef2f2] border border-[#fecaca] rounded-lg text-[12px] font-bold text-[#dc2626] hover:bg-[#fee2e2] transition cursor-pointer disabled:opacity-80 disabled:cursor-not-allowed`}
+          >
+            {isLoggingOut ? (
+              <>
+                <svg className="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span className={`${tabletExpanded ? 'md:inline' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:inline'}`}>Đang đăng xuất...</span>
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span className={`${tabletExpanded ? 'md:inline' : 'md:hidden'} ${isCollapsed ? 'lg:hidden' : 'lg:inline'}`}>Đăng xuất</span>
+              </>
+            )}
+          </button>
+        </div>
+      </aside>
+    </>
   );
 };
 

@@ -264,53 +264,35 @@ const LoginPage = ({ onLoginSuccess }) => {
   return (
     <div
       style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'row',
         fontFamily: 'var(--font-main)',
-        backgroundColor: '#ffffff',
       }}
-      className="flex-col lg:flex-row"
+      className="min-h-screen flex flex-col lg:flex-row bg-white overflow-x-hidden"
     >
-      {/* CỘT TRÁI: HERO BANNER (50%) với login_background.jpg */}
+      {/* CỘT TRÁI: HERO BANNER (50% desktop, rút gọn trên mobile để form xuất hiện ngay màn hình đầu) */}
       <div
-        className="login-hero-pane w-full lg:w-1/2"
+        className="login-hero-pane w-full lg:w-1/2 px-5 py-5 sm:px-8 sm:py-7 lg:px-14 lg:py-12 min-h-[150px] sm:min-h-[190px] lg:min-h-screen"
         style={{
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '48px 56px',
           color: '#ffffff',
           overflow: 'hidden',
           backgroundImage: `linear-gradient(155deg, rgba(0, 22, 66, 0.82) 0%, rgba(0, 48, 135, 0.65) 50%, rgba(0, 22, 66, 0.85) 100%), url('./src/assets/login_background.jpg')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          minHeight: '420px',
         }}
       >
         {/* Top Branding */}
         <div style={{ position: 'relative', zIndex: 2 }}>
           <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '8px 14px',
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
-              borderRadius: '10px',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
-              marginBottom: '14px',
-            }}
+            className="inline-flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2 bg-white/95 rounded-[10px] mb-2.5 sm:mb-3.5 shadow-md"
           >
             <img
               src="./src/assets/logo_tdtu.png"
               alt="Logo TDTU"
-              style={{
-                height: '42px',
-                width: 'auto',
-                objectFit: 'contain',
-              }}
+              className="h-[32px] sm:h-[38px] lg:h-[42px] w-auto object-contain"
             />
           </div>
 
@@ -327,22 +309,15 @@ const LoginPage = ({ onLoginSuccess }) => {
             HỆ THỐNG QUẢN LÝ THỰC TẬP & HỌC VỤ
           </div>
           <div
-            style={{
-              width: '40px',
-              height: '3px',
-              backgroundColor: '#e31837',
-              borderRadius: '2px',
-              margin: '8px 0 28px',
-            }}
+            className="w-10 h-[3px] bg-[#e31837] rounded-sm my-2 lg:mb-7"
           />
 
           {/* Slogan */}
           <h1
+            className="text-xl sm:text-3xl lg:text-[38px] mb-1 lg:mb-3.5"
             style={{
-              fontSize: '38px',
               fontWeight: '800',
               lineHeight: 1.25,
-              marginBottom: '14px',
               letterSpacing: '-0.02em',
               textShadow: '0 2px 10px rgba(0, 0, 0, 0.6)',
               color: '#ffffff',
@@ -351,6 +326,7 @@ const LoginPage = ({ onLoginSuccess }) => {
             Từ giảng đường, đến hành trình nghề nghiệp.
           </h1>
           <p
+            className="hidden lg:block"
             style={{
               fontSize: '15px',
               lineHeight: 1.6,
@@ -363,12 +339,13 @@ const LoginPage = ({ onLoginSuccess }) => {
             Kết nối cơ hội thực tập cho sinh viên Khoa CNTT.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', maxWidth: '440px' }}>
+          <div className="hidden lg:grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '12px', maxWidth: '440px' }}>
           </div>
         </div>
 
         {/* Bottom Hero Info */}
         <div
+          className="hidden lg:block"
           style={{
             position: 'relative',
             zIndex: 2,
@@ -388,9 +365,8 @@ const LoginPage = ({ onLoginSuccess }) => {
 
       {/* CỘT PHẢI: FORM ĐĂNG NHẬP (50%) */}
       <div
-        className="login-form-pane w-full lg:w-1/2"
+        className="login-form-pane w-full lg:w-1/2 px-5 py-6 sm:px-10 sm:py-9 lg:px-14 lg:py-10"
         style={{
-          padding: '40px 56px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -402,39 +378,15 @@ const LoginPage = ({ onLoginSuccess }) => {
       >
         {/* Top Header of Right Pane */}
         <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '20px',
-            paddingBottom: '14px',
-            borderBottom: '1px solid #f1f5f9',
-            width: '100%',
-          }}
+          className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3.5 border-b border-[#f1f5f9] w-full"
         >
           <span
-            style={{
-              fontSize: '14px',
-              color: '#334155',
-              fontWeight: '700',
-              letterSpacing: '0.02em',
-              textTransform: 'uppercase',
-            }}
+            className="text-[12.5px] sm:text-[14px] text-[#334155] font-bold tracking-[0.02em] uppercase"
           >
             Khoa Công nghệ thông tin
           </span>
           <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '13px',
-              fontWeight: '700',
-              color: '#0052cc',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              backgroundColor: '#eff6ff',
-            }}
+            className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] font-bold text-[#0052cc] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#eff6ff]"
           >
             <span>Cổng Thực tập TSNN & KTCN</span>
           </div>
@@ -675,7 +627,7 @@ const LoginPage = ({ onLoginSuccess }) => {
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                <div className="flex flex-wrap justify-between items-center gap-2 mb-5">
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748b', cursor: 'pointer' }}>
                     <input type="checkbox" defaultChecked style={{ accentColor: '#003087', cursor: 'pointer' }} />
                     <span>Ghi nhớ đăng nhập</span>

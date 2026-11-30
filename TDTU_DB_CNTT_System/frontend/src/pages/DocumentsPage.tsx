@@ -39,6 +39,44 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
   const [selectedIds, setSelectedIds] = React.useState([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
+  // Điều chỉnh tỷ lệ xem trước A4 vừa khung trên Mobile/Tablet (luôn giữ 100% nguyên bản khi in)
+  const a4ViewportRef = React.useRef<HTMLDivElement | null>(null);
+  const a4SheetRef = React.useRef<HTMLDivElement | null>(null);
+  const [previewZoomMode, setPreviewZoomMode] = React.useState<'fit' | 'actual'>('fit');
+  const [a4Scale, setA4Scale] = React.useState<number>(1);
+  const [a4ContentHeight, setA4ContentHeight] = React.useState<number>(0);
+
+  React.useEffect(() => {
+    if (viewMode !== 'print_center') return;
+    const recalcScale = () => {
+      const vp = a4ViewportRef.current;
+      const sheet = a4SheetRef.current;
+      if (!vp || !sheet) return;
+      const winW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      const availW = Math.max(240, vp.clientWidth - 24);
+      if (winW >= 1024 || previewZoomMode === 'actual') {
+        setA4Scale(1);
+        setA4ContentHeight(0);
+      } else {
+        const nextScale = Math.min(1, Math.max(0.32, availW / 794));
+        setA4Scale(nextScale);
+        setA4ContentHeight(sheet.offsetHeight || 0);
+      }
+    };
+    recalcScale();
+    let ro: any = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => recalcScale());
+      if (a4ViewportRef.current) ro.observe(a4ViewportRef.current);
+      if (a4SheetRef.current) ro.observe(a4SheetRef.current);
+    }
+    window.addEventListener('resize', recalcScale);
+    return () => {
+      window.removeEventListener('resize', recalcScale);
+      if (ro) ro.disconnect();
+    };
+  }, [viewMode, previewZoomMode, selectedTemplate, selectedBmCode, studentsList.length]);
+
   // Load real students from ApiClient with joined declaration & certificate sync
   const loadStudents = async () => {
     try {
@@ -478,14 +516,14 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & MODE NAVIGATION (ẨN KHI IN)                               */}
       {/* ========================================================================= */}
-      <div className="no-print bg-white rounded-2xl border border-[#e5e7eb] p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="no-print bg-white rounded-2xl border border-[#e5e7eb] p-4 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-[12px] font-mono font-bold text-[#dc2626]">
               HK1 / 2026–2027
             </span>
           </div>
-          <h1 className="text-[26px] font-bold text-[#1f2937] mt-1.5 leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold text-[#1f2937] mt-1.5 leading-tight">
             Trung tâm Biểu mẫu & Báo cáo Giảng viên
           </h1>
           <p className="text-[12.5px] text-[#4b5563] mt-1 leading-relaxed max-w-2xl break-words">
@@ -494,17 +532,17 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
         </div>
 
         {/* Chuyển đổi tab chế độ làm việc */}
-        <div className="flex items-center bg-[#f8fafc] p-1.5 rounded-xl border border-[#e5e7eb] shrink-0 gap-1.5">
+        <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch sm:items-center bg-[#f8fafc] p-1.5 rounded-xl border border-[#e5e7eb] shrink-0 gap-1.5">
           <button
             type="button"
             onClick={() => setViewMode('print_center')}
-            className={`px-5 py-2.5 rounded-lg text-[13px] font-bold transition flex items-center gap-2 cursor-pointer ${
+            className={`px-4 sm:px-5 py-2.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
               viewMode === 'print_center'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'text-[#1f2937] hover:text-[#003087] hover:bg-[#ebf3ff]'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             <span>Mẫu in Giảng viên (Print Center)</span>
@@ -513,13 +551,13 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
           <button
             type="button"
             onClick={() => setViewMode('table')}
-            className={`px-5 py-2.5 rounded-lg text-[13px] font-bold transition flex items-center gap-2 cursor-pointer ${
+            className={`px-4 sm:px-5 py-2.5 rounded-lg text-[13px] font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
               viewMode === 'table'
                 ? 'bg-[#003087] text-white shadow-xs'
                 : 'text-[#1f2937] hover:text-[#003087] hover:bg-[#ebf3ff]'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span>Dữ liệu & Xuất Excel ({studentsList.length})</span>
@@ -548,7 +586,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
         <div className="space-y-6">
 
           {/* Thanh chọn 6 Mẫu in chuẩn nghiệp vụ */}
-          <div className="no-print bg-white rounded-2xl border border-[#e5e7eb] p-5 shadow-xs space-y-4">
+          <div className="no-print bg-white rounded-2xl border border-[#e5e7eb] p-4 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3">
               <div className="text-[14px] font-bold text-[#003087] uppercase tracking-wide shrink-0">
                 1. Chọn Mẫu File cần in ra:
@@ -712,16 +750,16 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
           {/* KHUNG XEM TRƯỚC TRANG IN A4 TRỰC QUAN (A4 PRINT PREVIEW PAPER)            */}
           {/* ========================================================================= */}
           {/* Toolbar Thao tác In ấn / Xuất file (no-print) */}
-          <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[#cbd5e1] shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold text-sm">
+          <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-white rounded-2xl border border-[#cbd5e1] shadow-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-lg bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold text-sm shrink-0">
                 🖨️
               </span>
-              <div>
+              <div className="min-w-0">
                 <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Bản xem trước A4 trực quan
                 </div>
-                <div className="text-sm font-extrabold text-[#1f2937]">
+                <div className="text-sm font-extrabold text-[#1f2937] break-words">
                   {selectedTemplate === 'mau_tong_ket' && 'Mẫu 1: Báo cáo Tổng kết & Xét duyệt Đợt Thực tập'}
                   {selectedTemplate === 'mau_phan_bo' && 'Mẫu 2: Bảng Phân bổ Sinh viên theo Doanh nghiệp'}
                   {selectedTemplate === 'mau_bang_diem' && 'Mẫu 3: Bảng Điểm & Đánh giá Cuối kỳ'}
@@ -732,13 +770,21 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setPreviewZoomMode(prev => prev === 'fit' ? 'actual' : 'fit')}
+                className="lg:hidden flex-1 sm:flex-initial min-h-[40px] px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] hover:bg-[#eff6ff] text-[#003087] text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                title="Chuyển chế độ thu gọn vừa màn hình hoặc xem tỷ lệ gốc 100%"
+              >
+                {previewZoomMode === 'fit' ? '🔍 Xem gốc 100%' : '📐 Vừa màn hình'}
+              </button>
               <button
                 type="button"
                 onClick={handleExecutePrint}
-                className="px-6 py-2.5 rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 min-h-[40px] rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 <span>In ấn / Xuất file PDF (Ctrl + P)</span>
@@ -746,12 +792,30 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
             </div>
           </div>
 
-          <div className="bg-[#f1f5f9] p-3 sm:p-8 rounded-2xl border border-[#cbd5e1] overflow-x-auto shadow-inner">
-            
-            <div 
-              className="bg-white mx-auto shadow-2xl border border-[#cbd5e1] p-8 sm:p-14 min-w-[760px] max-w-[1100px] text-[#000000] print-document print-active-document"
-              style={{ fontFamily: "'Times New Roman', 'Inter', serif" }}
+          <div
+            ref={a4ViewportRef}
+            className="bg-[#f1f5f9] p-3 sm:p-6 lg:p-8 rounded-2xl border border-[#cbd5e1] overflow-x-auto shadow-inner"
+          >
+            <div
+              className="a4-print-scale-reset mx-auto"
+              style={
+                a4Scale < 1 && a4ContentHeight > 0
+                  ? {
+                      width: `${Math.round(794 * a4Scale)}px`,
+                      height: `${Math.ceil(a4ContentHeight * a4Scale)}px`,
+                      overflow: 'hidden',
+                    }
+                  : undefined
+              }
             >
+              <div
+                ref={a4SheetRef}
+                className="a4-print-scale-reset bg-white mx-auto shadow-2xl border border-[#cbd5e1] p-8 sm:p-14 w-[794px] lg:w-auto lg:min-w-[760px] lg:max-w-[1100px] text-[#000000] print-document print-active-document origin-top-left"
+                style={{
+                  fontFamily: "'Times New Roman', 'Inter', serif",
+                  transform: a4Scale < 1 ? `scale(${a4Scale})` : undefined,
+                }}
+              >
 
               {/* --------------------------------------------------------------------- */}
               {/* MẪU 1: BÁO CÁO TỔNG KẾT & PHÊ DUYỆT ĐỢT THỰC TẬP (HỌP KHOA)             */}
@@ -1486,6 +1550,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
               )}
 
             </div>
+            </div>
           </div>
 
         </div>
@@ -1498,10 +1563,10 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
         <div className="space-y-4">
           
           {/* Main Action Bar for Data Management */}
-          <div className="bg-white rounded-2xl border border-[#e5e7eb] p-5 shadow-xs space-y-4 no-print">
+          <div className="bg-white rounded-2xl border border-[#e5e7eb] p-4 sm:p-5 shadow-xs space-y-4 no-print">
             
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <input
                   type="text"
                   value={searchQuery}
@@ -1515,11 +1580,11 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
                 </svg>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto">
                 <select
                   value={courseFilter}
                   onChange={e => setCourseFilter(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13px] font-semibold text-[#1f2937] bg-white cursor-pointer"
+                  className="w-full sm:w-auto max-w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13px] font-semibold text-[#1f2937] bg-white cursor-pointer"
                 >
                   <option value="all">Tất cả môn học</option>
                   <option value="KTCN">Kiến tập công nghiệp (KTCN)</option>
@@ -1533,7 +1598,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="px-4 py-2.5 bg-[#ebf3ff] text-[#003087] rounded-xl text-[13px] font-bold hover:bg-[#dbeafe] transition cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-[#ebf3ff] text-[#003087] rounded-xl text-[13px] font-bold hover:bg-[#dbeafe] transition cursor-pointer text-center"
                 >
                   {selectedIds.length === filteredStudents.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả (' + filteredStudents.length + ')'}
                 </button>
@@ -1541,16 +1606,16 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
             </div>
 
             {/* Quick Export Toolbar */}
-            <div className="pt-3 border-t border-[#e5e7eb] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-3 border-t border-[#e5e7eb] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="text-[13px] text-[#1f2937] font-medium">
                 Đã chọn: <strong className="text-[#003087] font-bold">{selectedIds.length}</strong> / {studentsList.length} sinh viên
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13px] font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Xuất DS tổng kết (Excel) ({selectedIds.length})</span>
                 </button>
@@ -1558,7 +1623,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
                 <button
                   type="button"
                   onClick={handleExportCompanies}
-                  className="px-4 py-2.5 bg-white border border-[#cbd5e1] hover:bg-[#f8fafc] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-white border border-[#cbd5e1] hover:bg-[#f8fafc] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer text-center"
                 >
                   Xuất phân bổ DN (Excel)
                 </button>
@@ -1566,7 +1631,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
                 <button
                   type="button"
                   onClick={handleExportCerts}
-                  className="px-4 py-2.5 bg-white border border-[#cbd5e1] hover:bg-[#f8fafc] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-white border border-[#cbd5e1] hover:bg-[#f8fafc] text-[#1f2937] rounded-xl text-[13px] font-bold transition cursor-pointer text-center"
                 >
                   Xuất DS chứng chỉ (Excel)
                 </button>
@@ -1575,9 +1640,80 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
 
           </div>
 
-          {/* Student Data Table */}
+          {/* Student Data: Mobile Summary Card View (< 768px) & Table View (md+) */}
           <div className="bg-white rounded-2xl border border-[#e5e7eb] shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card List (< 768px) */}
+            <div className="md:hidden divide-y divide-[#e5e7eb]">
+              {isLoading ? (
+                <div className="p-8 text-center text-[#4b5563] font-semibold">
+                  Đang đồng bộ dữ liệu sinh viên từ hệ thống...
+                </div>
+              ) : filteredStudents.length === 0 ? (
+                <div className="p-8 text-center text-[#4b5563] font-semibold">
+                  Không tìm thấy sinh viên nào khớp với bộ lọc hiện tại.
+                </div>
+              ) : (
+                filteredStudents.map((s) => {
+                  const isChecked = selectedIds.includes(s.id);
+                  return (
+                    <div key={`m-doc-${s.id}`} className={`p-4 space-y-2 ${isChecked ? 'bg-[#ebf3ff]/30' : 'bg-white'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleSelect(s.id)}
+                            aria-label={`Chọn ${s.name}`}
+                            className="mt-0.5 w-5 h-5 rounded border-[#cbd5e1] text-[#003087] focus:ring-[#003087] shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-[#1f2937] text-[14.5px] leading-snug">{s.name}</div>
+                            <div className="text-[12px] text-[#4b5563] flex items-center gap-1.5 flex-wrap">
+                              <span className="font-mono font-bold text-[#003087]">{s.mssv}</span>
+                              <span>·</span>
+                              <span>{s.className}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1] shrink-0">
+                          {s.course}
+                        </span>
+                      </div>
+
+                      <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2 text-[12.5px]">
+                        <div className="font-bold text-[#003087] truncate">{s.company}</div>
+                        <div className="text-[11.5px] text-[#4b5563] truncate">Vị trí: {s.position}</div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#003087]">GPA: {s.gpa}</span>
+                          {s.hasCert ? (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                              {s.certificate}
+                            </span>
+                          ) : (
+                            <span className="text-[11.5px] text-[#dc2626] font-semibold">Chưa nộp CC</span>
+                          )}
+                        </div>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                          s.statusCode === 'has_company'
+                            ? 'bg-[#ebf3ff] text-[#003087] border-[#bfdbfe]'
+                            : (s.statusCode === 'need_support'
+                              ? 'bg-[#fef2f2] text-[#dc2626] border-[#fecaca]'
+                              : 'bg-[#fffbeb] text-[#b45309] border-[#fde68a]')
+                        }`}>
+                          {s.status}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Tablet & Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
               <table className="w-full text-left border-collapse text-[13.5px] table-fixed min-w-[1280px]">
                 <thead className="bg-[#f8fafc] border-b border-[#e5e7eb] text-[#1f2937]">
                   <tr>
@@ -1680,7 +1816,7 @@ const DocumentsPage: React.FC<DocumentsPageProps> = ({ currentUser, activeSemest
               </table>
             </div>
 
-            <div className="p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex items-center justify-between text-[12.5px] text-[#4b5563]">
+            <div className="p-3.5 sm:p-4 bg-[#f8fafc] border-t border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#4b5563]">
               <span>Hiển thị <strong>{filteredStudents.length}</strong> / {studentsList.length} sinh viên</span>
               <span>Đã chọn: <strong className="text-[#003087]">{selectedIds.length}</strong> sinh viên</span>
             </div>
