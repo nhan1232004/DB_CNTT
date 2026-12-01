@@ -178,6 +178,21 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
         if (Array.isArray(list)) setStudentAchievements(list);
       }).catch(() => {});
     }
+    if (window.ApiClient?.fetchStudentGpa10) {
+      window.ApiClient.fetchStudentGpa10(sid, activeSemester).then(gpaInfo => {
+        if (gpaInfo && gpaInfo.gpa10 !== undefined && gpaInfo.gpa10 !== null) {
+          setSelectedStudent(prev => prev && String(prev.studentId || prev.mssv || '').trim().toUpperCase() === sid
+            ? { ...prev, ...gpaInfo }
+            : prev
+          );
+          setStudents(prev => prev.map(item =>
+            String(item.studentId || item.mssv || '').trim().toUpperCase() === sid
+              ? { ...item, ...gpaInfo }
+              : item
+          ));
+        }
+      }).catch(() => {});
+    }
 
     // 1. Tải link CV tức thời từ Cache (0ms)
     const cachedCv = selectedStudent.cvLink || selectedStudent.cvDriveLink || (window.ApiClient?.getCachedCv ? window.ApiClient.getCachedCv(sid) : (window.ApiClient?.getStudentCvLink ? window.ApiClient.getStudentCvLink(sid) : ''));
@@ -1873,6 +1888,11 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                           : (selectedStudent.gpa4 && Number(selectedStudent.gpa4) > 0 ? (Number(selectedStudent.gpa4) * 2.5).toFixed(2) : '—')}
                       </div>
                       <div className="text-[14px] font-bold text-[#003087] uppercase tracking-wider">GPA Hệ 10</div>
+                      {selectedStudent.gpaSource === 'student_self_edited' && (
+                        <div className="text-[11px] font-semibold text-[#4b5563] mt-1">
+                          Sinh viên tự cập nhật & cam kết
+                        </div>
+                      )}
                     </div>
                     <div className="p-6 bg-[#f8fafc] rounded-2xl border-2 border-[#cbd5e1] text-center shadow-2xs flex flex-col justify-center">
                       <div className="text-[30px] md:text-[34px] font-extrabold text-[#1f2937] leading-none mb-2">

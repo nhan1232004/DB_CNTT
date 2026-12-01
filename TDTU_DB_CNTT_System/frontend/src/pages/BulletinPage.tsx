@@ -167,6 +167,18 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
         setInspectingStudentProfile(prev => (prev && prev.studentId === sid) ? { ...prev, loading: false } : prev);
       });
     }
+
+    if (window.ApiClient?.fetchStudentGpa10) {
+      const sem = activeSemester || window.ApiClient?.getActiveSemester?.() || 'hk1_2026_2027';
+      window.ApiClient.fetchStudentGpa10(sid, sem).then(gpaInfo => {
+        if (gpaInfo && gpaInfo.gpa10 !== undefined && gpaInfo.gpa10 !== null) {
+          setInspectingStudentProfile(prev => (prev && prev.studentId === sid)
+            ? { ...prev, gpa10: gpaInfo.gpa10, academicRank: gpaInfo.academicRank || prev.academicRank }
+            : prev
+          );
+        }
+      }).catch(() => {});
+    }
   };
 
   React.useEffect(() => {

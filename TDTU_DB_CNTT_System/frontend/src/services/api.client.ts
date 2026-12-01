@@ -5768,11 +5768,33 @@ class ApiClient {
       }
     } catch {}
 
+    try {
+      localStorage.setItem(`tdtu_student_gpa_${sid}`, JSON.stringify({
+        gpa10,
+        academicRank,
+        gpaSource: 'student_self_edited',
+        gpaCommitmentAccepted: true,
+        gpaUpdatedAt: nowIso
+      }));
+    } catch {}
+
     this.scheduleEvent('tdtu_students_updated', { studentId: sid, gpa10, academicRank });
 
     if (window.FirebaseService?.db) {
       try {
         window.FirebaseService.db.collection('tdtu_students').doc(`${activeSem}_${sid}`).set({
+          studentId: sid,
+          mssv: sid,
+          semester: activeSem,
+          gpa10,
+          academicRank,
+          gpaSource: 'student_self_edited',
+          gpaCommitmentAccepted: true,
+          gpaUpdatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+
+        window.FirebaseService.db.collection('tdtu_student_cv').doc(sid).set({
+          studentId: sid,
           gpa10,
           academicRank,
           gpaSource: 'student_self_edited',
@@ -5783,6 +5805,68 @@ class ApiClient {
     }
 
     return { success: true, gpa10, academicRank, updatedAt: nowIso };
+  }
+
+  // Đọc điểm GPA Hệ 10 mới nhất của sinh viên từ Firestore (cho Giảng viên & Doanh nghiệp)
+  static async fetchStudentGpa10(studentId = '522H0045', semesterId?: string) {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const activeSem = semesterId || this.getActiveSemester();
+    let result: any = null;
+
+    try {
+      const rawLocal = localStorage.getItem(`tdtu_student_gpa_${sid}`);
+      if (rawLocal) {
+        const parsed = JSON.parse(rawLocal);
+        if (parsed && parsed.gpa10 !== undefined && parsed.gpa10 !== null) {
+          result = parsed;
+        }
+      }
+    } catch {}
+
+    if (window.FirebaseService?.db) {
+      try {
+        const db = window.FirebaseService.db;
+        const [cvDoc, studDoc] = await Promise.all([
+          db.collection('tdtu_student_cv').doc(sid).get().catch(() => null),
+          db.collection('tdtu_students').doc(`${activeSem}_${sid}`).get().catch(() => null)
+        ]);
+
+        const cvData = cvDoc?.exists ? cvDoc.data() : null;
+        const studData = studDoc?.exists ? studDoc.data() : null;
+        const candidate = (cvData?.gpa10 !== undefined && cvData?.gpa10 !== null)
+          ? cvData
+          : ((studData?.gpa10 !== undefined && studData?.gpa10 !== null) ? studData : null);
+
+        if (candidate) {
+          const gpa10 = Number(parseFloat(String(candidate.gpa10)).toFixed(2));
+          if (!isNaN(gpa10)) {
+            const academicRank = candidate.academicRank || (gpa10 >= 9.0 ? 'Xuất sắc' : (gpa10 >= 8.0 ? 'Giỏi' : (gpa10 >= 6.5 ? 'Khá' : 'Trung bình')));
+            result = {
+              gpa10,
+              academicRank,
+              gpaSource: candidate.gpaSource || studData?.gpaSource || 'student_self_edited',
+              gpaUpdatedAt: candidate.gpaUpdatedAt || studData?.gpaUpdatedAt || ''
+            };
+            try {
+              localStorage.setItem(`tdtu_student_gpa_${sid}`, JSON.stringify(result));
+            } catch {}
+
+            try {
+              const { list } = this.getCachedStudentsSync(activeSem, { enrich: false });
+              if (Array.isArray(list) && list.length > 0) {
+                const idx = list.findIndex((s: any) => String(s.mssv || s.studentId || s.id || '').toUpperCase() === sid);
+                if (idx !== -1) {
+                  const next = [...list];
+                  next[idx] = { ...next[idx], ...result };
+                  this.saveLiveStudents(next, activeSem);
+                }
+              }
+            } catch {}
+          }
+        }
+      } catch {}
+    }
+    return result;
   }
 
   static getStudentAchievements(studentId = '522H0045') {
