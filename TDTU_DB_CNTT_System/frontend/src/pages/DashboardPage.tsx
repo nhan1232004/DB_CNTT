@@ -805,17 +805,72 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               </span>
             </div>
 
-            {/* Thanh tiến độ ngang với các node tròn nằm trực tiếp trên thanh nối */}
-            <div className="relative pt-1 pb-1">
-              {/* Đường nối nền & đường nối tiến độ (Desktop/Tablet) */}
-              <div className="hidden sm:block absolute top-[18px] left-[12.5%] right-[12.5%] h-1.5 bg-[#e5e7eb] rounded-full overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-500 rounded-full ${timeline.allCompleted ? 'bg-emerald-600' : 'bg-[#003087]'}`}
-                  style={{ width: `${timeline.allCompleted ? 100 : Math.min(100, Math.round((timeline.currentIdx / Math.max(1, timeline.steps.length - 1)) * 100))}%` }}
-                />
-              </div>
+            {/* Thanh tiến độ uốn lượn (Wavy S-Curve SVG) với các node tròn nằm trực tiếp trên đường sóng */}
+            <div className="relative pt-2 pb-1">
+              {(() => {
+                const stepsCount = timeline.steps.length;
+                const width = 1000;
+                const cy = 26;
+                const amp = 18;
+                const xs = timeline.steps.map((_, idx) => ((idx + 0.5) / stepsCount) * width);
+                const leadX = Math.max(24, xs[0] - 85);
+                let waveD = `M ${leadX} ${cy} L ${xs[0]} ${cy}`;
+                for (let i = 0; i < xs.length - 1; i++) {
+                  const x1 = xs[i];
+                  const x2 = xs[i + 1];
+                  const dx = x2 - x1;
+                  waveD += ` C ${x1 + dx * 0.34} ${cy - amp}, ${x2 - dx * 0.34} ${cy + amp}, ${x2} ${cy}`;
+                }
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 relative z-10">
+                const currentPercent = timeline.allCompleted
+                  ? 100
+                  : ((Math.max(0, timeline.currentIdx) + 0.5) / stepsCount) * 100;
+                const solidEnd = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 8));
+                const midFade = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 16));
+                const fadeEnd = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 23));
+
+                return (
+                  <svg
+                    viewBox={`0 0 ${width} 52`}
+                    preserveAspectRatio="none"
+                    className="hidden sm:block absolute top-0 left-0 w-full h-[52px] pointer-events-none z-0"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="tdtuWaveProgressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={timeline.allCompleted ? '#059669' : '#002266'} stopOpacity="1" />
+                        <stop offset={`${solidEnd}%`} stopColor={timeline.allCompleted ? '#10b981' : '#003087'} stopOpacity="1" />
+                        {!timeline.allCompleted && (
+                          <>
+                            <stop offset={`${midFade}%`} stopColor="#2563eb" stopOpacity="0.85" />
+                            <stop offset={`${fadeEnd}%`} stopColor="#60a5fa" stopOpacity="0" />
+                            <stop offset="100%" stopColor="#60a5fa" stopOpacity="0" />
+                          </>
+                        )}
+                      </linearGradient>
+                    </defs>
+
+                    {/* Đường sóng nền */}
+                    <path
+                      d={waveD}
+                      fill="none"
+                      stroke="#dbe3ef"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                    {/* Đường sóng tiến độ màu xanh đậm chuyển sắc */}
+                    <path
+                      d={waveD}
+                      fill="none"
+                      stroke="url(#tdtuWaveProgressGrad)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                );
+              })()}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 relative z-10">
                 {timeline.steps.map((step) => {
                   const isDone = step.state === 'done';
                   const isCurrent = step.state === 'current';
@@ -825,13 +880,13 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                         isDone
                           ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
                           : isCurrent
-                            ? 'bg-[#003087] border-[#003087] text-white ring-4 ring-[#ebf3ff] shadow-sm'
-                            : 'bg-white border-[#cbd5e1] text-[#64748b]'
+                            ? 'bg-[#003087] border-[#003087] text-white ring-4 ring-[#dbeafe] shadow-sm'
+                            : 'bg-white border-[#cbd5e1] text-[#475569] ring-4 ring-white/80'
                       }`}>
                         {isDone ? '✓' : step.stepNumber}
                       </div>
-                      <div className={`mt-2 text-[12px] sm:text-[12.5px] font-bold leading-tight ${
-                        isCurrent ? 'text-[#003087]' : (isDone ? 'text-emerald-800' : 'text-[#4b5563]')
+                      <div className={`mt-2.5 text-[12px] sm:text-[12.5px] font-bold leading-tight ${
+                        isCurrent ? 'text-[#003087]' : (isDone ? 'text-emerald-800' : 'text-[#334155]')
                       }`}>
                         {step.title}
                       </div>
