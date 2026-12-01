@@ -37,6 +37,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
   const [studentCerts, setStudentCerts] = React.useState([]);
   const [studentCertsLoading, setStudentCertsLoading] = React.useState(false);
   const [studentCvLink, setStudentCvLink] = React.useState('');
+  const [studentBasicCv, setStudentBasicCv] = React.useState(null);
   const [studentAchievements, setStudentAchievements] = React.useState([]);
   const [noteSaved, setNoteSaved] = React.useState(false);
 
@@ -160,6 +161,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
       enrichedModalKeyRef.current = '';
       setStudentCerts([]);
       setStudentCvLink('');
+      setStudentBasicCv(null);
       setStudentAchievements([]);
       return;
     }
@@ -204,6 +206,13 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
       window.ApiClient.fetchStudentCvLink(sid).then(cv => {
         if (cv && cv !== cachedCv) setStudentCvLink(cv);
       });
+    }
+    const cachedBasicCv = selectedStudent.basicCv || (window.ApiClient?.getStudentBasicCv ? window.ApiClient.getStudentBasicCv(sid) : null);
+    setStudentBasicCv(cachedBasicCv || null);
+    if (window.ApiClient?.fetchStudentBasicCv) {
+      window.ApiClient.fetchStudentBasicCv(sid).then(freshCv => {
+        if (freshCv) setStudentBasicCv(freshCv);
+      }).catch(() => {});
     }
 
     // Tự động làm giàu thông tin doanh nghiệp 1 lần duy nhất cho mỗi lần mở Modal (tránh vòng lặp render vô hạn)
@@ -2133,9 +2142,61 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                 </div>
               )}
 
-              {/* Tab Hồ sơ CV (Review CV trực tiếp) */}
+              {/* Tab Hồ sơ CV (Form CV đơn giản + Link CV sinh viên nộp) */}
               {detailTab === 'cv' && (
-                <div className="space-y-6 animate-fadeIn">
+                <div className="space-y-5 animate-fadeIn">
+                  {studentBasicCv ? (
+                    <div className="rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] overflow-hidden">
+                      <div className="p-4 sm:p-5 bg-white border-b border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="text-[11px] font-bold uppercase text-[#003087] mb-0.5">Form CV Cá nhân Sinh viên đã nhập</div>
+                          <h4 className="text-[17px] font-extrabold text-[#1f2937]">{studentBasicCv.fullName}</h4>
+                          {studentBasicCv.targetPosition && (
+                            <div className="text-[13px] font-bold text-[#003087] mt-0.5">{studentBasicCv.targetPosition}</div>
+                          )}
+                          <div className="text-xs text-[#4b5563] mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                            {studentBasicCv.email && <span>Email: <strong className="text-[#1f2937]">{studentBasicCv.email}</strong></span>}
+                            {studentBasicCv.phone && <span>SĐT: <strong className="text-[#1f2937]">{studentBasicCv.phone}</strong></span>}
+                          </div>
+                        </div>
+                        {studentBasicCv.githubUrl && (
+                          <a
+                            href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(studentBasicCv.githubUrl) : studentBasicCv.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3.5 py-2 rounded-xl bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-xs font-bold shrink-0 self-start sm:self-auto"
+                          >
+                            Repo GitHub ↗
+                          </a>
+                        )}
+                      </div>
+                      <div className="p-4 sm:p-5 space-y-3 text-[13px]">
+                        {studentBasicCv.education && (
+                          <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                            <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Học vấn</div>
+                            <div className="text-[#1f2937] whitespace-pre-line">{studentBasicCv.education}</div>
+                          </div>
+                        )}
+                        {studentBasicCv.skills && (
+                          <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                            <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Kỹ năng chuyên môn</div>
+                            <div className="text-[#1f2937] whitespace-pre-line">{studentBasicCv.skills}</div>
+                          </div>
+                        )}
+                        {studentBasicCv.projects && (
+                          <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                            <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Dự án cá nhân</div>
+                            <div className="text-[#1f2937] whitespace-pre-line">{studentBasicCv.projects}</div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center text-xs text-[#4b5563]">
+                      Sinh viên chưa điền Form CV cá nhân trên hệ thống.
+                    </div>
+                  )}
+
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 bg-[#f8fafc] rounded-2xl border border-[#cbd5e1]">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-xl bg-[#ebf3ff] text-[#003087] flex items-center justify-center shrink-0 border border-[#bfdbfe]">

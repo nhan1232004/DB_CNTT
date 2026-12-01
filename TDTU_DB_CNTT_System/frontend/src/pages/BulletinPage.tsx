@@ -144,6 +144,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
       }
     } catch {}
     const resolvedCv = cvLink || foundStudent?.cvLink || foundStudent?.cvDriveLink || (window.ApiClient?.getStudentCvLink ? window.ApiClient.getStudentCvLink(sid) : '');
+    const cachedBasicCv = foundStudent?.basicCv || (window.ApiClient?.getStudentBasicCv ? window.ApiClient.getStudentBasicCv(sid) : null);
 
     setInspectingStudentProfile({
       studentId: sid,
@@ -153,9 +154,32 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
       gpa10: foundStudent?.gpa10 ?? null,
       academicRank: foundStudent?.academicRank || '',
       cvLink: resolvedCv,
+      basicCv: cachedBasicCv,
       achievements: Array.isArray(cachedAch) ? cachedAch : [],
       loading: Boolean(window.ApiClient?.fetchStudentAchievements)
     });
+
+    if (!resolvedCv && window.ApiClient?.fetchStudentCvLink) {
+      window.ApiClient.fetchStudentCvLink(sid).then(remoteCv => {
+        if (remoteCv) {
+          setInspectingStudentProfile(prev => (prev && prev.studentId === sid)
+            ? { ...prev, cvLink: remoteCv }
+            : prev
+          );
+        }
+      }).catch(() => {});
+    }
+
+    if (window.ApiClient?.fetchStudentBasicCv) {
+      window.ApiClient.fetchStudentBasicCv(sid).then(freshCv => {
+        if (freshCv) {
+          setInspectingStudentProfile(prev => (prev && prev.studentId === sid)
+            ? { ...prev, basicCv: freshCv, cvLink: prev.cvLink || freshCv.cvDriveLink || '' }
+            : prev
+          );
+        }
+      }).catch(() => {});
+    }
 
     if (window.ApiClient?.fetchStudentAchievements) {
       window.ApiClient.fetchStudentAchievements(sid).then(list => {
@@ -3376,6 +3400,63 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                   </a>
                 )}
               </div>
+            </div>
+
+            {/* Form CV đơn giản Sinh viên đã nhập */}
+            <div className="space-y-2">
+              <h4 className="text-[14px] font-bold text-[#003087]">
+                Thông tin CV Sinh viên đã nhập
+              </h4>
+              {inspectingStudentProfile.basicCv ? (
+                <div className="rounded-xl border border-[#cbd5e1] bg-[#f8fafc] overflow-hidden text-xs">
+                  <div className="p-3.5 bg-white border-b border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-[#1f2937] text-[13.5px]">
+                        {inspectingStudentProfile.basicCv.fullName}
+                        {inspectingStudentProfile.basicCv.targetPosition ? ` · ${inspectingStudentProfile.basicCv.targetPosition}` : ''}
+                      </div>
+                      <div className="text-[#4b5563] mt-0.5">
+                        {inspectingStudentProfile.basicCv.email}
+                        {inspectingStudentProfile.basicCv.phone ? ` · ${inspectingStudentProfile.basicCv.phone}` : ''}
+                      </div>
+                    </div>
+                    {inspectingStudentProfile.basicCv.githubUrl && (
+                      <a
+                        href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(inspectingStudentProfile.basicCv.githubUrl) : inspectingStudentProfile.basicCv.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11.5px] font-bold"
+                      >
+                        Repo GitHub ↗
+                      </a>
+                    )}
+                  </div>
+                  <div className="p-3.5 space-y-2">
+                    {inspectingStudentProfile.basicCv.education && (
+                      <div>
+                        <strong className="text-[#003087]">Học vấn:</strong>{' '}
+                        <span className="text-[#1f2937] whitespace-pre-line">{inspectingStudentProfile.basicCv.education}</span>
+                      </div>
+                    )}
+                    {inspectingStudentProfile.basicCv.skills && (
+                      <div>
+                        <strong className="text-[#003087]">Kỹ năng chuyên môn:</strong>{' '}
+                        <span className="text-[#1f2937] whitespace-pre-line">{inspectingStudentProfile.basicCv.skills}</span>
+                      </div>
+                    )}
+                    {inspectingStudentProfile.basicCv.projects && (
+                      <div>
+                        <strong className="text-[#003087]">Dự án cá nhân:</strong>{' '}
+                        <span className="text-[#1f2937] whitespace-pre-line">{inspectingStudentProfile.basicCv.projects}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-xs text-[#4b5563]">
+                  Sinh viên chưa điền Form CV cá nhân trên hệ thống.
+                </div>
+              )}
             </div>
 
             <div className="space-y-2.5">

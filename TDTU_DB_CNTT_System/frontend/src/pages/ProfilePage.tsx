@@ -1083,24 +1083,30 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
         )}
 
         {basicCv ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
-              <div className="font-bold text-[#003087] uppercase text-[11px]">Thông tin & Học vấn</div>
-              <div className="font-bold text-[#1f2937] text-[13px]">{basicCv.fullName} {basicCv.targetPosition ? `· ${basicCv.targetPosition}` : ''}</div>
-              <div className="text-[#4b5563]">{basicCv.email}{basicCv.phone ? ` · ${basicCv.phone}` : ''}</div>
-              {basicCv.education && <div className="text-[#1f2937]">{basicCv.education}</div>}
-            </div>
-            <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
-              <div className="font-bold text-[#003087] uppercase text-[11px]">Kỹ năng, Dự án & GitHub</div>
-              {basicCv.skills && <div className="text-[#1f2937]"><strong>Kỹ năng:</strong> {basicCv.skills}</div>}
-              {basicCv.projects && <div className="text-[#4b5563] line-clamp-2"><strong>Dự án:</strong> {basicCv.projects}</div>}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] overflow-hidden">
+            {/* Header CV đơn giản */}
+            <div className="p-4 sm:p-5 bg-white border-b border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 className="text-[17px] font-extrabold text-[#003087] leading-tight">
+                  {basicCv.fullName}
+                </h4>
+                {basicCv.targetPosition && (
+                  <div className="text-[13px] font-bold text-[#1f2937] mt-0.5">
+                    {basicCv.targetPosition}
+                  </div>
+                )}
+                <div className="text-xs text-[#4b5563] mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {basicCv.email && <span>Email: <strong className="text-[#1f2937]">{basicCv.email}</strong></span>}
+                  {basicCv.phone && <span>SĐT: <strong className="text-[#1f2937]">{basicCv.phone}</strong></span>}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {basicCv.githubUrl && (
                   <a
                     href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(basicCv.githubUrl) : basicCv.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#003087] hover:underline"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-xs font-bold"
                   >
                     Repo GitHub ↗
                   </a>
@@ -1110,12 +1116,34 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
                     href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(basicCv.cvDriveLink || cvLink) : (basicCv.cvDriveLink || cvLink)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#003087] hover:underline"
+                    className="px-3 py-1.5 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold"
                   >
-                    Link Google Drive ↗
+                    Link CV Drive ↗
                   </a>
                 )}
               </div>
+            </div>
+
+            {/* Nội dung Form CV đơn giản */}
+            <div className="p-4 sm:p-5 space-y-3.5 text-xs">
+              {basicCv.education && (
+                <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                  <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Học vấn</div>
+                  <div className="text-[#1f2937] font-medium whitespace-pre-line leading-relaxed">{basicCv.education}</div>
+                </div>
+              )}
+              {basicCv.skills && (
+                <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                  <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Kỹ năng chuyên môn</div>
+                  <div className="text-[#1f2937] whitespace-pre-line leading-relaxed">{basicCv.skills}</div>
+                </div>
+              )}
+              {basicCv.projects && (
+                <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
+                  <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Dự án cá nhân</div>
+                  <div className="text-[#1f2937] whitespace-pre-line leading-relaxed">{basicCv.projects}</div>
+                </div>
+              )}
             </div>
           </div>
         ) : (
