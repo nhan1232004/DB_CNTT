@@ -37,6 +37,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
   const [studentCerts, setStudentCerts] = React.useState([]);
   const [studentCertsLoading, setStudentCertsLoading] = React.useState(false);
   const [studentCvLink, setStudentCvLink] = React.useState('');
+  const [studentAchievements, setStudentAchievements] = React.useState([]);
   const [noteSaved, setNoteSaved] = React.useState(false);
 
   const [semestersList, setSemestersList] = React.useState(() => {
@@ -159,12 +160,24 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
       enrichedModalKeyRef.current = '';
       setStudentCerts([]);
       setStudentCvLink('');
+      setStudentAchievements([]);
       return;
     }
     const sid = selectedSid;
     const modalKey = `${activeSemester}_${sid}`;
     const shouldEnrichModal = enrichedModalKeyRef.current !== modalKey;
     enrichedModalKeyRef.current = modalKey;
+
+    // 0. Tải thành tựu & chứng chỉ bổ trợ của sinh viên
+    const cachedAch = Array.isArray(selectedStudent.achievements)
+      ? selectedStudent.achievements
+      : (window.ApiClient?.getStudentAchievements ? window.ApiClient.getStudentAchievements(sid) : []);
+    setStudentAchievements(Array.isArray(cachedAch) ? cachedAch : []);
+    if (window.ApiClient?.fetchStudentAchievements) {
+      window.ApiClient.fetchStudentAchievements(sid).then(list => {
+        if (Array.isArray(list)) setStudentAchievements(list);
+      }).catch(() => {});
+    }
 
     // 1. Tải link CV tức thời từ Cache (0ms)
     const cachedCv = selectedStudent.cvLink || selectedStudent.cvDriveLink || (window.ApiClient?.getCachedCv ? window.ApiClient.getCachedCv(sid) : (window.ApiClient?.getStudentCvLink ? window.ApiClient.getStudentCvLink(sid) : ''));
@@ -1771,6 +1784,20 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
               </button>
               <button
                 type="button"
+                onClick={() => setDetailTab('achievements')}
+                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  detailTab === 'achievements'
+                    ? 'border-[#003087] text-[#003087]'
+                    : 'border-transparent text-[#4b5563] hover:text-[#003087]'
+                }`}
+              >
+                <span>Thành tựu</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] bg-[#ebf3ff] text-[#003087] font-bold">
+                  {studentAchievements.length}
+                </span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setDetailTab('history')}
                 className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 flex items-center gap-2 ${
                   detailTab === 'history'
@@ -2013,6 +2040,60 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                       rows={4}
                     />
                   </div>
+                </div>
+              )}
+
+              {detailTab === 'achievements' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-[15px] font-bold text-[#003087]">
+                        Thành tựu, Thành tích & Chứng chỉ bổ trợ ({studentAchievements.length})
+                      </h4>
+                      <p className="text-[12.5px] text-[#4b5563]">
+                        Các giải thưởng, học bổng, chứng chỉ chuyên môn do sinh viên khai báo & cam kết tính xác thực.
+                      </p>
+                    </div>
+                  </div>
+                  {studentAchievements.length === 0 ? (
+                    <div className="p-8 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center text-sm text-[#4b5563]">
+                      Sinh viên chưa khai báo thành tựu hoặc chứng chỉ bổ trợ nào.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {studentAchievements.map((ach, idx) => (
+                        <div key={ach.id || idx} className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] space-y-2 flex flex-col justify-between">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                                {ach.category || 'Thành tựu'}
+                              </span>
+                              <span className="text-[11.5px] font-bold text-[#4b5563]">{ach.year || '—'}</span>
+                            </div>
+                            <h5 className="text-[14px] font-bold text-[#1f2937]">{ach.title}</h5>
+                            {ach.issuer && (
+                              <div className="text-[12px] text-[#003087] font-semibold">Đơn vị cấp: {ach.issuer}</div>
+                            )}
+                            {ach.description && (
+                              <p className="text-[12px] text-[#4b5563] leading-relaxed">{ach.description}</p>
+                            )}
+                          </div>
+                          {ach.proofLink && (
+                            <div className="pt-2 border-t border-[#e5e7eb]">
+                              <a
+                                href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(ach.proofLink) : ach.proofLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs font-bold text-[#003087] hover:underline"
+                              >
+                                Xem minh chứng ↗
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

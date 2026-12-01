@@ -129,6 +129,45 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
     contact: '',
     note: ''
   });
+  const [inspectingStudentProfile, setInspectingStudentProfile] = React.useState(null);
+
+  const handleOpenStudentProfileModal = ({ studentId, studentName, classId = '', cvLink = '' }) => {
+    const sid = String(studentId || '').trim().toUpperCase();
+    if (!sid) return;
+    const cachedAch = window.ApiClient?.getStudentAchievements ? window.ApiClient.getStudentAchievements(sid) : [];
+    let foundStudent = null;
+    try {
+      const activeSem = activeSemester || window.ApiClient?.getActiveSemester?.() || 'hk1_2026_2027';
+      const cached = window.ApiClient?.getCachedStudentsSync?.(activeSem, { enrich: false });
+      if (Array.isArray(cached?.list)) {
+        foundStudent = cached.list.find(s => String(s.mssv || s.studentId || '').toUpperCase() === sid) || null;
+      }
+    } catch {}
+    const resolvedCv = cvLink || foundStudent?.cvLink || foundStudent?.cvDriveLink || (window.ApiClient?.getStudentCvLink ? window.ApiClient.getStudentCvLink(sid) : '');
+
+    setInspectingStudentProfile({
+      studentId: sid,
+      studentName: studentName || foundStudent?.fullName || foundStudent?.name || sid,
+      classId: classId || foundStudent?.className || foundStudent?.class || '',
+      major: foundStudent?.major || '',
+      gpa10: foundStudent?.gpa10 ?? null,
+      academicRank: foundStudent?.academicRank || '',
+      cvLink: resolvedCv,
+      achievements: Array.isArray(cachedAch) ? cachedAch : [],
+      loading: Boolean(window.ApiClient?.fetchStudentAchievements)
+    });
+
+    if (window.ApiClient?.fetchStudentAchievements) {
+      window.ApiClient.fetchStudentAchievements(sid).then(list => {
+        setInspectingStudentProfile(prev => (prev && prev.studentId === sid)
+          ? { ...prev, achievements: Array.isArray(list) ? list : prev.achievements, loading: false }
+          : prev
+        );
+      }).catch(() => {
+        setInspectingStudentProfile(prev => (prev && prev.studentId === sid) ? { ...prev, loading: false } : prev);
+      });
+    }
+  };
 
   React.useEffect(() => {
     const loadData = async () => {
@@ -2062,19 +2101,28 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                                 </p>
                               )}
 
-                              <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#64748b]">
+                              <div className="flex items-center justify-between gap-2 flex-wrap text-[11.5px] text-[#64748b]">
                                 <span>{app.appliedAtText || (app.appliedAt ? new Date(app.appliedAt).toLocaleString('vi-VN') : '—')}</span>
-                                {app.cvLink && (
-                                  <a
-                                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(app.cvLink) : app.cvLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="min-h-[38px] px-3 py-1.5 bg-[#003087] text-white rounded-lg text-[12px] font-bold inline-flex items-center gap-1"
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenStudentProfileModal({ studentId: app.studentId, studentName: app.studentName, classId: app.classId, cvLink: app.cvLink })}
+                                    className="min-h-[38px] px-3 py-1.5 bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] rounded-lg text-[12px] font-bold cursor-pointer"
                                   >
-                                    <span>Mở CV</span>
-                                    <span>↗</span>
-                                  </a>
-                                )}
+                                    Hồ sơ & Thành tựu
+                                  </button>
+                                  {app.cvLink && (
+                                    <a
+                                      href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(app.cvLink) : app.cvLink}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="min-h-[38px] px-3 py-1.5 bg-[#003087] text-white rounded-lg text-[12px] font-bold inline-flex items-center gap-1"
+                                    >
+                                      <span>Mở CV</span>
+                                      <span>↗</span>
+                                    </a>
+                                  )}
+                                </div>
                               </div>
 
                               {isPending && (
@@ -2153,11 +2201,19 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                                   {idx + 1}
                                 </td>
                                 <td className="py-3.5 px-4">
-                                  <div className="font-bold text-[#1f2937] text-[13px]">{app.studentName}</div>
-                                  <div className="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-[#4b5563]">
-                                    <span className="font-mono font-bold text-[#003087]">{app.studentId}</span>
-                                    {app.classId && <span>· Lớp {app.classId}</span>}
-                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenStudentProfileModal({ studentId: app.studentId, studentName: app.studentName, classId: app.classId, cvLink: app.cvLink })}
+                                    className="text-left group cursor-pointer"
+                                    title="Bấm để xem hồ sơ và thành tựu của sinh viên"
+                                  >
+                                    <div className="font-bold text-[#1f2937] group-hover:text-[#003087] group-hover:underline text-[13px]">{app.studentName}</div>
+                                    <div className="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-[#4b5563]">
+                                      <span className="font-mono font-bold text-[#003087]">{app.studentId}</span>
+                                      {app.classId && <span>· Lớp {app.classId}</span>}
+                                      <span className="text-[#003087] font-semibold">· Xem thành tựu</span>
+                                    </div>
+                                  </button>
                                 </td>
                                 <td className="py-3.5 px-4">
                                   <div className="font-bold text-[#003087]">{app.position}</div>
@@ -3133,6 +3189,13 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                                   <span className="text-[11.5px] text-[#4b5563]">
                                     {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : ''}
                                   </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenStudentProfileModal({ studentId: app.studentId, studentName: app.studentName })}
+                                    className="px-2.5 py-1 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11.5px] font-bold transition cursor-pointer"
+                                  >
+                                    Xem thành tựu
+                                  </button>
                                   {isChosen && (
                                     <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
                                       Đã được chọn
@@ -3246,6 +3309,123 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 11. MODAL: XEM HỒ SƠ & THÀNH TỰU SINH VIÊN (DÀNH CHO GIẢNG VIÊN & NHÀ TUYỂN DỤNG) */}
+      {inspectingStudentProfile && (
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-start justify-between gap-3 border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h3 className="text-[17px] font-bold text-[#003087]">
+                  Hồ sơ & Thành tựu Sinh viên
+                </h3>
+                <p className="text-[13px] text-[#1f2937] font-semibold mt-0.5">
+                  {inspectingStudentProfile.studentName} ({inspectingStudentProfile.studentId})
+                  {inspectingStudentProfile.classId ? ` · Lớp ${inspectingStudentProfile.classId}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectingStudentProfile(null)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+              <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb]">
+                <div className="text-[11px] font-bold uppercase text-[#4b5563]">Điểm GPA (Hệ 10)</div>
+                <div className="font-black text-[#003087] text-[16px] mt-0.5">
+                  {inspectingStudentProfile.gpa10 !== null && inspectingStudentProfile.gpa10 !== undefined
+                    ? `${inspectingStudentProfile.gpa10} / 10.0`
+                    : 'Chưa có dữ liệu'}
+                  {inspectingStudentProfile.academicRank ? ` (${inspectingStudentProfile.academicRank})` : ''}
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-[11px] font-bold uppercase text-[#4b5563]">Hồ sơ CV trực tuyến</div>
+                  <div className="text-xs text-[#1f2937] mt-0.5 font-semibold">
+                    {inspectingStudentProfile.cvLink ? 'Đã đính kèm Google Drive CV' : 'Chưa cập nhật link CV'}
+                  </div>
+                </div>
+                {inspectingStudentProfile.cvLink && (
+                  <a
+                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(inspectingStudentProfile.cvLink) : inspectingStudentProfile.cvLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-[#003087] text-white text-xs font-bold shrink-0"
+                  >
+                    Mở CV ↗
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-[14.5px] font-bold text-[#003087]">
+                  Thành tựu, Thành tích & Chứng chỉ bổ trợ ({inspectingStudentProfile.achievements.length})
+                </h4>
+                {inspectingStudentProfile.loading && (
+                  <span className="text-xs text-[#4b5563]">Đang đồng bộ...</span>
+                )}
+              </div>
+
+              {inspectingStudentProfile.achievements.length === 0 ? (
+                <div className="p-6 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center text-[13px] text-[#4b5563]">
+                  Sinh viên chưa khai báo thành tựu hoặc chứng chỉ bổ trợ nào.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {inspectingStudentProfile.achievements.map((ach, idx) => (
+                    <div key={ach.id || idx} className="p-3.5 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] space-y-1.5 flex flex-col justify-between">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                            {ach.category || 'Thành tựu'}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#4b5563]">{ach.year || '—'}</span>
+                        </div>
+                        <div className="font-bold text-[#1f2937] text-[13.5px]">{ach.title}</div>
+                        {ach.issuer && (
+                          <div className="text-[12px] text-[#003087] font-semibold">Đơn vị cấp: {ach.issuer}</div>
+                        )}
+                        {ach.description && (
+                          <p className="text-[12px] text-[#4b5563] leading-relaxed">{ach.description}</p>
+                        )}
+                      </div>
+                      {ach.proofLink && (
+                        <div className="pt-2 border-t border-[#e5e7eb]">
+                          <a
+                            href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(ach.proofLink) : ach.proofLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-bold text-[#003087] hover:underline"
+                          >
+                            Xem minh chứng ↗
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-[#e5e7eb]">
+              <button
+                type="button"
+                onClick={() => setInspectingStudentProfile(null)}
+                className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-xs font-bold cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
           </div>
         </div>
       )}

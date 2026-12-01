@@ -781,6 +781,91 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
         </div>
       </div>
 
+      {/* 1B. STEP PROGRESSION BAR: TIẾN ĐỘ MÔN HỌC THEO THỜI GIAN HỌC KỲ */}
+      {(() => {
+        const timeline = window.ApiClient?.getSemesterTimelineProgress?.(activeSemester);
+        if (!timeline || !Array.isArray(timeline.steps) || timeline.steps.length === 0) return null;
+        return (
+          <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[14.5px] sm:text-[15.5px] font-bold text-[#003087]">
+                  Tiến độ Môn học theo Thời gian Học kỳ {timeline.semesterName ? `— ${timeline.semesterName}` : ''}
+                </h2>
+                <p className="text-[12.5px] text-[#4b5563] mt-0.5">
+                  Giai đoạn hiện tại: <strong className="text-[#1f2937]">{timeline.currentStageLabel}</strong>
+                </p>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-auto ${
+                timeline.allCompleted
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-[#ebf3ff] text-[#003087] border-[#bfdbfe]'
+              }`}>
+                {timeline.allCompleted ? 'Hoàn tất 100%' : `Tiến độ học kỳ: ${timeline.progressPercent}%`}
+              </span>
+            </div>
+
+            {/* Thanh tiến độ tổng */}
+            <div className="w-full h-2 bg-[#e5e7eb] rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all duration-500 rounded-full ${timeline.allCompleted ? 'bg-emerald-600' : 'bg-[#003087]'}`}
+                style={{ width: `${timeline.progressPercent}%` }}
+              />
+            </div>
+
+            {/* Các bước theo mốc thời gian */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {timeline.steps.map((step) => {
+                const isDone = step.state === 'done';
+                const isCurrent = step.state === 'current';
+                return (
+                  <div
+                    key={step.key}
+                    className={`p-3 rounded-xl border transition flex items-start gap-3 ${
+                      isDone
+                        ? 'bg-emerald-50/60 border-emerald-200'
+                        : isCurrent
+                          ? 'bg-[#ebf3ff]/70 border-[#003087] shadow-2xs'
+                          : 'bg-[#f8fafc] border-[#e5e7eb]'
+                    }`}
+                  >
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
+                      isDone
+                        ? 'bg-emerald-600 text-white'
+                        : isCurrent
+                          ? 'bg-[#003087] text-white'
+                          : 'bg-white text-[#4b5563] border border-[#cbd5e1]'
+                    }`}>
+                      {isDone ? '✓' : step.stepNumber}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                        <span className={`text-[13px] font-bold truncate ${
+                          isCurrent ? 'text-[#003087]' : (isDone ? 'text-emerald-800' : 'text-[#1f2937]')
+                        }`}>
+                          {step.title}
+                        </span>
+                        {isCurrent && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#003087] text-white text-[10px] font-bold uppercase shrink-0">
+                            Hiện tại
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11.5px] text-[#4b5563] mt-0.5">{step.subtitle}</div>
+                      <div className={`text-[11.5px] font-bold mt-1 ${
+                        isDone ? 'text-emerald-700' : (isCurrent ? 'text-[#dc2626]' : 'text-[#4b5563]')
+                      }`}>
+                        Mốc: {step.dateText}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* 2. DÀNH CHO SINH VIÊN: BANNER ĐIỀU KIỆN / THÔNG BÁO NGOÀI KỲ */}
       {isStudent && window.StudentEligibilityBanner && (
         <window.StudentEligibilityBanner

@@ -5153,6 +5153,77 @@ class ApiClient {
     };
   }
 
+  // Tính toán Step Progression Bar tiến độ môn học theo các mốc thời gian của học kỳ
+  static getSemesterTimelineProgress(semesterId: any = null) {
+    const dl = this.getSystemDeadlines(semesterId);
+    if (!dl) return null;
+
+    const formatDateVn = (targetEnd: Date | undefined, raw: string) => {
+      if (targetEnd instanceof Date && !isNaN(targetEnd.getTime())) {
+        const dd = String(targetEnd.getDate()).padStart(2, '0');
+        const mm = String(targetEnd.getMonth() + 1).padStart(2, '0');
+        const yyyy = targetEnd.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return String(raw || '').trim();
+    };
+
+    const rawSteps = [
+      { key: 'declaration', title: 'Khai báo & Tìm DN', subtitle: 'Đăng ký nơi thực tập', date: dl.declarationDeadline },
+      { key: 'cert', title: 'Chứng chỉ Ngoại ngữ', subtitle: 'Nộp minh chứng ngoại ngữ', date: dl.certDeadline },
+      { key: 'review', title: 'Thẩm định & Xác nhận', subtitle: 'Khoa rà soát hồ sơ', date: dl.reviewDeadline },
+      { key: 'report', title: 'Báo cáo & Tổng kết', subtitle: 'Nộp báo cáo cuối kỳ', date: dl.reportDeadline }
+    ].filter(s => Boolean(s.date));
+
+    if (rawSteps.length === 0) return null;
+
+    const parsedSteps = rawSteps.map((s) => {
+      const info = this.calculateDaysRemaining(s.date);
+      return {
+        ...s,
+        days: info?.days ?? 0,
+        isExpired: Boolean(info?.isExpired),
+        isToday: Boolean(info?.isToday),
+        dateText: formatDateVn(info?.targetEnd, s.date)
+      };
+    });
+
+    // Tìm bước đầu tiên chưa hết hạn làm bước hiện tại (current)
+    let currentIdx = parsedSteps.findIndex(s => !s.isExpired);
+    const allCompleted = currentIdx === -1;
+    if (allCompleted) currentIdx = parsedSteps.length - 1;
+
+    const steps = parsedSteps.map((s, idx) => {
+      let state: 'done' | 'current' | 'upcoming' = 'upcoming';
+      if (allCompleted || idx < currentIdx) {
+        state = 'done';
+      } else if (idx === currentIdx) {
+        state = 'current';
+      }
+      return { ...s, state, stepNumber: idx + 1 };
+    });
+
+    const completedCount = steps.filter(s => s.state === 'done').length;
+    const progressPercent = allCompleted
+      ? 100
+      : Math.round(((currentIdx + 0.5) / steps.length) * 100);
+
+    const activeStep = steps[currentIdx];
+    const currentStageLabel = allCompleted
+      ? 'Đã hoàn tất toàn bộ mốc thời gian học kỳ'
+      : `Giai đoạn ${activeStep.stepNumber}/${steps.length}: ${activeStep.title}`;
+
+    return {
+      semesterName: dl.semesterName || dl.name || '',
+      steps,
+      currentIdx,
+      allCompleted,
+      completedCount,
+      progressPercent,
+      currentStageLabel
+    };
+  }
+
   static saveSystemDeadlines(deadlines: any) {
     const semId = deadlines.id || deadlines.semesterId || localStorage.getItem('tdtu_active_semester') || 'hk1_2026_2027';
     const nowIso = new Date().toISOString();
