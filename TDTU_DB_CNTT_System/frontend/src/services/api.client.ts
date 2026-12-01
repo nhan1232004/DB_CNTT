@@ -5188,8 +5188,8 @@ class ApiClient {
       };
     });
 
-    // Tìm bước đầu tiên chưa hết hạn làm bước hiện tại (current)
-    let currentIdx = parsedSteps.findIndex(s => !s.isExpired);
+    // Mặc định luôn chạy qua bước 1 (Khai báo & Tìm DN), các bước tiếp theo tính theo thời gian thực tế
+    let currentIdx = parsedSteps.findIndex((s, idx) => idx >= 1 && !s.isExpired);
     const allCompleted = currentIdx === -1;
     if (allCompleted) currentIdx = parsedSteps.length - 1;
 
@@ -5206,7 +5206,7 @@ class ApiClient {
     const completedCount = steps.filter(s => s.state === 'done').length;
     const progressPercent = allCompleted
       ? 100
-      : Math.round(((currentIdx + 0.5) / steps.length) * 100);
+      : Math.round((completedCount / steps.length) * 100);
 
     const activeStep = steps[currentIdx];
     const currentStageLabel = allCompleted

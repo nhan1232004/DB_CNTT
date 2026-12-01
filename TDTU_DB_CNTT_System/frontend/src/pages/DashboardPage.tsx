@@ -857,9 +857,9 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 const currentPercent = timeline.allCompleted
                   ? 100
                   : ((Math.max(0, timeline.currentIdx) + 0.5) / stepsCount) * 100;
-                const solidEnd = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 8));
-                const midFade = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 16));
-                const fadeEnd = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 23));
+                const solidEnd = Math.min(100, currentPercent);
+                const midFade = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 0.8));
+                const fadeEnd = Math.min(100, currentPercent + (timeline.allCompleted ? 0 : 1.5));
 
                 return (
                   <svg
