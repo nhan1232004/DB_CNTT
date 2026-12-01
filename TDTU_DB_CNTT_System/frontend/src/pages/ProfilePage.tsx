@@ -38,6 +38,21 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
     description: ''
   });
 
+  // State CV Cá nhân (Popup Form nhập thông tin cơ bản)
+  const [basicCv, setBasicCv] = React.useState(null);
+  const [isCvModalOpen, setIsCvModalOpen] = React.useState(false);
+  const [cvForm, setCvForm] = React.useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    targetPosition: '',
+    education: '',
+    skills: '',
+    projects: '',
+    githubUrl: '',
+    cvDriveLink: ''
+  });
+
   const [deadlines, setDeadlines] = React.useState({
     semesterName: 'HK1 2026–2027',
     declarationDeadline: '2026-11-15',
@@ -129,6 +144,15 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
             if (Array.isArray(fresh) && isMountedRef.current) setAchievements(fresh);
           }).catch(() => {});
         }
+        if (window.ApiClient.getStudentBasicCv) {
+          const cachedBasic = window.ApiClient.getStudentBasicCv(studentId);
+          if (cachedBasic) setBasicCv(cachedBasic);
+        }
+        if (window.ApiClient.fetchStudentBasicCv) {
+          window.ApiClient.fetchStudentBasicCv(studentId).then(freshCv => {
+            if (freshCv && isMountedRef.current) setBasicCv(freshCv);
+          }).catch(() => {});
+        }
         if (window.ApiClient.getLiveStudents) {
           window.ApiClient.getLiveStudents(activeSemester).then(list => {
             if (Array.isArray(list) && isMountedRef.current) {
@@ -212,6 +236,69 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       setCvSavedToast(' Đã cập nhật link Google Drive CV thành công! Doanh nghiệp đối tác và Khoa có thể xem CV này khi bạn ứng tuyển.');
       setTimeout(() => setCvSavedToast(null), 4000);
     }
+  };
+
+  // Mở popup Form cập nhật CV Cá nhân
+  const handleOpenCvModal = () => {
+    const gpaDisplay = liveStudentInfo?.gpa10 ?? currentUser?.gpa10 ?? '';
+    const defaultEdu = `Đại học Tôn Đức Thắng · Ngành ${liveStudentInfo?.major || currentUser?.major || 'Công nghệ thông tin'} · Lớp ${liveStudentInfo?.class || liveStudentInfo?.className || currentUser?.class || '—'}${gpaDisplay ? ` · GPA: ${gpaDisplay}/10` : ''}`;
+    setCvForm({
+      fullName: basicCv?.fullName || studentName || '',
+      email: basicCv?.email || currentUser?.email || `${studentId}@student.tdtu.edu.vn`,
+      phone: basicCv?.phone || liveStudentInfo?.phone || currentUser?.phone || '',
+      targetPosition: basicCv?.targetPosition || '',
+      education: basicCv?.education || defaultEdu,
+      skills: basicCv?.skills || '',
+      projects: basicCv?.projects || '',
+      githubUrl: basicCv?.githubUrl || '',
+      cvDriveLink: basicCv?.cvDriveLink || cvLink || ''
+    });
+    setIsCvModalOpen(true);
+  };
+
+  // Lưu Form CV Cá nhân
+  const handleSaveBasicCv = (e) => {
+    if (e) e.preventDefault();
+    if (!cvForm.fullName.trim() || !cvForm.skills.trim()) {
+      alert('Vui lòng nhập ít nhất Họ tên và Kỹ năng chuyên môn.');
+      return;
+    }
+    const cleanGithub = cvForm.githubUrl.trim();
+    if (cleanGithub && !cleanGithub.startsWith('http://') && !cleanGithub.startsWith('https://')) {
+      alert('Link repo GitHub phải bắt đầu bằng https:// hoặc http://');
+      return;
+    }
+    const cleanDrive = cvForm.cvDriveLink.trim();
+    if (cleanDrive && !cleanDrive.startsWith('http://') && !cleanDrive.startsWith('https://')) {
+      alert('Link Google Drive CV phải bắt đầu bằng https:// hoặc http://');
+      return;
+    }
+
+    const payload = {
+      fullName: cvForm.fullName.trim(),
+      email: cvForm.email.trim(),
+      phone: cvForm.phone.trim(),
+      targetPosition: cvForm.targetPosition.trim(),
+      education: cvForm.education.trim(),
+      skills: cvForm.skills.trim(),
+      projects: cvForm.projects.trim(),
+      githubUrl: cleanGithub,
+      cvDriveLink: cleanDrive
+    };
+
+    if (window.ApiClient?.saveStudentBasicCv) {
+      const res = window.ApiClient.saveStudentBasicCv(studentId, payload);
+      if (res?.success) {
+        setBasicCv(res.basicCv);
+      }
+    }
+    if (cleanDrive && window.ApiClient?.saveStudentCvLink) {
+      window.ApiClient.saveStudentCvLink(studentId, cleanDrive);
+      setCvLink(cleanDrive);
+    }
+    setIsCvModalOpen(false);
+    setCvSavedToast('Đã cập nhật CV cá nhân thành công!');
+    setTimeout(() => setCvSavedToast(null), 4000);
   };
 
   // Mở modal chỉnh sửa GPA (Thang 10)
@@ -763,130 +850,6 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       )}
 
       {/* ================================================================= */}
-      {/* PHẦN 1: CẬP NHẬT LINK CV (GOOGLE DRIVE)                           */}
-      {/* ================================================================= */}
-      <div className="w-full bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ebf3ff] text-[#003087] flex items-center justify-center shrink-0 border border-[#bfdbfe]">
-              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[#1f2937]">
-                Hồ sơ CV Ứng tuyển (Google Drive Link)
-              </h3>
-            </div>
-          </div>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] self-start sm:self-auto">
-            CV Trực Tuyến
-          </span>
-        </div>
-
-        {/* Form Input */}
-        <form onSubmit={handleSaveCv} className="mt-2 space-y-3">
-          <div>
-            <label className="block text-sm font-semibold text-[#1f2937] mb-1.5">
-              Đường dẫn Google Drive chia sẻ CV của bạn:
-            </label>
-            <div>
-              <input
-                type="url"
-                value={cvLink}
-                onChange={(e) => setCvLink(e.target.value)}
-                placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] text-sm font-mono text-[#1f2937] focus:ring-2 focus:ring-[#003087] outline-none transition"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="submit"
-              className="px-4 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-sm font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-              </svg>
-              <span>Lưu link CV</span>
-            </button>
-
-            {cvLink && (
-              <a
-                href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(cvLink) : cvLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-white hover:bg-[#f1f5f9] text-[#003087] border border-[#cbd5e1] rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              >
-                <span>Mở trên Drive</span>
-                <span>↗</span>
-              </a>
-            )}
-          </div>
-        </form>
-
-        {/* Toast thông báo */}
-        {cvSavedToast && (
-          <div className="p-3 rounded-xl bg-[#ebf3ff] border border-[#bfdbfe] text-[#003087] text-sm font-medium flex items-center gap-2 animate-fadeIn">
-            <svg className="w-4 h-4 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>{cvSavedToast}</span>
-          </div>
-        )}
-
-        {/* Khung Review CV trực tiếp của sinh viên - Tự động hiển thị tinh gọn, không nút trùng lặp */}
-        {cvLink && (
-          <div className="mt-4 pt-4 border-t border-[#e5e7eb] space-y-3 animate-fadeIn">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                <span className="text-[13.5px] font-bold text-[#003087]">
-                  Xem trước CV trực tuyến
-                </span>
-              </div>
-              <a
-                href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(cvLink) : cvLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#ebf3ff] hover:bg-[#dbeafe] text-[#003087] border border-[#bfdbfe] text-[12px] font-bold inline-flex items-center gap-1 transition"
-              >
-                <span>Mở CV toàn màn hình</span>
-                <span>↗</span>
-              </a>
-            </div>
-
-            {(() => {
-              const isGoogleDrive = cvLink.includes('drive.google.com') || cvLink.includes('docs.google.com');
-              if (!isGoogleDrive) {
-                return (
-                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[13px] font-medium flex items-center gap-2">
-                    <span>⚠️</span>
-                    <span>Chỉ xem trước được link Google Drive. Bấm "Mở trên Drive ↗" để mở.</span>
-                  </div>
-                );
-              }
-              return (
-                <div className="w-full h-[360px] sm:h-[460px] md:h-[540px] rounded-xl border border-[#cbd5e1] overflow-hidden bg-[#f8fafc] shadow-inner relative animate-fadeIn">
-                  <iframe
-                    src={window.ApiClient?.formatCvPreviewUrl ? window.ApiClient.formatCvPreviewUrl(cvLink) : cvLink}
-                    title="Review CV Sinh viên"
-                    className="w-full h-full border-0"
-                    allow="autoplay"
-                  />
-                </div>
-              );
-            })()}
-
-            <p className="text-[11.5px] text-[#6b7280]">
-              * Lưu ý: Hãy đảm bảo bạn đã bật quyền <strong>"Bất kỳ ai có đường liên kết đều có thể xem (Anyone with the link can view)"</strong> trên Google Drive để Giảng viên có thể xem trực tiếp hồ sơ của bạn.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* ================================================================= */}
       {/* PHẦN 2: CHỨNG CHỈ NGOẠI NGỮ (TRÁI) & THÀNH TỰU BỔ TRỢ (PHẢI)      */}
       {/* ================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
@@ -1082,6 +1045,233 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
           )}
         </div>
       </div>
+
+      {/* ================================================================= */}
+      {/* PHẦN CUỐI: HỒ SƠ CV CÁ NHÂN (KHÔNG PREVIEW - CẬP NHẬT QUA POPUP)  */}
+      {/* ================================================================= */}
+      <div className="w-full bg-white p-5 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#ebf3ff] text-[#003087] flex items-center justify-center shrink-0 border border-[#bfdbfe]">
+              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#1f2937]">
+                CV Cá nhân
+              </h3>
+              <p className="text-xs text-[#4b5563]">
+                Cập nhật thông tin cá nhân, học vấn, kỹ năng chuyên môn, dự án cá nhân và link repo GitHub.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenCvModal}
+            className="px-4 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <span>{basicCv ? 'Cập nhật CV cá nhân' : '+ Tạo CV cá nhân'}</span>
+          </button>
+        </div>
+
+        {cvSavedToast && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+            {cvSavedToast}
+          </div>
+        )}
+
+        {basicCv ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
+              <div className="font-bold text-[#003087] uppercase text-[11px]">Thông tin & Học vấn</div>
+              <div className="font-bold text-[#1f2937] text-[13px]">{basicCv.fullName} {basicCv.targetPosition ? `· ${basicCv.targetPosition}` : ''}</div>
+              <div className="text-[#4b5563]">{basicCv.email}{basicCv.phone ? ` · ${basicCv.phone}` : ''}</div>
+              {basicCv.education && <div className="text-[#1f2937]">{basicCv.education}</div>}
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
+              <div className="font-bold text-[#003087] uppercase text-[11px]">Kỹ năng, Dự án & GitHub</div>
+              {basicCv.skills && <div className="text-[#1f2937]"><strong>Kỹ năng:</strong> {basicCv.skills}</div>}
+              {basicCv.projects && <div className="text-[#4b5563] line-clamp-2"><strong>Dự án:</strong> {basicCv.projects}</div>}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {basicCv.githubUrl && (
+                  <a
+                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(basicCv.githubUrl) : basicCv.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#003087] hover:underline"
+                  >
+                    Repo GitHub ↗
+                  </a>
+                )}
+                {(basicCv.cvDriveLink || cvLink) && (
+                  <a
+                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(basicCv.cvDriveLink || cvLink) : (basicCv.cvDriveLink || cvLink)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#003087] hover:underline"
+                  >
+                    Link Google Drive ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="p-5 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center text-xs text-[#4b5563]">
+            Bạn chưa cập nhật thông tin CV cá nhân. Nhấn nút <strong>"+ Tạo CV cá nhân"</strong> để điền thông tin.
+          </div>
+        )}
+      </div>
+
+      {/* MODAL POPUP: CẬP NHẬT CV CÁ NHÂN */}
+      {isCvModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#003087]">Cập nhật CV Cá nhân</h3>
+                <p className="text-xs text-[#4b5563]">Điền các thông tin cơ bản phục vụ ứng tuyển thực tập</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCvModalOpen(false)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBasicCv} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                    Họ và tên <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={cvForm.fullName}
+                    onChange={(e) => setCvForm({ ...cvForm, fullName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                    Vị trí ứng tuyển
+                  </label>
+                  <input
+                    type="text"
+                    value={cvForm.targetPosition}
+                    onChange={(e) => setCvForm({ ...cvForm, targetPosition: e.target.value })}
+                    placeholder="VD: Backend Intern / Frontend Intern"
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Email liên hệ</label>
+                  <input
+                    type="email"
+                    value={cvForm.email}
+                    onChange={(e) => setCvForm({ ...cvForm, email: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Số điện thoại</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={cvForm.phone}
+                    onChange={(e) => setCvForm({ ...cvForm, phone: e.target.value })}
+                    placeholder="09xxxxxxxx"
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Học vấn</label>
+                <input
+                  type="text"
+                  value={cvForm.education}
+                  onChange={(e) => setCvForm({ ...cvForm, education: e.target.value })}
+                  placeholder="Trường, Ngành đào tạo, Lớp, GPA..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Kỹ năng chuyên môn <span className="text-[#dc2626]">*</span>
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={cvForm.skills}
+                  onChange={(e) => setCvForm({ ...cvForm, skills: e.target.value })}
+                  placeholder="VD: JavaScript, TypeScript, React, Node.js, SQL, Git, Docker..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Dự án cá nhân</label>
+                <textarea
+                  rows={3}
+                  value={cvForm.projects}
+                  onChange={(e) => setCvForm({ ...cvForm, projects: e.target.value })}
+                  placeholder="Tên dự án, vai trò, công nghệ sử dụng và kết quả đạt được..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link Repo GitHub</label>
+                  <input
+                    type="url"
+                    value={cvForm.githubUrl}
+                    onChange={(e) => setCvForm({ ...cvForm, githubUrl: e.target.value })}
+                    placeholder="https://github.com/username"
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link Google Drive CV (Tùy chọn)</label>
+                  <input
+                    type="url"
+                    value={cvForm.cvDriveLink}
+                    onChange={(e) => setCvForm({ ...cvForm, cvDriveLink: e.target.value })}
+                    placeholder="https://drive.google.com/..."
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setIsCvModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold cursor-pointer"
+                >
+                  Lưu CV cá nhân
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal Preview Minh Chứng Chứng Chỉ */}
       {previewCertModal && (

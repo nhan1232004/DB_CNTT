@@ -5869,6 +5869,79 @@ class ApiClient {
     return result;
   }
 
+  // Đọc / Lưu thông tin CV Cá nhân có cấu trúc (Thông tin cá nhân, Học vấn, Kỹ năng, Dự án, GitHub)
+  static getStudentBasicCv(studentId = '522H0045') {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    try {
+      const raw = localStorage.getItem(`tdtu_student_basic_cv_${sid}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  static async fetchStudentBasicCv(studentId = '522H0045') {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const local = this.getStudentBasicCv(sid);
+    if (window.FirebaseService?.db) {
+      try {
+        const doc = await window.FirebaseService.db.collection('tdtu_student_cv').doc(sid).get();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          if (data.basicCv && typeof data.basicCv === 'object') {
+            try {
+              localStorage.setItem(`tdtu_student_basic_cv_${sid}`, JSON.stringify(data.basicCv));
+            } catch {}
+            return data.basicCv;
+          }
+        }
+      } catch {}
+    }
+    return local;
+  }
+
+  static saveStudentBasicCv(studentId = '522H0045', basicCv: any = {}) {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const activeSem = this.getActiveSemester();
+    const nowIso = new Date().toISOString();
+    const payload = { ...basicCv, updatedAt: nowIso };
+
+    try {
+      localStorage.setItem(`tdtu_student_basic_cv_${sid}`, JSON.stringify(payload));
+    } catch {}
+
+    if (payload.cvDriveLink) {
+      this._cvSnapshotMap.set(sid, payload.cvDriveLink);
+      this.setCachedCv(sid, payload.cvDriveLink);
+    }
+    this.scheduleEvent('tdtu_cv_updated', { studentId: sid, basicCv: payload });
+
+    if (window.FirebaseService?.db) {
+      try {
+        const db = window.FirebaseService.db;
+        const docUpdate: any = {
+          studentId: sid,
+          basicCv: payload,
+          updatedAt: nowIso
+        };
+        if (payload.cvDriveLink) {
+          docUpdate.cvLink = payload.cvDriveLink;
+          docUpdate.cvDriveLink = payload.cvDriveLink;
+        }
+        db.collection('tdtu_student_cv').doc(sid).set(docUpdate, { merge: true }).catch(() => {});
+        db.collection('tdtu_students').doc(`${activeSem}_${sid}`).set({
+          studentId: sid,
+          mssv: sid,
+          semester: activeSem,
+          basicCv: payload,
+          ...(payload.cvDriveLink ? { cvLink: payload.cvDriveLink, cvDriveLink: payload.cvDriveLink } : {}),
+          updatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+      } catch {}
+    }
+    return { success: true, basicCv: payload };
+  }
+
   static getStudentAchievements(studentId = '522H0045') {
     const sid = String(studentId || '522H0045').trim().toUpperCase();
     try {

@@ -146,13 +146,13 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
 
             const gpa4Raw = row['GPA (Hệ 4)'] || row.gpa4 || row.gpa || row.GPA || row['Điểm TB'];
             const gpa4Val = parseFloat(String(gpa4Raw || '').replace(',', '.'));
-            const finalGpa4 = isNaN(gpa4Val) ? 3.0 : gpa4Val;
+            const finalGpa4 = isNaN(gpa4Val) ? null : gpa4Val;
 
             const gpa10Raw = row['GPA (Hệ 10)'] || row.gpa10 || row['Điểm TB Hệ 10'];
             const gpa10Val = parseFloat(String(gpa10Raw || '').replace(',', '.'));
-            const finalGpa10 = isNaN(gpa10Val) ? Number((finalGpa4 * 2.5).toFixed(2)) : gpa10Val;
+            const finalGpa10 = isNaN(gpa10Val) ? (finalGpa4 !== null ? Number((finalGpa4 * 2.5).toFixed(2)) : null) : gpa10Val;
 
-            const academicRank = String(row['Xếp loại'] || row['Xếp loại học lực'] || row.academicRank || (finalGpa10 >= 9.0 ? 'Xuất sắc' : (finalGpa10 >= 8.0 ? 'Giỏi' : (finalGpa10 >= 6.5 ? 'Khá' : 'Trung bình')))).trim();
+            const academicRank = String(row['Xếp loại'] || row['Xếp loại học lực'] || row.academicRank || (finalGpa10 !== null ? (finalGpa10 >= 9.0 ? 'Xuất sắc' : (finalGpa10 >= 8.0 ? 'Giỏi' : (finalGpa10 >= 6.5 ? 'Khá' : 'Trung bình'))) : 'Chưa cập nhật')).trim();
 
             let birthDateStr = '';
             const rawBirth = row['Ngày sinh'] || row.birthDate || row['NgaySinh'];
@@ -314,18 +314,17 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
       if (!XLSX) return;
       const wb = XLSX.utils.book_new();
       const sampleUnified = [
-        { 'STT': 1, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'KTCN', 'GPA (Hệ 10)': 8.50, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
-        { 'STT': 2, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'TSNN', 'GPA (Hệ 10)': 8.50, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
-        { 'STT': 3, 'Mã số': '522H0102', 'Họ lót': 'Trần Thảo', 'Tên': 'My', 'Phái': 'Nữ', 'Ngày sinh': '20/08/2004', 'Nơi sinh': 'Đồng Nai', 'Lớp': '22H50101', 'Ngành': 'Khoa học máy tính', 'Môn học': 'KTCN', 'GPA (Hệ 10)': 9.10, 'Xếp loại': 'Xuất sắc', 'Số điện thoại': '0902345678' },
-        { 'STT': 4, 'Mã số': '522H0103', 'Họ lót': 'Lê Minh', 'Tên': 'Khôi', 'Phái': 'Nam', 'Ngày sinh': '10/11/2003', 'Nơi sinh': 'Long An', 'Lớp': '21H50301', 'Ngành': 'Mạng máy tính và truyền thông dữ liệu', 'Môn học': 'TSNN', 'GPA (Hệ 10)': 7.20, 'Xếp loại': 'Khá', 'Số điện thoại': '0903456789' }
+        { 'STT': 1, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'KTCN', 'Số điện thoại': '0901234567' },
+        { 'STT': 2, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'TSNN', 'Số điện thoại': '0901234567' },
+        { 'STT': 3, 'Mã số': '522H0102', 'Họ lót': 'Trần Thảo', 'Tên': 'My', 'Phái': 'Nữ', 'Ngày sinh': '20/08/2004', 'Nơi sinh': 'Đồng Nai', 'Lớp': '22H50101', 'Ngành': 'Khoa học máy tính', 'Môn học': 'KTCN', 'Số điện thoại': '0902345678' },
+        { 'STT': 4, 'Mã số': '522H0103', 'Họ lót': 'Lê Minh', 'Tên': 'Khôi', 'Phái': 'Nam', 'Ngày sinh': '10/11/2003', 'Nơi sinh': 'Long An', 'Lớp': '21H50301', 'Ngành': 'Mạng máy tính và truyền thông dữ liệu', 'Môn học': 'TSNN', 'Số điện thoại': '0903456789' }
       ];
       const guideRows = [
         { 'Tên cột': 'Mã số', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'MSSV chuẩn (VD: 522H0101). Nếu SV học song song 2 môn, nhập 2 dòng cùng Mã số với cột Môn học khác nhau.' },
         { 'Tên cột': 'Họ lót / Tên', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Tách họ lót và tên (hoặc dùng cột Họ và tên).' },
         { 'Tên cột': 'Lớp / Ngành', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Mã lớp (VD: 22H50201). Nếu để trống Ngành, hệ thống tự nhận diện theo mã lớp.' },
         { 'Tên cột': 'Môn học', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Ghi KTCN (Kiến tập công nghiệp) hoặc TSNN (Tập sự nghề nghiệp) hoặc mã môn 504074 / 504075.' },
-        { 'Tên cột': 'GPA (Hệ 10)', 'Bắt buộc': 'Khuyến nghị', 'Mô tả & Quy ước': 'Điểm trung bình tích lũy thang 10 (0.00 - 10.00). Sinh viên vẫn có thể tự cập nhật và cam kết trên hệ thống.' },
-        { 'Tên cột': 'Ngày sinh / Phái / Nơi sinh / SĐT', 'Bắt buộc': 'Tùy chọn', 'Mô tả & Quy ước': 'Định dạng ngày sinh DD/MM/YYYY, phục vụ hồ sơ hành chính.' }
+        { 'Tên cột': 'Ngày sinh / Phái / Nơi sinh / SĐT', 'Bắt buộc': 'Tùy chọn', 'Mô tả & Quy ước': 'Định dạng ngày sinh DD/MM/YYYY, phục vụ hồ sơ hành chính. Điểm GPA sẽ do sinh viên tự nhập tay trên hệ thống.' }
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleUnified), 'Danh_Sach_SV');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(guideRows), 'Huong_Dan_Nhap');
@@ -579,8 +578,6 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                   <th className="p-3">Họ và tên</th>
                   <th className="p-3">Lớp</th>
                   <th className="p-3">Chuyên ngành</th>
-                  <th className="p-3 text-center">GPA (Hệ 10)</th>
-                  <th className="p-3 text-center">Xếp loại</th>
                   <th className="p-3">Học phần đăng ký</th>
                   <th className="p-3 text-center">Trạng thái</th>
                 </tr>
@@ -588,7 +585,7 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
               <tbody className="divide-y divide-[#e5e7eb]">
                 {displayedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="p-8 text-center text-[#1f2937] font-bold">
+                    <td colSpan={8} className="p-8 text-center text-[#1f2937] font-bold">
                       Không tìm thấy sinh viên nào khớp với điều kiện lọc.
                     </td>
                   </tr>
@@ -616,12 +613,6 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
                         <td className="p-3 font-bold text-[#1f2937]">{s.fullName}</td>
                         <td className="p-3 font-mono text-[#1f2937]">{s.class}</td>
                         <td className="p-3 text-[#1f2937]">{s.major}</td>
-                        <td className="p-3 font-mono text-center font-bold text-[#003087]">
-                          {s.gpa10 || '—'}
-                        </td>
-                        <td className="p-3 text-center font-bold text-[#1f2937]">
-                          {s.academicRank}
-                        </td>
                         <td className="p-3">
                           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             s.isDualCourse === 1
