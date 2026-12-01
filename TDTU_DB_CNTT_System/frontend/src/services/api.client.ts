@@ -5650,6 +5650,145 @@ class ApiClient {
     return { success: true, cvLink };
   }
 
+  // Cập nhật điểm GPA (Hệ 10) do sinh viên tự chỉnh sửa kèm cam kết trách nhiệm
+  static saveStudentGpa10(studentId = '522H0045', gpa10Input: number | string, semesterId?: string) {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const activeSem = semesterId || this.getActiveSemester();
+    const parsed = parseFloat(String(gpa10Input).replace(',', '.'));
+    if (isNaN(parsed) || parsed < 0 || parsed > 10) {
+      throw new Error('Điểm GPA (Hệ 10) phải nằm trong khoảng từ 0.00 đến 10.00.');
+    }
+    const gpa10 = Number(parsed.toFixed(2));
+    const academicRank = gpa10 >= 9.0 ? 'Xuất sắc' : (gpa10 >= 8.0 ? 'Giỏi' : (gpa10 >= 6.5 ? 'Khá' : 'Trung bình'));
+    const nowIso = new Date().toISOString();
+
+    try {
+      const { list } = this.getCachedStudentsSync(activeSem, { enrich: false });
+      if (Array.isArray(list) && list.length > 0) {
+        const idx = list.findIndex((s: any) => String(s.mssv || s.studentId || s.id || '').toUpperCase() === sid);
+        if (idx !== -1) {
+          const next = [...list];
+          next[idx] = {
+            ...next[idx],
+            gpa10,
+            academicRank,
+            gpaSource: 'student_self_edited',
+            gpaCommitmentAccepted: true,
+            gpaUpdatedAt: nowIso
+          };
+          this.saveLiveStudents(next, activeSem);
+        }
+      }
+    } catch {}
+
+    try {
+      const rawUser = localStorage.getItem('tdtu_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        if (String(u.studentId || u.mssv || '').toUpperCase() === sid) {
+          localStorage.setItem('tdtu_user', JSON.stringify({
+            ...u,
+            gpa10,
+            academicRank,
+            gpaSource: 'student_self_edited',
+            gpaUpdatedAt: nowIso
+          }));
+        }
+      }
+    } catch {}
+
+    this.scheduleEvent('tdtu_students_updated', { studentId: sid, gpa10, academicRank });
+
+    if (window.FirebaseService?.db) {
+      try {
+        window.FirebaseService.db.collection('tdtu_students').doc(`${activeSem}_${sid}`).set({
+          gpa10,
+          academicRank,
+          gpaSource: 'student_self_edited',
+          gpaCommitmentAccepted: true,
+          gpaUpdatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+      } catch {}
+    }
+
+    return { success: true, gpa10, academicRank, updatedAt: nowIso };
+  }
+
+  static getStudentAchievements(studentId = '522H0045') {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    try {
+      const raw = localStorage.getItem(`tdtu_student_achievements_${sid}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  static async fetchStudentAchievements(studentId = '522H0045') {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const local = this.getStudentAchievements(sid);
+    if (window.FirebaseService?.db) {
+      try {
+        const doc = await window.FirebaseService.db.collection('tdtu_student_achievements').doc(sid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          const items = Array.isArray(data?.items) ? data.items : [];
+          localStorage.setItem(`tdtu_student_achievements_${sid}`, JSON.stringify(items));
+          return items;
+        }
+      } catch {}
+    }
+    return local;
+  }
+
+  static saveStudentAchievements(studentId = '522H0045', items: any[] = [], semesterId?: string) {
+    const sid = String(studentId || '522H0045').trim().toUpperCase();
+    const activeSem = semesterId || this.getActiveSemester();
+    const cleanItems = Array.isArray(items) ? items : [];
+    const nowIso = new Date().toISOString();
+
+    try {
+      localStorage.setItem(`tdtu_student_achievements_${sid}`, JSON.stringify(cleanItems));
+    } catch {}
+
+    try {
+      const { list } = this.getCachedStudentsSync(activeSem, { enrich: false });
+      if (Array.isArray(list) && list.length > 0) {
+        const idx = list.findIndex((s: any) => String(s.mssv || s.studentId || s.id || '').toUpperCase() === sid);
+        if (idx !== -1) {
+          const next = [...list];
+          next[idx] = {
+            ...next[idx],
+            achievements: cleanItems,
+            achievementsCount: cleanItems.length,
+            updatedAt: nowIso
+          };
+          this.saveLiveStudents(next, activeSem);
+        }
+      }
+    } catch {}
+
+    this.scheduleEvent('tdtu_achievements_updated', { studentId: sid, items: cleanItems });
+
+    if (window.FirebaseService?.db) {
+      try {
+        window.FirebaseService.db.collection('tdtu_student_achievements').doc(sid).set({
+          studentId: sid,
+          items: cleanItems,
+          updatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+
+        window.FirebaseService.db.collection('tdtu_students').doc(`${activeSem}_${sid}`).set({
+          achievementsCount: cleanItems.length,
+          achievements: cleanItems,
+          updatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+      } catch {}
+    }
+    return { success: true, items: cleanItems };
+  }
+
   static getStudentInternshipHistory(_studentId = '522H0045') {
     try {
       const saved = localStorage.getItem('tdtu_internship_history_' + _studentId);

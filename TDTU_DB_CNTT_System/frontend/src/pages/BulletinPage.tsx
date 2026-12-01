@@ -771,6 +771,11 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
   const handleSubmitFreelanceApply = async (e) => {
     if (e) e.preventDefault();
     if (!applyingFreelanceJob) return;
+    if (applyingFreelanceJob.status === 'closed' || applyingFreelanceJob.selectedApplicant) {
+      setNotification({ type: 'error', text: 'Công việc này đã đóng hoặc đã chọn được sinh viên thực hiện.' });
+      setApplyingFreelanceJob(null);
+      return;
+    }
     if (!freelanceApplyForm.contact.trim()) {
       alert('Vui lòng nhập thông tin liên hệ (Email / SĐT / Zalo) để người đăng liên hệ.');
       return;
@@ -808,6 +813,57 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
     persistFreelanceJobs(updated);
     setApplyingFreelanceJob(null);
     setNotification({ type: 'success', text: `Đã gửi đăng ký nhận việc "${applyingFreelanceJob.title}" thành công!` });
+  };
+
+  // Xác nhận chọn 1 sinh viên cho task -> tự động đóng task không nhận thêm người nữa
+  const handleSelectFreelanceApplicant = async (job, applicant) => {
+    if (!job || !applicant) return;
+    const confirmed = window.confirm(
+      `Xác nhận chọn sinh viên ${applicant.studentName} (${applicant.studentId}) cho công việc "${job.title}"?\n\nSau khi xác nhận, công việc sẽ tự động ĐÓNG lại và không nhận thêm ứng tuyển mới.`
+    );
+    if (!confirmed) return;
+
+    const selectedInfo = {
+      studentId: applicant.studentId,
+      studentName: applicant.studentName,
+      contact: applicant.contact || '',
+      selectedAt: Date.now(),
+      selectedBy: currentUser?.fullName || currentUser?.name || (isPartner ? 'Doanh nghiệp Đối tác' : 'Giảng viên')
+    };
+
+    const updated = freelanceJobs.map(item =>
+      item.id === job.id ? { ...item, status: 'closed', selectedApplicant: selectedInfo } : item
+    );
+
+    if ((window as any).FirebaseService?.db) {
+      try {
+        await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').doc(job.id).update({
+          status: 'closed',
+          selectedApplicant: selectedInfo
+        });
+      } catch {}
+    }
+
+    if ((window as any).ApiClient?.addNotification) {
+      try {
+        (window as any).ApiClient.addNotification({
+          title: 'Được chọn nhận việc ngắn hạn',
+          message: `Bạn đã được ${selectedInfo.selectedBy} xác nhận chọn thực hiện công việc "${job.title}".`,
+          type: 'success',
+          targetType: 'specific_student',
+          targetStudentId: applicant.studentId
+        });
+      } catch {}
+    }
+
+    persistFreelanceJobs(updated);
+    if (selectedFreelanceJob?.id === job.id) {
+      setSelectedFreelanceJob({ ...job, status: 'closed', selectedApplicant: selectedInfo });
+    }
+    setNotification({
+      type: 'success',
+      text: `Đã chọn ${applicant.studentName} (${applicant.studentId}). Công việc "${job.title}" đã tự động đóng!`
+    });
   };
 
   const filteredFreelanceJobs = freelanceJobs.filter(job => {
@@ -1535,7 +1591,8 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                     const cardStyle = getFreelanceCardStyle(job);
                     const sid = String(currentUser?.studentId || currentUser?.mssv || '522H0045').toUpperCase();
                     const hasApplied = Array.isArray(job.applicants) && job.applicants.some(a => String(a.studentId).toUpperCase() === sid);
-                    const isClosed = job.status === 'closed';
+                    const isSelectedMe = Boolean(job.selectedApplicant && String(job.selectedApplicant.studentId).toUpperCase() === sid);
+                    const isClosed = job.status === 'closed' || Boolean(job.selectedApplicant);
 
                     return (
                       <div
@@ -1618,14 +1675,16 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                               disabled={isClosed || hasApplied}
                               onClick={() => handleOpenFreelanceApply(job)}
                               className={`px-3 py-2 rounded-lg text-[12.5px] font-bold transition cursor-pointer ${
-                                hasApplied
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default'
-                                  : isClosed
-                                    ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
-                                    : 'bg-[#003087] hover:bg-[#002266] text-white'
+                                isSelectedMe
+                                  ? 'bg-emerald-600 text-white border border-emerald-700 cursor-default'
+                                  : hasApplied
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default'
+                                    : isClosed
+                                      ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
+                                      : 'bg-[#003087] hover:bg-[#002266] text-white'
                               }`}
                             >
-                              {hasApplied ? 'Đã nhận việc' : (isClosed ? 'Đã đóng' : 'Nhận việc')}
+                              {isSelectedMe ? 'Đã được chọn' : (hasApplied ? (isClosed ? 'Đã ứng tuyển (Đóng)' : 'Đã ứng tuyển') : (isClosed ? 'Đã đóng' : 'Nhận việc'))}
                             </button>
                           </div>
                         </div>
@@ -2281,6 +2340,12 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                               <span className="text-[#4b5563]">Sinh viên nhận việc:</span>
                               <span className="font-bold text-[#dc2626]">{applicantsCount} SV</span>
                             </div>
+                            {job.selectedApplicant && (
+                              <div className="flex justify-between items-center pt-1 text-emerald-700">
+                                <span>Đã chọn SV:</span>
+                                <span className="font-bold">{job.selectedApplicant.studentName} ({job.selectedApplicant.studentId})</span>
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -2292,13 +2357,19 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                           >
                             Xem ({applicantsCount})
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleFreelanceStatus(job)}
-                            className="px-3 py-2 rounded-lg border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[12px] font-bold transition cursor-pointer"
-                          >
-                            {isClosed ? 'Mở lại' : 'Đóng'}
-                          </button>
+                          {job.selectedApplicant ? (
+                            <span className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-bold">
+                              Đã giao việc
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFreelanceStatus(job)}
+                              className="px-3 py-2 rounded-lg border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[12px] font-bold transition cursor-pointer"
+                            >
+                              {isClosed ? 'Mở lại' : 'Đóng'}
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleDeleteFreelanceJob(job.id)}
@@ -3023,6 +3094,20 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                   </p>
                 </div>
 
+                {selectedFreelanceJob.selectedApplicant && (
+                  <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                    <div className="text-[12.5px] font-bold text-emerald-800 uppercase">
+                      Đã xác nhận chọn sinh viên thực hiện (Task đã đóng)
+                    </div>
+                    <div className="text-[13.5px] font-bold text-[#1f2937]">
+                      {selectedFreelanceJob.selectedApplicant.studentName} ({selectedFreelanceJob.selectedApplicant.studentId})
+                    </div>
+                    <div className="text-[12.5px] text-emerald-700 font-medium">
+                      Liên hệ: {selectedFreelanceJob.selectedApplicant.contact || '—'} · Người chọn: {selectedFreelanceJob.selectedApplicant.selectedBy || '—'}
+                    </div>
+                  </div>
+                )}
+
                 {!isStudent && (
                   <div className="pt-3 border-t border-[#e5e7eb] space-y-2.5">
                     <h4 className="font-bold text-[#003087]">
@@ -3034,26 +3119,47 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        {applicants.map((app, idx) => (
-                          <div key={idx} className="p-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-[#1f2937]">
-                                {app.studentName} ({app.studentId})
-                              </span>
-                              <span className="text-[11.5px] text-[#4b5563]">
-                                {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : ''}
-                              </span>
-                            </div>
-                            <div className="text-[12.5px] text-[#003087] font-semibold">
-                              Liên hệ: {app.contact}
-                            </div>
-                            {app.note && (
-                              <div className="text-[12.5px] text-[#4b5563]">
-                                Ghi chú: {app.note}
+                        {applicants.map((app, idx) => {
+                          const isChosen = selectedFreelanceJob.selectedApplicant &&
+                            String(selectedFreelanceJob.selectedApplicant.studentId).toUpperCase() === String(app.studentId).toUpperCase();
+                          const canSelectThis = !selectedFreelanceJob.selectedApplicant && selectedFreelanceJob.status !== 'closed';
+                          return (
+                            <div key={idx} className={`p-3 rounded-xl border space-y-1.5 ${isChosen ? 'border-emerald-300 bg-emerald-50/70' : 'border-[#e5e7eb] bg-[#f8fafc]'}`}>
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="font-bold text-[#1f2937]">
+                                  {app.studentName} ({app.studentId})
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[11.5px] text-[#4b5563]">
+                                    {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : ''}
+                                  </span>
+                                  {isChosen && (
+                                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
+                                      Đã được chọn
+                                    </span>
+                                  )}
+                                  {canSelectThis && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSelectFreelanceApplicant(selectedFreelanceJob, app)}
+                                      className="px-3 py-1 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[11.5px] font-bold transition cursor-pointer"
+                                    >
+                                      Chọn sinh viên này
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                            )}
-                          </div>
-                        ))}
+                              <div className="text-[12.5px] text-[#003087] font-semibold">
+                                Liên hệ: {app.contact}
+                              </div>
+                              {app.note && (
+                                <div className="text-[12.5px] text-[#4b5563]">
+                                  Ghi chú: {app.note}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

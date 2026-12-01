@@ -313,17 +313,23 @@ const ImportDataPage: React.FC<ImportDataPageProps> = ({ currentUser, activeSeme
       const XLSX = (window as any).XLSX;
       if (!XLSX) return;
       const wb = XLSX.utils.book_new();
-      const sampleKTCN = [
-        { 'STT': 1, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'GPA (Hệ 10)': 8.5, 'GPA (Hệ 4)': 3.4, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
-        { 'STT': 2, 'Mã số': '522H0102', 'Họ lót': 'Trần Thảo', 'Tên': 'My', 'Phái': 'Nữ', 'Ngày sinh': '20/08/2004', 'Nơi sinh': 'Đồng Nai', 'Lớp': '22H50101', 'Ngành': 'Khoa học máy tính', 'GPA (Hệ 10)': 9.1, 'GPA (Hệ 4)': 3.7, 'Xếp loại': 'Xuất sắc', 'Số điện thoại': '0902345678' }
+      const sampleUnified = [
+        { 'STT': 1, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'KTCN', 'GPA (Hệ 10)': 8.50, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
+        { 'STT': 2, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'Môn học': 'TSNN', 'GPA (Hệ 10)': 8.50, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
+        { 'STT': 3, 'Mã số': '522H0102', 'Họ lót': 'Trần Thảo', 'Tên': 'My', 'Phái': 'Nữ', 'Ngày sinh': '20/08/2004', 'Nơi sinh': 'Đồng Nai', 'Lớp': '22H50101', 'Ngành': 'Khoa học máy tính', 'Môn học': 'KTCN', 'GPA (Hệ 10)': 9.10, 'Xếp loại': 'Xuất sắc', 'Số điện thoại': '0902345678' },
+        { 'STT': 4, 'Mã số': '522H0103', 'Họ lót': 'Lê Minh', 'Tên': 'Khôi', 'Phái': 'Nam', 'Ngày sinh': '10/11/2003', 'Nơi sinh': 'Long An', 'Lớp': '21H50301', 'Ngành': 'Mạng máy tính và truyền thông dữ liệu', 'Môn học': 'TSNN', 'GPA (Hệ 10)': 7.20, 'Xếp loại': 'Khá', 'Số điện thoại': '0903456789' }
       ];
-      const sampleTSNN = [
-        { 'STT': 1, 'Mã số': '522H0101', 'Họ lót': 'Nguyễn Hoàng', 'Tên': 'Bách', 'Phái': 'Nam', 'Ngày sinh': '15/05/2004', 'Nơi sinh': 'TP. Hồ Chí Minh', 'Lớp': '22H50201', 'Ngành': 'Kỹ thuật phần mềm', 'GPA (Hệ 10)': 8.5, 'GPA (Hệ 4)': 3.4, 'Xếp loại': 'Giỏi', 'Số điện thoại': '0901234567' },
-        { 'STT': 2, 'Mã số': '522H0103', 'Họ lót': 'Lê Minh', 'Tên': 'Khôi', 'Phái': 'Nam', 'Ngày sinh': '10/11/2003', 'Nơi sinh': 'Long An', 'Lớp': '21H50301', 'Ngành': 'Mạng máy tính và truyền thông dữ liệu', 'GPA (Hệ 10)': 7.2, 'GPA (Hệ 4)': 2.88, 'Xếp loại': 'Khá', 'Số điện thoại': '0903456789' }
+      const guideRows = [
+        { 'Tên cột': 'Mã số', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'MSSV chuẩn (VD: 522H0101). Nếu SV học song song 2 môn, nhập 2 dòng cùng Mã số với cột Môn học khác nhau.' },
+        { 'Tên cột': 'Họ lót / Tên', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Tách họ lót và tên (hoặc dùng cột Họ và tên).' },
+        { 'Tên cột': 'Lớp / Ngành', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Mã lớp (VD: 22H50201). Nếu để trống Ngành, hệ thống tự nhận diện theo mã lớp.' },
+        { 'Tên cột': 'Môn học', 'Bắt buộc': 'Có', 'Mô tả & Quy ước': 'Ghi KTCN (Kiến tập công nghiệp) hoặc TSNN (Tập sự nghề nghiệp) hoặc mã môn 504074 / 504075.' },
+        { 'Tên cột': 'GPA (Hệ 10)', 'Bắt buộc': 'Khuyến nghị', 'Mô tả & Quy ước': 'Điểm trung bình tích lũy thang 10 (0.00 - 10.00). Sinh viên vẫn có thể tự cập nhật và cam kết trên hệ thống.' },
+        { 'Tên cột': 'Ngày sinh / Phái / Nơi sinh / SĐT', 'Bắt buộc': 'Tùy chọn', 'Mô tả & Quy ước': 'Định dạng ngày sinh DD/MM/YYYY, phục vụ hồ sơ hành chính.' }
       ];
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleKTCN), 'DSSV_KTCN');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleTSNN), 'DSSV_TSNN');
-      XLSX.writeFile(wb, 'File_Mau_Import_DSSV_KTCN_TSNN_GPA.xlsx');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleUnified), 'Danh_Sach_SV');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(guideRows), 'Huong_Dan_Nhap');
+      XLSX.writeFile(wb, 'Template_Chuan_Import_Thuc_Tap_TDTU_CNTT.xlsx');
     } catch {}
   };
 

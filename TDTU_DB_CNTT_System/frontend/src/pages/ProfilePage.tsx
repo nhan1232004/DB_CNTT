@@ -17,6 +17,27 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
   const [liveStudentInfo, setLiveStudentInfo] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
 
+  // State Chỉnh sửa GPA (Hệ 10) có cam kết
+  const [isGpaModalOpen, setIsGpaModalOpen] = React.useState(false);
+  const [gpa10Input, setGpa10Input] = React.useState('');
+  const [gpaCommitment, setGpaCommitment] = React.useState(false);
+  const [gpaToast, setGpaToast] = React.useState(null);
+
+  // State Thành tựu, Thành tích & Chứng chỉ bổ trợ có cam kết
+  const [achievements, setAchievements] = React.useState([]);
+  const [isAchievementModalOpen, setIsAchievementModalOpen] = React.useState(false);
+  const [editingAchievementId, setEditingAchievementId] = React.useState(null);
+  const [achievementCommitment, setAchievementCommitment] = React.useState(false);
+  const [achievementToast, setAchievementToast] = React.useState(null);
+  const [achievementForm, setAchievementForm] = React.useState({
+    category: 'Giải thưởng / Cuộc thi',
+    title: '',
+    issuer: '',
+    year: String(new Date().getFullYear()),
+    proofLink: '',
+    description: ''
+  });
+
   const [deadlines, setDeadlines] = React.useState({
     semesterName: 'HK1 2026–2027',
     declarationDeadline: '2026-11-15',
@@ -99,6 +120,14 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
         }
         if (window.ApiClient.getStudentInternshipHistory) {
           setInternshipHistory(window.ApiClient.getStudentInternshipHistory(studentId));
+        }
+        if (window.ApiClient.getStudentAchievements) {
+          setAchievements(window.ApiClient.getStudentAchievements(studentId));
+        }
+        if (window.ApiClient.fetchStudentAchievements) {
+          window.ApiClient.fetchStudentAchievements(studentId).then(fresh => {
+            if (Array.isArray(fresh) && isMountedRef.current) setAchievements(fresh);
+          }).catch(() => {});
         }
         if (window.ApiClient.getLiveStudents) {
           window.ApiClient.getLiveStudents(activeSemester).then(list => {
@@ -183,6 +212,137 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       setCvSavedToast(' Đã cập nhật link Google Drive CV thành công! Doanh nghiệp đối tác và Khoa có thể xem CV này khi bạn ứng tuyển.');
       setTimeout(() => setCvSavedToast(null), 4000);
     }
+  };
+
+  // Mở modal chỉnh sửa GPA (Thang 10)
+  const handleOpenGpaModal = () => {
+    const currentGpa10 = liveStudentInfo?.gpa10 ?? currentUser?.gpa10 ?? (liveStudentInfo?.gpa4 ? Number(liveStudentInfo.gpa4) * 2.5 : (currentUser?.gpa ? Number(currentUser.gpa) : ''));
+    setGpa10Input(currentGpa10 !== '' && currentGpa10 !== undefined && currentGpa10 !== null ? String(currentGpa10) : '');
+    setGpaCommitment(false);
+    setIsGpaModalOpen(true);
+  };
+
+  // Lưu GPA (Thang 10) sau khi đã tích cam kết
+  const handleSaveGpa10 = (e) => {
+    e.preventDefault();
+    if (!gpaCommitment) {
+      alert('Vui lòng tích vào ô cam kết chịu trách nhiệm trước khi lưu điểm GPA.');
+      return;
+    }
+    const val = parseFloat(String(gpa10Input).replace(',', '.'));
+    if (isNaN(val) || val < 0 || val > 10) {
+      alert('Điểm GPA (Hệ 10) phải là số hợp lệ từ 0.00 đến 10.00.');
+      return;
+    }
+    try {
+      const res = window.ApiClient?.saveStudentGpa10?.(studentId, val, activeSemester);
+      if (res?.success) {
+        setLiveStudentInfo(prev => ({
+          ...(prev || {}),
+          gpa10: res.gpa10,
+          academicRank: res.academicRank,
+          gpaSource: 'student_self_edited',
+          gpaUpdatedAt: res.updatedAt
+        }));
+        setIsGpaModalOpen(false);
+        setGpaToast(`Đã cập nhật GPA (Hệ 10): ${res.gpa10} (${res.academicRank}).`);
+        setTimeout(() => setGpaToast(null), 4000);
+      }
+    } catch (err) {
+      alert(err?.message || 'Không thể lưu điểm GPA.');
+    }
+  };
+
+  // Mở modal Thêm / Sửa Thành tựu
+  const handleOpenAchievementModal = (item = null) => {
+    if (item) {
+      setEditingAchievementId(item.id);
+      setAchievementForm({
+        category: item.category || 'Giải thưởng / Cuộc thi',
+        title: item.title || '',
+        issuer: item.issuer || '',
+        year: item.year || String(new Date().getFullYear()),
+        proofLink: item.proofLink || '',
+        description: item.description || ''
+      });
+    } else {
+      setEditingAchievementId(null);
+      setAchievementForm({
+        category: 'Giải thưởng / Cuộc thi',
+        title: '',
+        issuer: '',
+        year: String(new Date().getFullYear()),
+        proofLink: '',
+        description: ''
+      });
+    }
+    setAchievementCommitment(false);
+    setIsAchievementModalOpen(true);
+  };
+
+  // Lưu Thành tựu mới hoặc cập nhật Thành tựu
+  const handleSaveAchievement = (e) => {
+    e.preventDefault();
+    if (!achievementCommitment) {
+      alert('Vui lòng tích vào ô cam kết chịu trách nhiệm trước khi lưu thành tựu.');
+      return;
+    }
+    if (!achievementForm.title.trim()) {
+      alert('Vui lòng nhập tên thành tựu / thành tích / chứng chỉ.');
+      return;
+    }
+    const cleanProof = achievementForm.proofLink.trim();
+    if (cleanProof && !cleanProof.startsWith('http://') && !cleanProof.startsWith('https://')) {
+      alert('Link minh chứng phải bắt đầu bằng https:// hoặc http://');
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    let nextList = [];
+    if (editingAchievementId) {
+      nextList = achievements.map(item =>
+        item.id === editingAchievementId
+          ? {
+              ...item,
+              ...achievementForm,
+              title: achievementForm.title.trim(),
+              issuer: achievementForm.issuer.trim(),
+              proofLink: cleanProof,
+              description: achievementForm.description.trim(),
+              commitmentAccepted: true,
+              updatedAt: nowIso
+            }
+          : item
+      );
+    } else {
+      const newItem = {
+        id: `ach_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ...achievementForm,
+        title: achievementForm.title.trim(),
+        issuer: achievementForm.issuer.trim(),
+        proofLink: cleanProof,
+        description: achievementForm.description.trim(),
+        commitmentAccepted: true,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      nextList = [newItem, ...achievements];
+    }
+
+    window.ApiClient?.saveStudentAchievements?.(studentId, nextList, activeSemester);
+    setAchievements(nextList);
+    setIsAchievementModalOpen(false);
+    setAchievementToast(editingAchievementId ? 'Đã cập nhật thành tựu thành công.' : 'Đã thêm thành tựu mới thành công.');
+    setTimeout(() => setAchievementToast(null), 4000);
+  };
+
+  const handleDeleteAchievement = (achId) => {
+    if (!window.confirm('Bạn có chắc muốn xóa thành tựu này khỏi hồ sơ?')) return;
+    const nextList = achievements.filter(item => item.id !== achId);
+    window.ApiClient?.saveStudentAchievements?.(studentId, nextList, activeSemester);
+    setAchievements(nextList);
+    setAchievementToast('Đã xóa thành tựu khỏi hồ sơ.');
+    setTimeout(() => setAchievementToast(null), 3500);
   };
 
   // Xem Dashboard học kỳ lịch sử
@@ -488,11 +648,20 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
 
         {/* Card 4: Hồ sơ học tập & Điểm tích lũy (GPA Hệ 10 & Xếp loại học lực) */}
         <div className="bg-white p-5 rounded-xl border border-[#e5e7eb] shadow-xs">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[13.5px] font-bold text-[#4b5563] uppercase tracking-wider">Hồ sơ học tập (GPA)</span>
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
-              {liveStudentInfo?.academicRank || currentUser?.academicRank || '—'}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                {liveStudentInfo?.academicRank || currentUser?.academicRank || '—'}
+              </span>
+              <button
+                type="button"
+                onClick={handleOpenGpaModal}
+                className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-[#ebf3ff] text-[#003087] border border-[#003087] transition cursor-pointer"
+              >
+                Chỉnh sửa
+              </button>
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black text-[#003087] font-mono">
@@ -504,6 +673,11 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
             Lớp: <strong className="text-[#1f2937]">{liveStudentInfo?.class || liveStudentInfo?.className || currentUser?.class || currentUser?.className || '—'}</strong>
             {((liveStudentInfo?.major || currentUser?.major) && (liveStudentInfo?.major !== '—' && currentUser?.major !== '—')) ? ` · ${liveStudentInfo?.major || currentUser?.major}` : ''}
           </div>
+          {(liveStudentInfo?.gpaSource === 'student_self_edited' || gpaToast) && (
+            <div className="text-[11px] text-[#003087] font-semibold mt-1">
+              {gpaToast || 'Sinh viên đã tự cập nhật & cam kết thông tin'}
+            </div>
+          )}
         </div>
 
       </div>
@@ -869,6 +1043,318 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
                 Đóng
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* PHẦN BỔ SUNG: THÀNH TỰU, THÀNH TÍCH & CHỨNG CHỈ BỔ TRỢ             */}
+      {/* ================================================================= */}
+      <div className="w-full bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-[#1f2937]">
+              Thành tựu, Thành tích & Chứng chỉ bổ trợ
+            </h3>
+            <p className="text-[13px] text-[#4b5563] mt-0.5">
+              Khai báo các giải thưởng cuộc thi, học bổng, chứng chỉ chuyên môn hoặc thành tích nổi bật để làm điểm cộng đánh giá hồ sơ.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleOpenAchievementModal(null)}
+            className="px-4 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-sm font-bold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <span>+ Thêm thành tựu</span>
+          </button>
+        </div>
+
+        {achievementToast && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+            {achievementToast}
+          </div>
+        )}
+
+        {achievements.length === 0 ? (
+          <div className="p-6 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center space-y-1.5">
+            <div className="text-sm font-bold text-[#1f2937]">Chưa có thành tựu / chứng chỉ bổ trợ nào</div>
+            <p className="text-xs text-[#4b5563]">
+              Nhấn "+ Thêm thành tựu" để bổ sung giải thưởng, chứng chỉ kỹ năng hoặc hoạt động nổi bật của bạn.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {achievements.map(item => (
+              <div key={item.id} className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                      {item.category || 'Thành tựu'}
+                    </span>
+                    <span className="text-[11.5px] font-bold text-[#4b5563]">
+                      {item.year || '—'}
+                    </span>
+                  </div>
+                  <h4 className="text-[14.5px] font-bold text-[#1f2937]">{item.title}</h4>
+                  {item.issuer && (
+                    <div className="text-[12.5px] text-[#003087] font-semibold">
+                      Đơn vị cấp: {item.issuer}
+                    </div>
+                  )}
+                  {item.description && (
+                    <p className="text-[12.5px] text-[#4b5563] leading-relaxed">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-2.5 border-t border-[#e5e7eb] flex items-center justify-between gap-2 flex-wrap">
+                  {item.proofLink ? (
+                    <a
+                      href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(item.proofLink) : item.proofLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-bold text-[#003087] hover:underline"
+                    >
+                      Xem minh chứng ↗
+                    </a>
+                  ) : (
+                    <span className="text-[11.5px] text-[#4b5563] italic">Không có link minh chứng</span>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAchievementModal(item)}
+                      className="px-2.5 py-1 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-xs font-bold cursor-pointer"
+                    >
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAchievement(item.id)}
+                      className="px-2.5 py-1 rounded-lg border border-[#fecaca] text-[#dc2626] hover:bg-[#fef2f2] text-xs font-bold cursor-pointer"
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* MODAL: CHỈNH SỬA GPA (HỆ 10) CÓ CAM KẾT */}
+      {isGpaModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#003087]">Cập nhật điểm GPA (Hệ 10)</h3>
+                <p className="text-xs text-[#4b5563]">Điểm trung bình tích lũy theo thang điểm 10 của Trường</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsGpaModalOpen(false)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveGpa10} className="space-y-4">
+              <div>
+                <label className="block text-[13px] font-bold text-[#1f2937] mb-1.5">
+                  Điểm ĐTBTL (Thang điểm 0.00 - 10.00) <span className="text-[#dc2626]">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="10"
+                  required
+                  value={gpa10Input}
+                  onChange={(e) => setGpa10Input(e.target.value)}
+                  placeholder="Ví dụ: 8.25"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm font-mono font-bold text-[#003087] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#fef2f2] border border-[#fecaca] space-y-2.5">
+                <p className="text-xs text-[#dc2626] font-bold leading-relaxed">
+                  Cảnh báo: Sinh viên tự chịu hoàn toàn trách nhiệm trước Khoa và Nhà trường nếu thông tin điểm GPA khai báo không đúng sự thật.
+                </p>
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={gpaCommitment}
+                    onChange={(e) => setGpaCommitment(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#003087] cursor-pointer shrink-0"
+                  />
+                  <span className="text-xs font-semibold text-[#1f2937] leading-snug">
+                    Tôi cam kết điểm GPA (Hệ 10) vừa nhập là chính xác và hoàn toàn chịu trách nhiệm nếu sai sự thật.
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setIsGpaModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={!gpaCommitment}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition ${
+                    gpaCommitment
+                      ? 'bg-[#003087] hover:bg-[#002266] cursor-pointer'
+                      : 'bg-slate-300 cursor-not-allowed'
+                  }`}
+                >
+                  Lưu điểm GPA
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: THÊM / SỬA THÀNH TỰU & CHỨNG CHỈ BỔ TRỢ CÓ CAM KẾT */}
+      {isAchievementModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#003087]">
+                  {editingAchievementId ? 'Chỉnh sửa Thành tựu / Chứng chỉ' : 'Thêm Thành tựu / Chứng chỉ mới'}
+                </h3>
+                <p className="text-xs text-[#4b5563]">Thông tin giúp nổi bật hồ sơ khi xét duyệt thực tập</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAchievementModalOpen(false)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveAchievement} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Phân loại</label>
+                  <select
+                    value={achievementForm.category}
+                    onChange={(e) => setAchievementForm({ ...achievementForm, category: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-semibold text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  >
+                    <option value="Giải thưởng / Cuộc thi">Giải thưởng / Cuộc thi</option>
+                    <option value="Chứng chỉ chuyên môn">Chứng chỉ chuyên môn</option>
+                    <option value="Học bổng">Học bổng</option>
+                    <option value="Nghiên cứu khoa học">Nghiên cứu khoa học</option>
+                    <option value="Hoạt động nổi bật">Hoạt động nổi bật</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Năm đạt được</label>
+                  <input
+                    type="text"
+                    value={achievementForm.year}
+                    onChange={(e) => setAchievementForm({ ...achievementForm, year: e.target.value })}
+                    placeholder="2026"
+                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Tên thành tựu / Chứng chỉ <span className="text-[#dc2626]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={achievementForm.title}
+                  onChange={(e) => setAchievementForm({ ...achievementForm, title: e.target.value })}
+                  placeholder="VD: Giải Nhì Hackathon TDTU / AWS Cloud Practitioner"
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Đơn vị cấp / Tổ chức</label>
+                <input
+                  type="text"
+                  value={achievementForm.issuer}
+                  onChange={(e) => setAchievementForm({ ...achievementForm, issuer: e.target.value })}
+                  placeholder="VD: ĐH Tôn Đức Thắng / Amazon Web Services / Coursera"
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link minh chứng (Google Drive / URL)</label>
+                <input
+                  type="url"
+                  value={achievementForm.proofLink}
+                  onChange={(e) => setAchievementForm({ ...achievementForm, proofLink: e.target.value })}
+                  placeholder="https://drive.google.com/..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Mô tả ngắn</label>
+                <textarea
+                  rows={2}
+                  value={achievementForm.description}
+                  onChange={(e) => setAchievementForm({ ...achievementForm, description: e.target.value })}
+                  placeholder="Mô tả vai trò hoặc kết quả nổi bật đạt được..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#fef2f2] border border-[#fecaca] space-y-2">
+                <p className="text-xs text-[#dc2626] font-bold leading-relaxed">
+                  Cảnh báo: Sinh viên tự chịu trách nhiệm hoàn toàn nếu thông tin thành tựu hoặc minh chứng cung cấp không đúng sự thật.
+                </p>
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={achievementCommitment}
+                    onChange={(e) => setAchievementCommitment(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#003087] cursor-pointer shrink-0"
+                  />
+                  <span className="text-xs font-semibold text-[#1f2937] leading-snug">
+                    Tôi cam kết thông tin thành tựu / chứng chỉ trên là đúng sự thật và tự chịu trách nhiệm trước Khoa/Nhà trường.
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setIsAchievementModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={!achievementCommitment}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition ${
+                    achievementCommitment
+                      ? 'bg-[#003087] hover:bg-[#002266] cursor-pointer'
+                      : 'bg-slate-300 cursor-not-allowed'
+                  }`}
+                >
+                  {editingAchievementId ? 'Cập nhật thành tựu' : 'Lưu thành tựu'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

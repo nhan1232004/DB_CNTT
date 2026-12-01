@@ -140,6 +140,20 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin() && isValidPayload();
     }
 
+    // 14. Việc tìm người / Task ngắn hạn (tdtu_freelance_jobs)
+    match /tdtu_freelance_jobs/{jobId} {
+      allow read: if isTdtuUser();
+      allow create, update: if isTdtuUser() && isValidPayload() && isNotLegacyMockId(jobId);
+      allow delete: if isTdtuUser();
+    }
+
+    // 15. Thành tựu, Thành tích & Chứng chỉ bổ trợ của Sinh viên (tdtu_student_achievements)
+    match /tdtu_student_achievements/{studentId} {
+      allow read: if isTdtuUser();
+      allow create, update: if isTdtuUser() && isValidPayload() && isNotLegacyMockId(studentId);
+      allow delete: if isTdtuUser();
+    }
+
     // Mặc định: Chặn toàn bộ các collection / document không nằm trong danh mục trên
     match /{document=**} {
       allow read, write: if false;
