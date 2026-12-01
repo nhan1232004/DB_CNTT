@@ -398,10 +398,12 @@ const LoginPage = ({ onLoginSuccess }) => {
           <div style={{ marginBottom: '22px' }}>
             <div
               style={{
+                fontFamily: "'Be Vietnam Pro', 'Inter', sans-serif",
                 fontSize: '12px',
-                fontWeight: '800',
+                fontWeight: '700',
+                lineHeight: 1.4,
                 textTransform: 'uppercase',
-                letterSpacing: '0.06em',
+                letterSpacing: '0.05em',
                 color: '#0052cc',
                 marginBottom: '6px',
               }}

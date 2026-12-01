@@ -311,7 +311,10 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab, 
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <div className="text-[13px] sm:text-[14.5px] lg:text-[15px] font-extrabold text-[#003087] tracking-[-0.01em] uppercase leading-tight truncate">
+            <div
+              style={{ fontFamily: "'Be Vietnam Pro', 'Inter', sans-serif" }}
+              className="text-[13px] sm:text-[14.5px] lg:text-[15px] font-bold text-[#003087] tracking-normal uppercase leading-snug py-0.5 truncate"
+            >
               <span className="sm:hidden">CNTT TDTU</span>
               <span className="hidden sm:inline">CỔNG THỰC TẬP CNTT — KHOA CNTT</span>
             </div>

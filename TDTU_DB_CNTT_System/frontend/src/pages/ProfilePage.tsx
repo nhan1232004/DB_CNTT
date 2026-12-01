@@ -512,7 +512,7 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
   return (
     <div className="space-y-6 w-full pb-12">
       
-      {/* Breadcrumb & Header Title */}
+      Breadcrumb & Header Title
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">

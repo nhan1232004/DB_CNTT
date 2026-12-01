@@ -2466,9 +2466,6 @@ const DeclarationPage = ({ currentUser, onNavigateTab, activeSemester = 'hk1_202
               </div>
 
               <div className="p-4 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                <span className="text-xs text-slate-500 font-mono text-center sm:text-left">
-                  Cơ quan xét duyệt: Khoa CNTT - ĐH Tôn Đức Thắng
-                </span>
                 <button
                   type="button"
                   onClick={() => setSelectedDetailModal(null)}

@@ -104,6 +104,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
   const [newFreelanceJob, setNewFreelanceJob] = React.useState({
     title: '',
     description: '',
+    requirements: '',
     deadline: '',
     priority: 'normal',
     compensation: '',
@@ -760,6 +761,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
         id: jobId,
         title: newFreelanceJob.title.trim(),
         description: newFreelanceJob.description.trim(),
+        requirements: newFreelanceJob.requirements.trim(),
         deadline: newFreelanceJob.deadline,
         priority: newFreelanceJob.priority || 'normal',
         compensation: newFreelanceJob.compensation.trim(),
@@ -786,6 +788,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
       setNewFreelanceJob({
         title: '',
         description: '',
+        requirements: '',
         deadline: '',
         priority: 'normal',
         compensation: '',
@@ -967,6 +970,214 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
     return true;
   });
 
+  const renderAnnouncementsBox = (canManage) => (
+    <div className="bg-white rounded-xl border border-[#e5e7eb] p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5e7eb] pb-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold text-sm shrink-0 border border-[#bfdbfe]">
+            <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[15.5px] sm:text-[16px] font-bold text-[#003087] text-left">
+              Thông báo & Hướng dẫn chính thức từ Khoa CNTT
+            </h2>
+            {announcements.length > 0 && (
+              <p className="text-[12px] text-[#4b5563]">
+                Ghim mặc định {Math.min(3, announcements.length)}/{announcements.length} thông báo mới nhất
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex items-center bg-[#f8fafc] border border-[#e5e7eb] p-0.5 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setAnnouncementViewMode('gallery')}
+              title="Chế độ Gallery (Lưới)"
+              className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                announcementViewMode === 'gallery'
+                  ? 'bg-[#003087] text-white shadow-xs'
+                  : 'text-[#4b5563] hover:text-[#003087]'
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              <span>Gallery</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnnouncementViewMode('list')}
+              title="Chế độ List (Danh sách)"
+              className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                announcementViewMode === 'list'
+                  ? 'bg-[#003087] text-white shadow-xs'
+                  : 'text-[#4b5563] hover:text-[#003087]'
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>List</span>
+            </button>
+          </div>
+
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setShowBroadcastModal(true)}
+              title="Phát thông báo học vụ tới Toàn trường, Giảng viên hoặc Nhóm sinh viên"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[38px] bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+              </svg>
+              <span>Phát thông báo học vụ</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {announcements.length === 0 ? (
+        <div className="text-center py-6 text-[14.5px] text-[#1f2937] font-semibold">
+          Chưa có thông báo nào từ Giảng viên trong đợt này.
+        </div>
+      ) : (() => {
+        const visibleAnnouncements = announcementsExpanded ? announcements : announcements.slice(0, 3);
+        const hiddenCount = Math.max(0, announcements.length - 3);
+        return (
+          <div className="space-y-4">
+            {announcementViewMode === 'gallery' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {visibleAnnouncements.map((anc, idx) => (
+                  <div
+                    key={anc.id}
+                    className={`p-4 rounded-xl border transition flex flex-col justify-between ${
+                      anc.priority === 'high' ? 'bg-[#fef2f2] border-[#fecaca]' : 'bg-[#f8fafc] border-[#e5e7eb]'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {idx < 3 && (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
+                              Ghim #{idx + 1}
+                            </span>
+                          )}
+                          <span className={`px-2 py-0.5 rounded text-[12px] font-bold ${
+                            anc.priority === 'high'
+                              ? 'bg-white text-[#dc2626] border border-[#fecaca]'
+                              : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
+                          }`}>
+                            {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
+                          </span>
+                          {anc.targetAudience && (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
+                              {anc.targetAudience}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[12.5px] text-[#1f2937] font-mono shrink-0">{anc.date || '01/09/2026'}</span>
+                      </div>
+                      <h3 className={`text-[13.5px] font-bold line-clamp-2 ${anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'}`}>
+                        {anc.title}
+                      </h3>
+                      <p className="text-[13px] text-[#4b5563] leading-relaxed line-clamp-3 text-justify">
+                        {anc.content}
+                      </p>
+                    </div>
+                    <div className="pt-2.5 mt-3 border-t border-[#e5e7eb] flex items-center justify-between text-[12.5px] text-[#1f2937]">
+                      <span className="font-semibold truncate max-w-[200px]">{anc.author} · {anc.authorRole}</span>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAnnouncement(anc.id)}
+                          className="text-[#dc2626] font-bold hover:underline cursor-pointer"
+                          title="Xóa thông báo"
+                        >
+                          Xóa
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col divide-y divide-[#e5e7eb] border border-[#e5e7eb] rounded-xl overflow-hidden bg-white">
+                {visibleAnnouncements.map((anc, idx) => (
+                  <div
+                    key={anc.id}
+                    className={`p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                      anc.priority === 'high' ? 'bg-[#fef2f2]/70 hover:bg-[#fef2f2]' : 'hover:bg-[#f8fafc]'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {idx < 3 && (
+                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
+                            Ghim #{idx + 1}
+                          </span>
+                        )}
+                        <span className={`px-2 py-0.5 rounded text-[11.5px] font-bold ${
+                          anc.priority === 'high'
+                            ? 'bg-white text-[#dc2626] border border-[#fecaca]'
+                            : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
+                        }`}>
+                          {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
+                        </span>
+                        {anc.targetAudience && (
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
+                            {anc.targetAudience}
+                          </span>
+                        )}
+                        <h3 className={`text-[13.5px] font-bold truncate ${anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'}`}>
+                          {anc.title}
+                        </h3>
+                      </div>
+                      <p className="text-[12.5px] text-[#4b5563] line-clamp-1">{anc.content}</p>
+                    </div>
+                    <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 text-[12px] text-[#4b5563]">
+                      <span className="font-semibold truncate max-w-[180px]">{anc.author}</span>
+                      <span className="font-mono text-[#1f2937]">{anc.date || '01/09/2026'}</span>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAnnouncement(anc.id)}
+                          className="text-[#dc2626] font-bold hover:underline cursor-pointer"
+                          title="Xóa thông báo"
+                        >
+                          Xóa
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {hiddenCount > 0 && (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setAnnouncementsExpanded(prev => !prev)}
+                  className="px-4 py-2 rounded-lg border border-[#cbd5e1] bg-[#f8fafc] hover:bg-[#ebf3ff] hover:border-[#003087] text-[#003087] text-[12.5px] font-bold transition flex items-center gap-2 cursor-pointer"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={announcementsExpanded ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'} />
+                  </svg>
+                  <span>{announcementsExpanded ? 'Thu gọn (chỉ hiện 3 thông báo mới nhất)' : `Xem thêm ${hiddenCount} thông báo cũ hơn`}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+    </div>
+  );
+
   return (
     <div className="space-y-6 w-full pb-12">
       {/* 1. Header Banner */}
@@ -1036,239 +1247,6 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
         </div>
       )}
 
-      {/* 2. KHUNG THÔNG BÁO TỪ GIẢNG VIÊN & KHOA CNTT */}
-      <div className="bg-white rounded-xl border border-[#e5e7eb] p-4 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5e7eb] pb-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold text-sm shrink-0 border border-[#bfdbfe]">
-              <svg className="w-5 h-5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-[15.5px] sm:text-[16px] font-bold text-[#003087] text-left">
-                Thông báo & Hướng dẫn chính thức từ Khoa CNTT
-              </h2>
-              {announcements.length > 0 && (
-                <p className="text-[12px] text-[#4b5563]">
-                  Ghim mặc định {Math.min(3, announcements.length)}/{announcements.length} thông báo mới nhất
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {/* Chuyển đổi Gallery View / List View (đồng bộ Student & Lecturer) */}
-            <div className="flex items-center bg-[#f8fafc] border border-[#e5e7eb] p-0.5 rounded-lg">
-              <button
-                type="button"
-                onClick={() => setAnnouncementViewMode('gallery')}
-                title="Chế độ Gallery (Lưới)"
-                className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                  announcementViewMode === 'gallery'
-                    ? 'bg-[#003087] text-white shadow-xs'
-                    : 'text-[#4b5563] hover:text-[#003087]'
-                }`}
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                </svg>
-                <span>Gallery</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnnouncementViewMode('list')}
-                title="Chế độ List (Danh sách)"
-                className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                  announcementViewMode === 'list'
-                    ? 'bg-[#003087] text-white shadow-xs'
-                    : 'text-[#4b5563] hover:text-[#003087]'
-                }`}
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-                <span>List</span>
-              </button>
-            </div>
-
-            {(isLecturer || isAdmin) && (
-              <button
-                type="button"
-                onClick={() => setShowBroadcastModal(true)}
-                title="Phát thông báo học vụ tới Toàn trường, Giảng viên hoặc Nhóm sinh viên"
-                className="w-full sm:w-auto px-5 py-2.5 min-h-[38px] bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              >
-                <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                </svg>
-                <span>Phát thông báo học vụ</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Danh sách thông báo (Default ghim 3 thông báo mới nhất, ẩn từ thông báo thứ 4 trở đi) */}
-        {announcements.length === 0 ? (
-          <div className="text-center py-6 text-[14.5px] text-[#1f2937] font-semibold">
-            Chưa có thông báo nào từ Giảng viên trong đợt này.
-          </div>
-        ) : (() => {
-          const visibleAnnouncements = announcementsExpanded ? announcements : announcements.slice(0, 3);
-          const hiddenCount = Math.max(0, announcements.length - 3);
-
-          return (
-            <div className="space-y-4">
-              {announcementViewMode === 'gallery' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {visibleAnnouncements.map((anc, idx) => (
-                    <div
-                      key={anc.id}
-                      className={`p-4 rounded-xl border transition flex flex-col justify-between ${
-                        anc.priority === 'high'
-                          ? 'bg-[#fef2f2] border-[#fecaca]'
-                          : 'bg-[#f8fafc] border-[#e5e7eb]'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {idx < 3 && (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
-                                Ghim #{idx + 1}
-                              </span>
-                            )}
-                            <span className={`px-2 py-0.5 rounded text-[12px] font-bold ${
-                              anc.priority === 'high'
-                                ? 'bg-white text-[#dc2626] border border-[#fecaca]'
-                                : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
-                            }`}>
-                              {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
-                            </span>
-                            {anc.targetAudience && (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
-                                {anc.targetAudience}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[12.5px] text-[#1f2937] font-mono shrink-0">{anc.date || '01/09/2026'}</span>
-                        </div>
-
-                        <h3 className={`text-[13.5px] font-bold line-clamp-2 ${
-                          anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'
-                        }`}>
-                          {anc.title}
-                        </h3>
-
-                        <p className="text-[13px] text-[#4b5563] leading-relaxed line-clamp-3 text-justify">
-                          {anc.content}
-                        </p>
-                      </div>
-
-                      <div className="pt-2.5 mt-3 border-t border-[#e5e7eb] flex items-center justify-between text-[12.5px] text-[#1f2937]">
-                        <span className="font-semibold truncate max-w-[200px]">{anc.author} · {anc.authorRole}</span>
-                        {(isLecturer || isAdmin) && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAnnouncement(anc.id)}
-                            className="text-[#dc2626] font-bold hover:underline cursor-pointer"
-                            title="Xóa thông báo"
-                          >
-                            Xóa
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-col divide-y divide-[#e5e7eb] border border-[#e5e7eb] rounded-xl overflow-hidden bg-white">
-                  {visibleAnnouncements.map((anc, idx) => (
-                    <div
-                      key={anc.id}
-                      className={`p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-                        anc.priority === 'high' ? 'bg-[#fef2f2]/70 hover:bg-[#fef2f2]' : 'hover:bg-[#f8fafc]'
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {idx < 3 && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
-                              Ghim #{idx + 1}
-                            </span>
-                          )}
-                          <span className={`px-2 py-0.5 rounded text-[11.5px] font-bold ${
-                            anc.priority === 'high'
-                              ? 'bg-white text-[#dc2626] border border-[#fecaca]'
-                              : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
-                          }`}>
-                            {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
-                          </span>
-                          {anc.targetAudience && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
-                              {anc.targetAudience}
-                            </span>
-                          )}
-                          <h3 className={`text-[13.5px] font-bold truncate ${
-                            anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'
-                          }`}>
-                            {anc.title}
-                          </h3>
-                        </div>
-                        <p className="text-[12.5px] text-[#4b5563] line-clamp-1">
-                          {anc.content}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 text-[12px] text-[#4b5563]">
-                        <span className="font-semibold truncate max-w-[180px]">{anc.author}</span>
-                        <span className="font-mono text-[#1f2937]">{anc.date || '01/09/2026'}</span>
-                        {(isLecturer || isAdmin) && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAnnouncement(anc.id)}
-                            className="text-[#dc2626] font-bold hover:underline cursor-pointer"
-                            title="Xóa thông báo"
-                          >
-                            Xóa
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {hiddenCount > 0 && (
-                <div className="flex justify-center pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setAnnouncementsExpanded(prev => !prev)}
-                    className="px-4 py-2 rounded-lg border border-[#cbd5e1] bg-[#f8fafc] hover:bg-[#ebf3ff] hover:border-[#003087] text-[#003087] text-[12.5px] font-bold transition flex items-center gap-2 cursor-pointer"
-                  >
-                    {announcementsExpanded ? (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                        <span>Thu gọn (chỉ hiện 3 thông báo mới nhất)</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                        <span>Xem thêm {hiddenCount} thông báo cũ hơn</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })()}
-      </div>
-
       {/* 3. STUDENT VIEW: BẢNG TIN JD */}
       {isStudent && (
         <div className="space-y-6">
@@ -1277,7 +1255,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             const sid = String(currentUser?.studentId || '522H0045').toUpperCase();
             const myApps = applications.filter(a => String(a.studentId).toUpperCase() === sid);
             if (myApps.length === 0) return null;
-            return (
+                    return (
               <div className="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
                   <div className="flex items-center gap-2">
@@ -1358,6 +1336,21 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 {filteredFreelanceJobs.filter(j => j.status !== 'closed').length}
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setStudentSectionTab('announcements')}
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                studentSectionTab === 'announcements'
+                  ? 'border-[#003087] text-[#003087]'
+                  : 'border-transparent text-[#1f2937] hover:text-[#003087]'
+              }`}
+            >
+              <span>Thông báo</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12px] font-bold">
+                {announcements.length}
+              </span>
+            </button>
           </div>
 
           {studentSectionTab === 'jds' && (
@@ -1366,7 +1359,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               {(() => {
                 const openFreelance = filteredFreelanceJobs.filter(j => j.status !== 'closed');
                 if (openFreelance.length === 0) return null;
-                return (
+                    return (
                   <div className="bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-xs space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -1390,7 +1383,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                         const pMeta = getFreelancePriorityMeta(job.priority);
                         const dInfo = getFreelanceDeadlineInfo(job.deadline);
                         const cardStyle = getFreelanceCardStyle(job);
-                        return (
+                    return (
                           <div
                             key={job.id}
                             style={cardStyle}
@@ -1511,69 +1504,81 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 </p>
               </div>
             ) : (
-              filteredJds.map(jd => (
+              filteredJds.map(jd => {
+                const tags = Array.isArray(jd.tags) ? jd.tags : [];
+                const visibleTags = tags.slice(0, 3);
+                const extraTagsCount = Math.max(0, tags.length - 3);
+                return (
                 <div
                   key={jd.id}
-                  className="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-xs hover:border-[#003087] transition flex flex-col justify-between space-y-4"
+                  className="bg-white border border-[#e5e7eb] border-t-4 border-t-[#003087] rounded-xl p-5 shadow-xs hover:border-[#003087] hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between space-y-4"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-lg bg-[#ebf3ff] text-[#003087] font-bold text-[13px] flex items-center justify-center shrink-0 border border-[#bfdbfe]">
                           {jd.shortName || 'DN'}
                         </div>
-                        <div>
-                          <h3 className="font-bold text-[14px] text-[#1f2937] leading-tight">
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-[13.5px] text-[#1f2937] leading-tight truncate" title={jd.company}>
                             {jd.company}
                           </h3>
-                          <span className="text-[14px] text-[#1f2937] font-semibold">
-                            {jd.field}
-                          </span>
+                          <div className="text-[12px] text-[#4b5563] font-medium flex items-center gap-1 mt-0.5 truncate">
+                            <svg className="w-3.5 h-3.5 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span className="truncate">{jd.location}</span>
+                          </div>
                         </div>
                       </div>
 
-                      <span className="px-2.5 py-0.5 rounded-full text-[12.5px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] whitespace-nowrap shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] whitespace-nowrap shrink-0">
                         {jd.field}
                       </span>
                     </div>
 
-                    <div className="mt-3">
-                      <h4 className="text-[15px] font-bold text-[#1f2937]">
+                    <div>
+                      <h4 className="text-[15.5px] font-bold text-[#003087] leading-snug line-clamp-2">
                         {jd.position}
                       </h4>
+                      {jd.description && (
+                        <p className="text-[12.5px] text-[#4b5563] leading-relaxed line-clamp-2 mt-1.5">
+                          {jd.description}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 mt-2.5">
-                      {jd.tags.map(tag => (
-                        <span
-                          key={tag}
-                          className="px-2 py-0.5 rounded text-[14px] font-semibold bg-[#f8fafc] text-[#1f2937] border border-[#e5e7eb]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="text-[14px] text-[#1f2937] flex items-center gap-1.5 mt-3">
-                      <svg className="w-3.5 h-3.5 text-[#003087]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      <span>{jd.location}</span>
-                    </div>
+                    {tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {visibleTags.map(tag => (
+                          <span
+                            key={tag}
+                            className="px-2 py-0.5 rounded-md text-[11.5px] font-semibold bg-[#f8fafc] text-[#334155] border border-[#e2e8f0]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                        {extraTagsCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-md text-[11.5px] font-bold bg-[#f1f5f9] text-[#475569] border border-[#e2e8f0]">
+                            +{extraTagsCount}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-3 border-t border-[#e5e7eb] space-y-3">
-                    <div className="flex items-center justify-between text-[14.5px]">
+                    <div className="flex items-center justify-between text-[13px]">
                       <div>
-                        <span className="text-[12.5px] uppercase font-bold text-[#1f2937] block">
+                        <span className="text-[11px] uppercase font-bold text-[#64748b] block">
                           HẠN NỘP
                         </span>
                         <span className="font-bold text-[#1f2937]">
                           {jd.deadline}
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[13.5px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]">
                         {jd.deadlineDays}
                       </span>
                     </div>
@@ -1583,15 +1588,15 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                         <button
                           type="button"
                           onClick={() => setSelectedJdModal(jd)}
-                          className="px-4 py-2.5 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[13px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                          className="px-3.5 py-2 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[12.5px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
-                          <span>Chi tiết</span>
+                          <span>Xem chi tiết</span>
                           <span>→</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleOpenApplyModal(jd)}
-                          className="px-4 py-2.5 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold transition flex items-center justify-center cursor-pointer whitespace-nowrap"
+                          className="px-3.5 py-2 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[12.5px] font-bold transition flex items-center justify-center cursor-pointer whitespace-nowrap"
                         >
                           Ứng tuyển ngay
                         </button>
@@ -1600,7 +1605,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                       <button
                         type="button"
                         onClick={() => setSelectedJdModal(jd)}
-                        className="w-full px-4 py-2.5 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[13.5px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="w-full px-4 py-2 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[13px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <span>Xem chi tiết JD</span>
                         <span>→</span>
@@ -1608,7 +1613,8 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                     )}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
             </div>
@@ -1770,6 +1776,9 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
             </div>
           )}
+
+          {/* Tab Thông báo (Đồng bộ Gallery/List view & Ghim 3 thông báo mới nhất) */}
+          {studentSectionTab === 'announcements' && renderAnnouncementsBox(false)}
         </div>
       )}
 
@@ -1834,6 +1843,21 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <span>Việc tìm người</span>
               <span className="px-2 py-0.5 rounded-full bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12.5px] font-bold">
                 {filteredFreelanceJobs.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLecturerSubTab('announcements')}
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                lecturerSubTab === 'announcements'
+                  ? 'border-[#003087] text-[#003087]'
+                  : 'border-transparent text-[#1f2937] hover:text-[#003087]'
+              }`}
+            >
+              <span>Thông báo</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12.5px] font-bold">
+                {announcements.length}
               </span>
             </button>
           </div>
@@ -2094,7 +2118,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                     }
                     return a.status === appStatusFilter;
                   });
-                  return (
+                    return (
                     <div className="md:hidden divide-y divide-[#e5e7eb]">
                       {filteredApps.length === 0 ? (
                         <div className="p-8 text-center text-slate-400 text-sm">
@@ -2105,7 +2129,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                           const isPending = !app.status || app.status === 'pending' || app.status === 'submitted';
                           const isAccepted = app.status === 'accepted';
                           const isRejected = app.status === 'rejected';
-                          return (
+                    return (
                             <div key={`m-app-${app.id || idx}`} className="p-4 space-y-2.5 bg-white">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0 flex-1">
@@ -2231,7 +2255,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                             const isAccepted = app.status === 'accepted';
                             const isRejected = app.status === 'rejected';
 
-                            return (
+                    return (
                               <tr key={app.id || idx} className="hover:bg-slate-50 transition">
                                 <td className="py-3.5 px-4 text-center text-slate-400 font-mono text-[11px]">
                                   {idx + 1}
@@ -2477,23 +2501,35 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
             </div>
           )}
+
+          {/* SubTab 5: Thông báo Khoa CNTT (đồng bộ với Student-side) */}
+          {lecturerSubTab === 'announcements' && renderAnnouncementsBox(isLecturer || isAdmin)}
         </div>
       )}
 
       {/* 5. MODAL: JD Detail Modal */}
       {selectedJdModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-4xl w-full p-4 sm:p-7 space-y-4 sm:space-y-5 max-h-[94dvh] overflow-y-auto safe-bottom">
-            <div className="flex items-start justify-between gap-2 border-b border-[#e5e7eb] pb-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#ebf3ff] text-[#003087] font-bold text-sm sm:text-base flex items-center justify-center border border-[#bfdbfe] shrink-0">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-4xl w-full max-h-[94dvh] overflow-y-auto safe-bottom overflow-hidden">
+            {/* Modal Header */}
+            <div className="bg-[#f8fafc] border-b border-[#e5e7eb] px-5 sm:px-7 py-4 sm:py-5 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-xl bg-[#ebf3ff] text-[#003087] font-bold text-base flex items-center justify-center border border-[#bfdbfe] shrink-0 shadow-2xs">
                   {selectedJdModal.shortName || 'DN'}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[16px] sm:text-[18px] font-bold text-[#1f2937]">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                      {selectedJdModal.field}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]">
+                      Hạn nộp: {selectedJdModal.deadline} ({selectedJdModal.deadlineDays})
+                    </span>
+                  </div>
+                  <h3 className="text-[17px] sm:text-[19px] font-bold text-[#1f2937] leading-snug">
                     {selectedJdModal.position}
                   </h3>
-                  <div className="text-[13px] sm:text-[14.5px] font-semibold text-[#003087] break-words">
+                  <div className="text-[13px] sm:text-[14px] font-semibold text-[#003087] break-words mt-0.5">
                     {selectedJdModal.company} · {selectedJdModal.location}
                   </div>
                 </div>
@@ -2501,68 +2537,99 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <button
                 type="button"
                 onClick={() => setSelectedJdModal(null)}
-                className="text-[#1f2937] hover:text-[#dc2626] p-1 font-bold shrink-0 cursor-pointer"
+                className="text-[#1f2937] hover:text-[#dc2626] p-1.5 font-bold shrink-0 cursor-pointer rounded-lg hover:bg-white transition"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-4 text-[14.5px]">
-              <div className="flex flex-wrap gap-1.5">
-                {selectedJdModal.tags.map(t => (
-                  <span key={t} className="px-2.5 py-1 bg-[#ebf3ff] text-[#003087] font-bold rounded-lg text-[14px] border border-[#bfdbfe]">
-                    {t}
-                  </span>
-                ))}
-                <span className="px-2.5 py-1 bg-[#fef2f2] text-[#dc2626] font-bold rounded-lg text-[14px] border border-[#fecaca]">
-                  Hạn nộp: {selectedJdModal.deadline} ({selectedJdModal.deadlineDays})
-                </span>
-              </div>
+            {/* Modal Body (2-column layout trên Desktop) */}
+            <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+              {/* Cột trái: Nội dung chi tiết công việc */}
+              <div className="lg:col-span-2 space-y-4">
+                {Array.isArray(selectedJdModal.tags) && selectedJdModal.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedJdModal.tags.map(t => (
+                      <span key={t} className="px-2.5 py-1 bg-[#f8fafc] text-[#334155] font-semibold rounded-lg text-[12px] border border-[#e2e8f0]">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
-              <div className="space-y-1">
-                <h4 className="font-bold text-[#1f2937] uppercase tracking-wider text-[14px]">
-                  Mô tả công việc
-                </h4>
-                <p className="text-[#1f2937] leading-relaxed text-justify">
-                  {selectedJdModal.description}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <h4 className="font-bold text-[#1f2937] uppercase tracking-wider text-[14px]">
-                  Yêu cầu ứng viên
-                </h4>
-                <p className="text-[#1f2937] leading-relaxed text-justify">
-                  {selectedJdModal.requirements}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <h4 className="font-bold text-[#1f2937] uppercase tracking-wider text-[14px]">
-                  Quyền lợi & Trợ cấp
-                </h4>
-                <p className="text-[#1f2937] leading-relaxed text-justify">
-                  {selectedJdModal.benefits}
-                </p>
-              </div>
-
-              <div className="p-4 bg-[#f8fafc] rounded-xl border border-[#e5e7eb] space-y-2">
-                <div className="font-bold text-[#003087]">
-                  Thông tin pháp lý doanh nghiệp
+                <div className="p-4 rounded-xl border border-[#e5e7eb] border-l-4 border-l-[#003087] bg-white space-y-1.5">
+                  <h4 className="font-bold text-[#003087] uppercase tracking-wider text-[12.5px]">
+                    Mô tả công việc
+                  </h4>
+                  <p className="text-[13.5px] text-[#1f2937] leading-relaxed whitespace-pre-line">
+                    {selectedJdModal.description}
+                  </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[14px] text-[#1f2937]">
-                  <div>Mã số thuế: <strong className="font-mono">{selectedJdModal.taxCode}</strong></div>
-                  <div>Liên hệ: <strong>{selectedJdModal.contact}</strong></div>
-                  <div className="sm:col-span-2">Địa chỉ: <strong>{selectedJdModal.address}</strong></div>
+
+                <div className="p-4 rounded-xl border border-[#e5e7eb] border-l-4 border-l-[#0052cc] bg-white space-y-1.5">
+                  <h4 className="font-bold text-[#003087] uppercase tracking-wider text-[12.5px]">
+                    Yêu cầu ứng viên
+                  </h4>
+                  <p className="text-[13.5px] text-[#1f2937] leading-relaxed whitespace-pre-line">
+                    {selectedJdModal.requirements}
+                  </p>
                 </div>
+
+                <div className="p-4 rounded-xl border border-[#e5e7eb] border-l-4 border-l-emerald-600 bg-emerald-50/30 space-y-1.5">
+                  <h4 className="font-bold text-emerald-800 uppercase tracking-wider text-[12.5px]">
+                    Quyền lợi & Trợ cấp
+                  </h4>
+                  <p className="text-[13.5px] text-[#1f2937] leading-relaxed whitespace-pre-line">
+                    {selectedJdModal.benefits}
+                  </p>
+                </div>
+              </div>
+
+              {/* Cột phải: Thông tin doanh nghiệp & Nút ứng tuyển */}
+              <div className="space-y-4">
+                <div className="p-4 bg-[#f8fafc] rounded-xl border border-[#e5e7eb] space-y-3">
+                  <div className="font-bold text-[#003087] text-[14px] border-b border-[#e5e7eb] pb-2">
+                    Thông tin doanh nghiệp
+                  </div>
+                  <div className="space-y-2.5 text-[13px] text-[#1f2937]">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase text-[#64748b] block">Mã số thuế</span>
+                      <strong className="font-mono text-[#1f2937]">{selectedJdModal.taxCode || '—'}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-bold uppercase text-[#64748b] block">Liên hệ tuyển dụng</span>
+                      <strong className="break-words">{selectedJdModal.contact || '—'}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-bold uppercase text-[#64748b] block">Địa chỉ làm việc</span>
+                      <strong className="leading-snug block">{selectedJdModal.address || selectedJdModal.location || '—'}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {isStudent && isEnrolledStudent && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenApplyModal(selectedJdModal)}
+                    className="w-full px-5 py-3 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[14px] font-bold shadow-xs transition cursor-pointer"
+                  >
+                    Ứng tuyển ngay →
+                  </button>
+                )}
+                {isStudent && !isEnrolledStudent && (
+                  <div className="w-full px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl text-[13px] font-semibold border border-gray-200 text-center">
+                    Chỉ xem tin (Sinh viên ngoài kỳ)
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e5e7eb]">
+            {/* Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-7 py-3.5 bg-[#f8fafc] border-t border-[#e5e7eb]">
               <button
                 type="button"
                 onClick={() => setSelectedJdModal(null)}
-                className="px-4 py-2 border border-[#e5e7eb] rounded-lg font-bold text-[14.5px] text-[#1f2937] hover:bg-[#f8fafc] cursor-pointer"
+                className="px-4 py-2 border border-[#cbd5e1] bg-white rounded-lg font-bold text-[13.5px] text-[#1f2937] hover:bg-slate-50 cursor-pointer"
               >
                 Đóng
               </button>
@@ -2571,15 +2638,10 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 <button
                   type="button"
                   onClick={() => handleOpenApplyModal(selectedJdModal)}
-                  className="px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[14.5px] font-bold shadow-xs cursor-pointer"
+                  className="px-5 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13.5px] font-bold shadow-xs cursor-pointer"
                 >
                   Ứng tuyển ngay
                 </button>
-              )}
-              {isStudent && !isEnrolledStudent && (
-                <span className="px-4 py-2 bg-gray-100 text-gray-500 rounded-lg text-[13.5px] font-semibold border border-gray-200">
-                  Chỉ xem tin (Sinh viên ngoài kỳ)
-                </span>
               )}
             </div>
           </div>
@@ -2979,6 +3041,19 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 />
               </div>
 
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Yêu cầu công việc
+                </label>
+                <textarea
+                  rows={3}
+                  value={newFreelanceJob.requirements}
+                  onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, requirements: e.target.value })}
+                  placeholder="VD: Biết React/Tailwind, có laptop cá nhân, giao tiếp tốt..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13.5px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
@@ -3059,7 +3134,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                   <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
                     {FREELANCE_GRADIENTS.map(preset => {
                       const isSelected = newFreelanceJob.colorMode === 'preset' && newFreelanceJob.gradientId === preset.id;
-                      return (
+                    return (
                         <button
                           key={preset.id}
                           type="button"
@@ -3134,7 +3209,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
         const pMeta = getFreelancePriorityMeta(selectedFreelanceJob.priority);
         const dInfo = getFreelanceDeadlineInfo(selectedFreelanceJob.deadline);
         const applicants = Array.isArray(selectedFreelanceJob.applicants) ? selectedFreelanceJob.applicants : [];
-        return (
+                    return (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
             <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto safe-bottom">
               <div className="flex items-start justify-between gap-3 border-b border-[#e5e7eb] pb-3">
@@ -3186,6 +3261,15 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                   </p>
                 </div>
 
+                {selectedFreelanceJob.requirements && (
+                  <div>
+                    <h4 className="font-bold text-[#003087] mb-1">Yêu cầu công việc</h4>
+                    <p className="whitespace-pre-line leading-relaxed text-justify">
+                      {selectedFreelanceJob.requirements}
+                    </p>
+                  </div>
+                )}
+
                 {selectedFreelanceJob.selectedApplicant && (
                   <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
                     <div className="text-[12.5px] font-bold text-emerald-800 uppercase">
@@ -3215,7 +3299,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                           const isChosen = selectedFreelanceJob.selectedApplicant &&
                             String(selectedFreelanceJob.selectedApplicant.studentId).toUpperCase() === String(app.studentId).toUpperCase();
                           const canSelectThis = !selectedFreelanceJob.selectedApplicant && selectedFreelanceJob.status !== 'closed';
-                          return (
+                    return (
                             <div key={idx} className={`p-3 rounded-xl border space-y-1.5 ${isChosen ? 'border-emerald-300 bg-emerald-50/70' : 'border-[#e5e7eb] bg-[#f8fafc]'}`}>
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span className="font-bold text-[#1f2937]">
