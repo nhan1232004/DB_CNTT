@@ -1811,20 +1811,6 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                   {studentAchievements.length}
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => setDetailTab('history')}
-                className={`py-3 sm:py-4 border-b-2 font-bold cursor-pointer transition whitespace-nowrap shrink-0 flex items-center gap-2 ${
-                  detailTab === 'history'
-                    ? 'border-[#003087] text-[#003087]'
-                    : 'border-transparent text-[#4b5563] hover:text-[#003087]'
-                }`}
-              >
-                <span>Lịch sử khai báo</span>
-                <span className="w-5 h-5 rounded-full text-[12px] bg-[#ebf3ff] text-[#003087] flex items-center justify-center font-bold">
-                  {(selectedStudent.declarationHistoryList || []).length || (selectedStudent.declarationUpdatedAt ? 1 : 0)}
-                </span>
-              </button>
             </div>
 
             {/* Modal Body (Scrollable) */}
@@ -2048,18 +2034,6 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                     );
                   })()}
 
-                  <div>
-                    <label className="block text-[14px] font-bold text-[#1f2937] mb-2 uppercase tracking-wide">
-                      Ghi chú thẩm định của Giảng viên phụ trách:
-                    </label>
-                    <textarea
-                      value={internalNote}
-                      onChange={(e) => setInternalNote(e.target.value)}
-                      placeholder="Nhập ghi chú theo dõi tiến độ, phản hồi doanh nghiệp hoặc điều phối hỗ trợ..."
-                      className="w-full p-4 rounded-xl border border-[#cbd5e1] text-[15px] text-[#1f2937] focus:border-[#003087] focus:ring-2 focus:ring-[#003087] outline-none"
-                      rows={4}
-                    />
-                  </div>
                 </div>
               )}
 
@@ -2110,43 +2084,6 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                               </a>
                             </div>
                           )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {detailTab === 'history' && (
-                <div className="space-y-4 animate-fadeIn">
-                  {(!selectedStudent.declarationHistoryList || selectedStudent.declarationHistoryList.length === 0) && !selectedStudent.declarationUpdatedAt ? (
-                    <div className="p-8 text-center text-[#4b5563] font-semibold text-[15px]">
-                      Chưa có lịch sử cập nhật khai báo nào được ghi nhận.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {(selectedStudent.declarationHistoryList && selectedStudent.declarationHistoryList.length > 0
-                        ? selectedStudent.declarationHistoryList
-                        : [{
-                            date: selectedStudent.declarationUpdatedAt || selectedStudent.updatedAt || '11/09/2026',
-                            status: selectedStudent.status,
-                            company: selectedStudent.companyName || selectedStudent.company || 'Đã khai báo',
-                            position: selectedStudent.position || 'Thực tập sinh',
-                            note: 'Khai báo trực tuyến qua Cổng thông tin Khoa CNTT'
-                          }]
-                      ).map((item, idx) => (
-                        <div key={idx} className="p-5 rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] flex flex-wrap items-center justify-between gap-4">
-                          <div>
-                            <div className="text-[15px] font-bold text-[#003087]">
-                              {item.company || 'Đơn vị thực tập'} · {item.position || 'Vị trí'}
-                            </div>
-                            <div className="text-[13px] text-[#4b5563] mt-1 font-medium">
-                              Cập nhật: {item.date} {item.note ? `· ${item.note}` : ''}
-                            </div>
-                          </div>
-                          <div>
-                            {renderStatusBadge(item.status || selectedStudent.status)}
-                          </div>
                         </div>
                       ))}
                     </div>
@@ -2325,10 +2262,10 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
 
               <button
                 type="button"
-                onClick={handleSaveInternalNote}
+                onClick={() => setSelectedStudent(null)}
                 className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[46px] bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-[13.5px] sm:text-[14.5px] font-bold transition shadow-xs hover:shadow-md cursor-pointer"
               >
-                Lưu ghi chú thẩm định
+                Đóng
               </button>
             </div>
           </div>
