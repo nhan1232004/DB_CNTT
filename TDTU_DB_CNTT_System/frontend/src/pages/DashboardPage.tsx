@@ -250,6 +250,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
     const handleDeadlineUpdate = () => setDeadlineTick(t => t + 1);
 
     window.addEventListener('tdtu_data_updated', handleUpdate);
+    window.addEventListener('tdtu_students_updated', handleUpdate);
     window.addEventListener('tdtu_declarations_updated', handleUpdate);
     window.addEventListener('tdtu_decl_updated', handleUpdate);
     window.addEventListener('tdtu_declaration_updated', handleUpdate);
@@ -275,6 +276,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
         try { bc.close(); } catch {}
       }
       window.removeEventListener('tdtu_data_updated', handleUpdate);
+      window.removeEventListener('tdtu_students_updated', handleUpdate);
       window.removeEventListener('tdtu_declarations_updated', handleUpdate);
       window.removeEventListener('tdtu_decl_updated', handleUpdate);
       window.removeEventListener('tdtu_declaration_updated', handleUpdate);
@@ -430,33 +432,63 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
     return { uniqueCompanies, slices };
   }, [filteredStudentsForCharts, totalStudents, hasCompanyCount]);
 
-  // Chart 4 & 5: Phân bố theo Chuyên ngành & Kết quả Học tập (GPA / Xếp loại) theo Ngành
-  const majorNames = [
-    { name: 'Khoa học máy tính', short: 'KHMT', color: '#003087' },
-    { name: 'Kỹ thuật phần mềm', short: 'KTPM', color: '#2563eb' },
-    { name: 'Mạng máy tính và truyền thông dữ liệu', short: 'MMT&TTDL', color: '#0d9488' },
-    { name: 'Hệ thống thông tin', short: 'HTTT', color: '#d97706' }
-  ];
-
+  // Chart 4 & 5: Phân bố theo Chuyên ngành & Kết quả Học tập (GPA / Xếp loại) theo Ngành (Đồng bộ động từ dữ liệu thực tế)
   const majorsStats = React.useMemo(() => {
-    return majorNames.map(mObj => {
-      const mStuds = filteredStudentsForCharts.filter(s => {
-        const sMaj = (s.major || '').toLowerCase();
-        const sClass = (s.class || '').toLowerCase();
-        if (mObj.short === 'KHMT') return sMaj.includes('khoa học') || sClass.includes('501');
-        if (mObj.short === 'KTPM') return sMaj.includes('phần mềm') || sClass.includes('502');
-        if (mObj.short === 'MMT&TTDL') return sMaj.includes('mạng') || sClass.includes('503');
-        if (mObj.short === 'HTTT') return sMaj.includes('hệ thống') || sClass.includes('504');
-        return false;
+    const palette = ['#003087', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#059669', '#dc2626', '#64748b'];
+    const resolveMajorName = (s) => {
+      const raw = String(s.major || '').trim();
+      if (raw && raw !== '—') return raw;
+      const sClass = String(s.class || s.className || '').toLowerCase();
+      if (sClass.includes('501')) return 'Khoa học máy tính';
+      if (sClass.includes('502')) return 'Kỹ thuật phần mềm';
+      if (sClass.includes('503')) return 'Mạng máy tính và truyền thông dữ liệu';
+      if (sClass.includes('504')) return 'Hệ thống thông tin';
+      return 'Công nghệ thông tin';
+    };
+    const makeShortName = (name) => {
+      const lower = name.toLowerCase();
+      if (lower.includes('khoa học')) return 'KHMT';
+      if (lower.includes('phần mềm')) return 'KTPM';
+      if (lower.includes('mạng')) return 'MMT&TTDL';
+      if (lower.includes('hệ thống')) return 'HTTT';
+      if (lower.includes('công nghệ thông tin')) return 'CNTT';
+      if (lower.includes('trí tuệ')) return 'TTNT';
+      if (lower.includes('an toàn')) return 'ATTT';
+      return name.length > 14 ? name.slice(0, 12) + '…' : name;
+    };
+
+    const grouped = new Map();
+    filteredStudentsForCharts.forEach(s => {
+      const mName = resolveMajorName(s);
+      if (!grouped.has(mName)) grouped.set(mName, []);
+      grouped.get(mName).push(s);
+    });
+
+    const entries = Array.from(grouped.entries()).sort((a, b) => b[1].length - a[1].length);
+    return entries.map(([name, mStuds], idx) => {
+      const getGpa10 = (s) => {
+        if (s.gpa10 !== null && s.gpa10 !== undefined && s.gpa10 !== '') {
+          const v = parseFloat(String(s.gpa10).replace(',', '.'));
+          if (!isNaN(v) && v > 0) return v;
+        }
+        const g4 = typeof s.gpa4 === 'number' ? s.gpa4 : (parseFloat(s.gpa4) || parseFloat(s.gpa) || 0);
+        return g4 > 0 ? Number((g4 * 2.5).toFixed(2)) : 0;
+      };
+
+      let xs = 0, gioi = 0, kha = 0, tb = 0;
+      mStuds.forEach(s => {
+        const g10 = getGpa10(s);
+        const rank = String(s.academicRank || '').trim();
+        if (rank === 'Xuất sắc' || g10 >= 9.0) xs++;
+        else if (rank === 'Giỏi' || (g10 >= 8.0 && g10 < 9.0)) gioi++;
+        else if (rank === 'Khá' || (g10 >= 6.5 && g10 < 8.0)) kha++;
+        else if (rank === 'Trung bình' || (g10 > 0 && g10 < 6.5)) tb++;
       });
-      const getGpa4 = (s) => typeof s.gpa4 === 'number' ? s.gpa4 : (parseFloat(s.gpa4) || parseFloat(s.gpa) || 0);
-      const xs = mStuds.filter(s => s.academicRank === 'Xuất sắc' || getGpa4(s) >= 3.6).length;
-      const gioi = mStuds.filter(s => s.academicRank === 'Giỏi' || (getGpa4(s) >= 3.2 && getGpa4(s) < 3.6 && !s.academicRank)).length;
-      const kha = mStuds.filter(s => s.academicRank === 'Khá' || (getGpa4(s) >= 2.5 && getGpa4(s) < 3.2 && !s.academicRank)).length;
-      const tb = Math.max(0, mStuds.length - xs - gioi - kha);
 
       return {
-        ...mObj,
+        name,
+        short: makeShortName(name),
+        color: palette[idx % palette.length],
         total: mStuds.length,
         percentage: pct(mStuds.length),
         segments: [
@@ -636,7 +668,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="font-bold text-[#1f2937] text-[16px] sm:text-[17.5px] text-left">{cfg.title}</h3>
                 <span className="text-[12px] font-bold text-[#1f2937] bg-[#f8fafc] px-2.5 py-1 rounded-lg border border-[#e5e7eb] shrink-0">
-                  4 Chuyên ngành
+                  {majorsStats.length} Chuyên ngành
                 </span>
               </div>
               <FlexibleChartRenderer

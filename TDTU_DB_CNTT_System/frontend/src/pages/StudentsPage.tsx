@@ -722,7 +722,7 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
             }
 
             const className = String(row['Lớp'] || row.class || row['Lớp sinh hoạt'] || '20050401').trim();
-            let major = String(row['Ngành'] || row.major || '').trim();
+            let major = String(row['Chuyên ngành'] || row['Ngành'] || row.major || '').trim();
             if (!major) {
               if (className.includes('501')) major = 'Khoa học máy tính';
               else if (className.includes('502')) major = 'Kỹ thuật phần mềm';
