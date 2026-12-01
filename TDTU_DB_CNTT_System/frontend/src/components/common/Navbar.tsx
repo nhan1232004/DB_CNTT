@@ -108,7 +108,7 @@ const Navbar = ({ currentUser, activeSemester, onSemesterChange, onNavigateTab, 
         : null;
 
       const sysDl = window.ApiClient?.getSystemDeadlines ? window.ApiClient.getSystemDeadlines(currentSemId) : null;
-      const dl = targetSem?.declarationDeadline || sysDl?.declarationDeadline || targetSem?.registrationDeadline || targetSem?.deadline || sysDl?.deadline || '2026-12-24';
+      const dl = targetSem?.semesterEndDate || sysDl?.semesterEndDate || targetSem?.reportDeadline || sysDl?.reportDeadline || targetSem?.declarationDeadline || sysDl?.declarationDeadline || '2026-12-24';
 
       if (window.ApiClient?.calculateDaysRemaining) {
         const info = window.ApiClient.calculateDaysRemaining(dl);

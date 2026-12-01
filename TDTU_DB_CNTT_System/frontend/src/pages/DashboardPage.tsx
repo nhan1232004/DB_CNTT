@@ -837,8 +837,50 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
               </span>
             </div>
 
-            {/* Thanh tiến độ uốn lượn (Wavy S-Curve SVG) với các node tròn nằm trực tiếp trên đường sóng */}
-            <div className="relative pt-2 pb-1">
+            {/* Mobile (< 640px): Vertical Stepper có đường nối dọc gọn gàng */}
+            <div className="sm:hidden relative pl-1 space-y-3">
+              {timeline.steps.map((step, idx) => {
+                const isDone = step.state === 'done';
+                const isCurrent = step.state === 'current';
+                const isLast = idx === timeline.steps.length - 1;
+                return (
+                  <div key={step.key} className="relative flex items-start gap-3">
+                    {!isLast && (
+                      <div
+                        className={`absolute left-[15px] top-8 bottom-[-12px] w-0.5 ${
+                          isDone ? 'bg-emerald-500' : 'bg-[#dbe3ef]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 relative z-10 border-2 ${
+                      isDone
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : isCurrent
+                          ? 'bg-[#003087] border-[#003087] text-white ring-4 ring-[#dbeafe]'
+                          : 'bg-white border-[#cbd5e1] text-[#64748b]'
+                    }`}>
+                      {isDone ? '✓' : step.stepNumber}
+                    </div>
+                    <div className="min-w-0 flex-1 pt-0.5 flex items-center justify-between gap-2 flex-wrap">
+                      <span className={`text-[12.5px] font-bold leading-snug ${
+                        isCurrent ? 'text-[#003087]' : (isDone ? 'text-emerald-800' : 'text-[#334155]')
+                      }`}>
+                        {step.title}
+                      </span>
+                      <span className={`text-[11px] font-semibold shrink-0 ${
+                        isCurrent ? 'text-[#dc2626]' : 'text-[#64748b]'
+                      }`}>
+                        {step.dateText}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop (sm+): Thanh tiến độ uốn lượn (Wavy S-Curve SVG) với các node tròn */}
+            <div className="hidden sm:block relative pt-2 pb-1">
               {(() => {
                 const stepsCount = timeline.steps.length;
                 const width = 1000;
@@ -865,7 +907,7 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                   <svg
                     viewBox={`0 0 ${width} 52`}
                     preserveAspectRatio="none"
-                    className="hidden sm:block absolute top-0 left-0 w-full h-[52px] pointer-events-none z-0"
+                    className="absolute top-0 left-0 w-full h-[52px] pointer-events-none z-0"
                     aria-hidden="true"
                   >
                     <defs>
@@ -882,7 +924,6 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                       </linearGradient>
                     </defs>
 
-                    {/* Đường sóng nền */}
                     <path
                       d={waveD}
                       fill="none"
@@ -890,7 +931,6 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                       strokeWidth="3.5"
                       strokeLinecap="round"
                     />
-                    {/* Đường sóng tiến độ màu xanh đậm chuyển sắc */}
                     <path
                       d={waveD}
                       fill="none"
@@ -902,13 +942,13 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                 );
               })()}
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 relative z-10">
+              <div className="grid grid-cols-4 gap-1 sm:gap-2 relative z-10">
                 {timeline.steps.map((step) => {
                   const isDone = step.state === 'done';
                   const isCurrent = step.state === 'current';
                   return (
-                    <div key={step.key} className="flex flex-col items-center text-center">
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-[13px] transition-all border-2 ${
+                    <div key={step.key} className="flex flex-col items-center text-center px-1 min-w-0">
+                      <div className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center font-bold text-[12px] md:text-[13px] transition-all border-2 ${
                         isDone
                           ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
                           : isCurrent
@@ -917,12 +957,12 @@ const DashboardPage = ({ activeSemester = 'hk1_2026_2027', onSemesterChange, cur
                       }`}>
                         {isDone ? '✓' : step.stepNumber}
                       </div>
-                      <div className={`mt-2.5 text-[12px] sm:text-[12.5px] font-bold leading-tight ${
+                      <div className={`mt-2.5 text-[11px] md:text-[12px] lg:text-[12.5px] font-bold leading-tight break-words ${
                         isCurrent ? 'text-[#003087]' : (isDone ? 'text-emerald-800' : 'text-[#334155]')
                       }`}>
                         {step.title}
                       </div>
-                      <div className={`text-[11px] font-semibold mt-0.5 ${
+                      <div className={`text-[10.5px] md:text-[11px] font-semibold mt-0.5 ${
                         isCurrent ? 'text-[#dc2626]' : 'text-[#64748b]'
                       }`}>
                         {step.dateText}

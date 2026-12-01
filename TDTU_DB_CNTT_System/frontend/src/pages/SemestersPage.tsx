@@ -192,6 +192,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
   const [newCertDeadline, setNewCertDeadline] = React.useState('2026-12-15');
   const [newReviewDeadline, setNewReviewDeadline] = React.useState('2026-12-25');
   const [newReportDeadline, setNewReportDeadline] = React.useState('2027-02-10');
+  const [newSemesterEndDate, setNewSemesterEndDate] = React.useState('2027-02-28');
   const [newRegulationNote, setNewRegulationNote] = React.useState('');
 
   const saveSemesters = (list) => {
@@ -325,6 +326,7 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
       certDeadline: newCertDeadline,
       reviewDeadline: newReviewDeadline,
       reportDeadline: newReportDeadline,
+      semesterEndDate: newSemesterEndDate,
       regulationNote: newRegulationNote.trim(),
       totalStudents: 0,
       enrolledCourses: ['Kiến tập công nghiệp (KTCN)', 'Tập sự nghề nghiệp (TSNN)']
@@ -610,6 +612,22 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
               </div>
 
               <div>
+                <label className="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1f2937] mb-1">
+                  <span>5. Thời gian kết thúc học kỳ (Đếm ngược trên Header):</span>
+                  <span className="text-[11.5px] font-semibold text-[#dc2626]">
+                    {getRemainingInfo(editingSemester.semesterEndDate || editingSemester.reportDeadline).label}
+                  </span>
+                </label>
+                <input
+                  type="date"
+                  value={editingSemester.semesterEndDate || editingSemester.reportDeadline || ''}
+                  onChange={e => setEditingSemester({ ...editingSemester, semesterEndDate: e.target.value })}
+                  className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
+                  required
+                />
+              </div>
+
+              <div>
                 <label className="block font-bold text-[#1f2937]  mb-1">
                   Ghi chú quy chế học vụ:
                 </label>
@@ -744,6 +762,19 @@ const SemestersPage = ({ currentUser, activeSemester, onSemesterChange, onNaviga
                     required
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#1f2937] mb-1">
+                  Thời gian kết thúc học kỳ (Đếm ngược trên Header):
+                </label>
+                <input
+                  type="date"
+                  value={newSemesterEndDate}
+                  onChange={e => setNewSemesterEndDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#f8fafc] border border-[#e5e7eb] rounded-xl font-mono outline-none text-[#1f2937]"
+                  required
+                />
               </div>
 
               <div>

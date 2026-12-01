@@ -5065,6 +5065,7 @@ class ApiClient {
       certDeadline: '2026-12-30',
       reviewDeadline: '2026-12-31',
       reportDeadline: '2027-01-15',
+      semesterEndDate: '2027-01-31',
       totalStudents: 0,
       regulationNote: 'Sinh viên hoàn thành khai báo doanh nghiệp trước ngày 24/12/2026 để Khoa kịp thời thẩm định.'
     };
