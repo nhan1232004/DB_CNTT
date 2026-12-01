@@ -2183,12 +2183,46 @@ const StudentsPage = ({ currentUser, activeSemester = 'hk1_2026_2027', onSemeste
                             <div className="text-[#1f2937] whitespace-pre-line">{studentBasicCv.skills}</div>
                           </div>
                         )}
-                        {studentBasicCv.projects && (
+                        {(Array.isArray(studentBasicCv.projectsList) && studentBasicCv.projectsList.length > 0) ? (
+                          <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb] space-y-2.5">
+                            <div className="font-bold text-[#003087] uppercase text-[11px]">
+                              Dự án cá nhân ({studentBasicCv.projectsList.length})
+                            </div>
+                            <div className="space-y-2">
+                              {studentBasicCv.projectsList.map((proj, pIdx) => (
+                                <div key={proj.id || pIdx} className="p-3 rounded-lg bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="font-bold text-[#1f2937] text-[13px]">
+                                      {proj.name || `Dự án ${pIdx + 1}`}
+                                      {proj.role ? <span className="font-semibold text-[#4b5563]"> · {proj.role}</span> : ''}
+                                    </div>
+                                    {proj.repoUrl && (
+                                      <a
+                                        href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(proj.repoUrl) : proj.repoUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2.5 py-0.5 rounded bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11.5px] font-bold"
+                                      >
+                                        Link Repo ↗
+                                      </a>
+                                    )}
+                                  </div>
+                                  {proj.tech && (
+                                    <div className="text-[12px] text-[#003087] font-semibold">Công nghệ: {proj.tech}</div>
+                                  )}
+                                  {proj.description && (
+                                    <div className="text-[12.5px] text-[#4b5563] whitespace-pre-line">{proj.description}</div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : studentBasicCv.projects ? (
                           <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
                             <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Dự án cá nhân</div>
                             <div className="text-[#1f2937] whitespace-pre-line">{studentBasicCv.projects}</div>
                           </div>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   ) : (

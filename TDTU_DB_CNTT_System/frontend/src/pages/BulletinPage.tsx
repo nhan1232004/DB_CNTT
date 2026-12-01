@@ -3444,12 +3444,40 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                         <span className="text-[#1f2937] whitespace-pre-line">{inspectingStudentProfile.basicCv.skills}</span>
                       </div>
                     )}
-                    {inspectingStudentProfile.basicCv.projects && (
+                    {(Array.isArray(inspectingStudentProfile.basicCv.projectsList) && inspectingStudentProfile.basicCv.projectsList.length > 0) ? (
+                      <div className="space-y-1.5 pt-1">
+                        <strong className="text-[#003087] block">Dự án cá nhân ({inspectingStudentProfile.basicCv.projectsList.length}):</strong>
+                        <div className="space-y-1.5">
+                          {inspectingStudentProfile.basicCv.projectsList.map((proj, pIdx) => (
+                            <div key={proj.id || pIdx} className="p-2.5 rounded-lg bg-white border border-[#e5e7eb] space-y-0.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-bold text-[#1f2937]">
+                                  {proj.name || `Dự án ${pIdx + 1}`}
+                                  {proj.role ? ` · ${proj.role}` : ''}
+                                </span>
+                                {proj.repoUrl && (
+                                  <a
+                                    href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(proj.repoUrl) : proj.repoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2 py-0.5 rounded border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11px] font-bold"
+                                  >
+                                    Link Repo ↗
+                                  </a>
+                                )}
+                              </div>
+                              {proj.tech && <div className="text-[11.5px] text-[#003087] font-semibold">Công nghệ: {proj.tech}</div>}
+                              {proj.description && <div className="text-[#4b5563] whitespace-pre-line">{proj.description}</div>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : inspectingStudentProfile.basicCv.projects ? (
                       <div>
                         <strong className="text-[#003087]">Dự án cá nhân:</strong>{' '}
                         <span className="text-[#1f2937] whitespace-pre-line">{inspectingStudentProfile.basicCv.projects}</span>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ) : (

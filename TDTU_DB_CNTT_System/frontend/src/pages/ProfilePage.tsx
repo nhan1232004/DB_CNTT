@@ -48,8 +48,7 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
     targetPosition: '',
     education: '',
     skills: '',
-    projects: '',
-    githubUrl: '',
+    projectsList: [{ id: 'proj_1', name: '', role: '', tech: '', description: '', repoUrl: '' }],
     cvDriveLink: ''
   });
 
@@ -242,6 +241,33 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
   const handleOpenCvModal = () => {
     const gpaDisplay = liveStudentInfo?.gpa10 ?? currentUser?.gpa10 ?? '';
     const defaultEdu = `Đại học Tôn Đức Thắng · Ngành ${liveStudentInfo?.major || currentUser?.major || 'Công nghệ thông tin'} · Lớp ${liveStudentInfo?.class || liveStudentInfo?.className || currentUser?.class || '—'}${gpaDisplay ? ` · GPA: ${gpaDisplay}/10` : ''}`;
+
+    let initialProjects = Array.isArray(basicCv?.projectsList) && basicCv.projectsList.length > 0
+      ? basicCv.projectsList.map((p, i) => ({
+          id: p.id || `proj_${Date.now()}_${i}`,
+          name: p.name || '',
+          role: p.role || '',
+          tech: p.tech || '',
+          description: p.description || '',
+          repoUrl: p.repoUrl || ''
+        }))
+      : null;
+
+    if (!initialProjects) {
+      if (basicCv?.projects || basicCv?.githubUrl) {
+        initialProjects = [{
+          id: `proj_${Date.now()}`,
+          name: 'Dự án cá nhân',
+          role: '',
+          tech: '',
+          description: basicCv?.projects || '',
+          repoUrl: basicCv?.githubUrl || ''
+        }];
+      } else {
+        initialProjects = [{ id: `proj_${Date.now()}`, name: '', role: '', tech: '', description: '', repoUrl: '' }];
+      }
+    }
+
     setCvForm({
       fullName: basicCv?.fullName || studentName || '',
       email: basicCv?.email || currentUser?.email || `${studentId}@student.tdtu.edu.vn`,
@@ -249,11 +275,37 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       targetPosition: basicCv?.targetPosition || '',
       education: basicCv?.education || defaultEdu,
       skills: basicCv?.skills || '',
-      projects: basicCv?.projects || '',
-      githubUrl: basicCv?.githubUrl || '',
+      projectsList: initialProjects,
       cvDriveLink: basicCv?.cvDriveLink || cvLink || ''
     });
     setIsCvModalOpen(true);
+  };
+
+  const handleAddCvProject = () => {
+    setCvForm(prev => ({
+      ...prev,
+      projectsList: [
+        ...(Array.isArray(prev.projectsList) ? prev.projectsList : []),
+        { id: `proj_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, name: '', role: '', tech: '', description: '', repoUrl: '' }
+      ]
+    }));
+  };
+
+  const handleUpdateCvProject = (projId, field, value) => {
+    setCvForm(prev => ({
+      ...prev,
+      projectsList: (prev.projectsList || []).map(p => p.id === projId ? { ...p, [field]: value } : p)
+    }));
+  };
+
+  const handleRemoveCvProject = (projId) => {
+    setCvForm(prev => {
+      const next = (prev.projectsList || []).filter(p => p.id !== projId);
+      return {
+        ...prev,
+        projectsList: next.length > 0 ? next : [{ id: `proj_${Date.now()}`, name: '', role: '', tech: '', description: '', repoUrl: '' }]
+      };
+    });
   };
 
   // Lưu Form CV Cá nhân
@@ -263,11 +315,25 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       alert('Vui lòng nhập ít nhất Họ tên và Kỹ năng chuyên môn.');
       return;
     }
-    const cleanGithub = cvForm.githubUrl.trim();
-    if (cleanGithub && !cleanGithub.startsWith('http://') && !cleanGithub.startsWith('https://')) {
-      alert('Link repo GitHub phải bắt đầu bằng https:// hoặc http://');
-      return;
+
+    const cleanedProjects = (cvForm.projectsList || [])
+      .map(p => ({
+        id: p.id,
+        name: String(p.name || '').trim(),
+        role: String(p.role || '').trim(),
+        tech: String(p.tech || '').trim(),
+        description: String(p.description || '').trim(),
+        repoUrl: String(p.repoUrl || '').trim()
+      }))
+      .filter(p => p.name || p.description || p.repoUrl || p.tech);
+
+    for (const proj of cleanedProjects) {
+      if (proj.repoUrl && !proj.repoUrl.startsWith('http://') && !proj.repoUrl.startsWith('https://')) {
+        alert(`Link repo của dự án "${proj.name || 'chưa đặt tên'}" phải bắt đầu bằng https:// hoặc http://`);
+        return;
+      }
     }
+
     const cleanDrive = cvForm.cvDriveLink.trim();
     if (cleanDrive && !cleanDrive.startsWith('http://') && !cleanDrive.startsWith('https://')) {
       alert('Link Google Drive CV phải bắt đầu bằng https:// hoặc http://');
@@ -281,8 +347,9 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       targetPosition: cvForm.targetPosition.trim(),
       education: cvForm.education.trim(),
       skills: cvForm.skills.trim(),
-      projects: cvForm.projects.trim(),
-      githubUrl: cleanGithub,
+      projectsList: cleanedProjects,
+      projects: cleanedProjects.map(p => p.name).filter(Boolean).join(', '),
+      githubUrl: cleanedProjects.find(p => p.repoUrl)?.repoUrl || '',
       cvDriveLink: cleanDrive
     };
 
@@ -1138,12 +1205,46 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
                   <div className="text-[#1f2937] whitespace-pre-line leading-relaxed">{basicCv.skills}</div>
                 </div>
               )}
-              {basicCv.projects && (
+              {(Array.isArray(basicCv.projectsList) && basicCv.projectsList.length > 0) ? (
+                <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb] space-y-2.5">
+                  <div className="font-bold text-[#003087] uppercase text-[11px]">
+                    Dự án cá nhân ({basicCv.projectsList.length})
+                  </div>
+                  <div className="space-y-2.5">
+                    {basicCv.projectsList.map((proj, pIdx) => (
+                      <div key={proj.id || pIdx} className="p-3 rounded-lg bg-[#f8fafc] border border-[#e5e7eb] space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="font-bold text-[#1f2937] text-[12.5px]">
+                            {proj.name || `Dự án ${pIdx + 1}`}
+                            {proj.role ? <span className="font-semibold text-[#4b5563]"> · {proj.role}</span> : ''}
+                          </div>
+                          {proj.repoUrl && (
+                            <a
+                              href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(proj.repoUrl) : proj.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2 py-0.5 rounded bg-white border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11px] font-bold"
+                            >
+                              Link Repo ↗
+                            </a>
+                          )}
+                        </div>
+                        {proj.tech && (
+                          <div className="text-[11.5px] text-[#003087] font-semibold">Công nghệ: {proj.tech}</div>
+                        )}
+                        {proj.description && (
+                          <div className="text-[#4b5563] whitespace-pre-line leading-relaxed">{proj.description}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : basicCv.projects ? (
                 <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb]">
                   <div className="font-bold text-[#003087] uppercase text-[11px] mb-1">Dự án cá nhân</div>
                   <div className="text-[#1f2937] whitespace-pre-line leading-relaxed">{basicCv.projects}</div>
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         ) : (
@@ -1247,38 +1348,88 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
                 />
               </div>
 
-              <div>
-                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Dự án cá nhân</label>
-                <textarea
-                  rows={3}
-                  value={cvForm.projects}
-                  onChange={(e) => setCvForm({ ...cvForm, projects: e.target.value })}
-                  placeholder="Tên dự án, vai trò, công nghệ sử dụng và kết quả đạt được..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
-                />
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[12.5px] font-bold text-[#1f2937]">
+                    Dự án cá nhân & Link Repo từng dự án
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAddCvProject}
+                    className="px-3 py-1 rounded-lg bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] hover:bg-[#dbeafe] text-xs font-bold cursor-pointer"
+                  >
+                    + Thêm dự án
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(cvForm.projectsList || []).map((proj, idx) => (
+                    <div key={proj.id || idx} className="p-3.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#003087]">Dự án #{idx + 1}</span>
+                        {(cvForm.projectsList || []).length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCvProject(proj.id)}
+                            className="text-xs font-bold text-[#dc2626] hover:underline cursor-pointer"
+                          >
+                            Xóa dự án
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={proj.name}
+                          onChange={(e) => handleUpdateCvProject(proj.id, 'name', e.target.value)}
+                          placeholder="Tên dự án (VD: Website Quản lý Thực tập)"
+                          className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                        />
+                        <input
+                          type="text"
+                          value={proj.role}
+                          onChange={(e) => handleUpdateCvProject(proj.id, 'role', e.target.value)}
+                          placeholder="Vai trò (VD: Fullstack / Backend Dev)"
+                          className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={proj.tech}
+                          onChange={(e) => handleUpdateCvProject(proj.id, 'tech', e.target.value)}
+                          placeholder="Công nghệ (VD: React, Node.js, Firebase)"
+                          className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                        />
+                        <input
+                          type="url"
+                          value={proj.repoUrl}
+                          onChange={(e) => handleUpdateCvProject(proj.id, 'repoUrl', e.target.value)}
+                          placeholder="Link Repo GitHub (https://github.com/...)"
+                          className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={proj.description}
+                        onChange={(e) => handleUpdateCvProject(proj.id, 'description', e.target.value)}
+                        placeholder="Mô tả ngắn tính năng chính & kết quả đạt được..."
+                        className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white text-xs text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link Repo GitHub</label>
-                  <input
-                    type="url"
-                    value={cvForm.githubUrl}
-                    onChange={(e) => setCvForm({ ...cvForm, githubUrl: e.target.value })}
-                    placeholder="https://github.com/username"
-                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link Google Drive CV (Tùy chọn)</label>
-                  <input
-                    type="url"
-                    value={cvForm.cvDriveLink}
-                    onChange={(e) => setCvForm({ ...cvForm, cvDriveLink: e.target.value })}
-                    placeholder="https://drive.google.com/..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
-                  />
-                </div>
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">Link Google Drive CV (Tùy chọn)</label>
+                <input
+                  type="url"
+                  value={cvForm.cvDriveLink}
+                  onChange={(e) => setCvForm({ ...cvForm, cvDriveLink: e.target.value })}
+                  placeholder="https://drive.google.com/..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-mono text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
