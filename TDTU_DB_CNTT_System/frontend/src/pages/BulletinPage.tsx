@@ -84,6 +84,52 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
   });
   const [savingAnnouncement, setSavingAnnouncement] = React.useState(false);
 
+  // Mục "Việc tìm người" (Task ngắn hạn kiểu Freelancer)
+  const [announcementViewMode, setAnnouncementViewMode] = React.useState('gallery'); // 'gallery' | 'list'
+  const [announcementsExpanded, setAnnouncementsExpanded] = React.useState(false);
+  const [studentSectionTab, setStudentSectionTab] = React.useState('jds');
+  const [freelanceJobs, setFreelanceJobs] = React.useState(() => {
+    try {
+      const raw = localStorage.getItem('tdtu_freelance_jobs');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [freelanceSearch, setFreelanceSearch] = React.useState('');
+  const [freelancePriorityFilter, setFreelancePriorityFilter] = React.useState('all');
+  const [isCreateFreelanceOpen, setIsCreateFreelanceOpen] = React.useState(false);
+  const [savingFreelance, setSavingFreelance] = React.useState(false);
+  const [newFreelanceJob, setNewFreelanceJob] = React.useState({
+    title: '',
+    description: '',
+    deadline: '',
+    priority: 'normal',
+    compensation: '',
+    label: '',
+    colorMode: 'preset', // 'preset' | 'custom'
+    gradientId: 'blue',
+    customColor: '#003087'
+  });
+
+  const FREELANCE_GRADIENTS = [
+    { id: 'blue', name: 'TDTU Blue', bg: 'linear-gradient(135deg, #ffffff 0%, #ebf3ff 100%)', border: '#bfdbfe', accent: '#003087' },
+    { id: 'red', name: 'Emergency Red', bg: 'linear-gradient(135deg, #ffffff 0%, #fef2f2 100%)', border: '#fecaca', accent: '#dc2626' },
+    { id: 'amber', name: 'Sunset Amber', bg: 'linear-gradient(135deg, #ffffff 0%, #fffbeb 100%)', border: '#fde68a', accent: '#d97706' },
+    { id: 'emerald', name: 'Emerald Mint', bg: 'linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%)', border: '#a7f3d0', accent: '#059669' },
+    { id: 'violet', name: 'Royal Violet', bg: 'linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%)', border: '#ddd6fe', accent: '#7c3aed' },
+    { id: 'cyan', name: 'Ocean Cyan', bg: 'linear-gradient(135deg, #ffffff 0%, #ecfeff 100%)', border: '#a5f3fc', accent: '#0891b2' },
+    { id: 'rose', name: 'Rose Pink', bg: 'linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%)', border: '#fbcfe8', accent: '#db2777' },
+    { id: 'slate', name: 'Slate Pro', bg: 'linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)', border: '#cbd5e1', accent: '#334155' }
+  ];
+  const [selectedFreelanceJob, setSelectedFreelanceJob] = React.useState(null);
+  const [applyingFreelanceJob, setApplyingFreelanceJob] = React.useState(null);
+  const [freelanceApplyForm, setFreelanceApplyForm] = React.useState({
+    contact: '',
+    note: ''
+  });
+
   React.useEffect(() => {
     const loadData = async () => {
       if (window.ApiClient) {
@@ -108,6 +154,23 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               }
               setPublishedJds(remoteJds);
               try { localStorage.setItem('tdtu_published_jds', JSON.stringify(remoteJds)); } catch {}
+            }
+          } catch {}
+
+          // Đồng bộ danh sách "Việc tìm người" từ Firestore nếu có
+          try {
+            const fSnap = await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').get();
+            if (fSnap) {
+              const remoteJobs: any[] = [];
+              if (!fSnap.empty) {
+                fSnap.forEach((doc: any) => {
+                  const data = doc.data();
+                  remoteJobs.push({ id: doc.id || data.id, ...data });
+                });
+              }
+              remoteJobs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              setFreelanceJobs(remoteJobs);
+              try { localStorage.setItem('tdtu_freelance_jobs', JSON.stringify(remoteJobs)); } catch {}
             }
           } catch {}
         }
@@ -206,7 +269,8 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             msg.data.type === 'notification_sent' ||
             msg.data.type === 'application_submitted' ||
             msg.data.type === 'application_approved' ||
-            msg.data.type === 'application_rejected') {
+            msg.data.type === 'application_rejected' ||
+            msg.data.type === 'freelance_jobs_updated') {
           loadData();
         }
       };
@@ -529,6 +593,237 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
     }
   };
 
+  // --- HANDLERS CHO MỤC "VIỆC TÌM NGƯỜI" ---
+  const persistFreelanceJobs = (nextJobs) => {
+    setFreelanceJobs(nextJobs);
+    try {
+      localStorage.setItem('tdtu_freelance_jobs', JSON.stringify(nextJobs));
+    } catch {}
+    try {
+      const bc = new BroadcastChannel('tdtu_realtime_sync');
+      bc.postMessage({ type: 'freelance_jobs_updated' });
+      bc.close();
+    } catch {}
+  };
+
+  const getFreelancePriorityMeta = (priority) => {
+    if (priority === 'urgent') {
+      return {
+        label: 'Khẩn cấp',
+        badgeClass: 'bg-[#fef2f2] text-[#dc2626] border-[#fecaca]',
+        cardAccent: 'border-l-4 border-l-[#dc2626]'
+      };
+    }
+    if (priority === 'priority') {
+      return {
+        label: 'Ưu tiên',
+        badgeClass: 'bg-[#ebf3ff] text-[#003087] border-[#bfdbfe]',
+        cardAccent: 'border-l-4 border-l-[#003087]'
+      };
+    }
+    return {
+      label: 'Bình thường',
+      badgeClass: 'bg-[#f8fafc] text-[#4b5563] border-[#e5e7eb]',
+      cardAccent: ''
+    };
+  };
+
+  const getFreelanceDeadlineInfo = (deadlineStr) => {
+    if (!deadlineStr) return { text: 'Không giới hạn', badgeText: '', isExpired: false };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(deadlineStr + 'T00:00:00');
+    if (isNaN(target.getTime())) {
+      return { text: deadlineStr, badgeText: '', isExpired: false };
+    }
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const formatted = target.toLocaleDateString('vi-VN');
+    if (diffDays < 0) return { text: formatted, badgeText: 'Đã hết hạn', isExpired: true };
+    if (diffDays === 0) return { text: formatted, badgeText: 'Hạn hôm nay', isExpired: false };
+    return { text: formatted, badgeText: `Còn ${diffDays} ngày`, isExpired: false };
+  };
+
+  const getFreelanceCardStyle = (job) => {
+    if (job?.colorMode === 'custom' && job?.customColor) {
+      const hex = job.customColor;
+      return {
+        background: `linear-gradient(135deg, #ffffff 0%, ${hex}18 100%)`,
+        borderColor: `${hex}55`,
+        borderLeftWidth: '4px',
+        borderLeftColor: hex
+      };
+    }
+    const preset = FREELANCE_GRADIENTS.find(g => g.id === job?.gradientId) || FREELANCE_GRADIENTS[0];
+    return {
+      background: preset.bg,
+      borderColor: preset.border,
+      borderLeftWidth: '4px',
+      borderLeftColor: preset.accent
+    };
+  };
+
+  const formatFreelancePostedDate = (createdAt) => {
+    if (!createdAt) return new Date().toLocaleDateString('vi-VN');
+    try {
+      return new Date(createdAt).toLocaleDateString('vi-VN');
+    } catch {
+      return '—';
+    }
+  };
+
+  const handleCreateFreelanceJob = async (e) => {
+    if (e) e.preventDefault();
+    if (!newFreelanceJob.title.trim() || !newFreelanceJob.description.trim() || !newFreelanceJob.deadline) {
+      alert('Vui lòng nhập đầy đủ Tên job, Mô tả công việc và Thời hạn.');
+      return;
+    }
+    setSavingFreelance(true);
+    try {
+      const curSem = activeSemester || localStorage.getItem('tdtu_active_semester') || 'hk1_2026_2027';
+      const jobId = `fl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const jobItem = {
+        id: jobId,
+        title: newFreelanceJob.title.trim(),
+        description: newFreelanceJob.description.trim(),
+        deadline: newFreelanceJob.deadline,
+        priority: newFreelanceJob.priority || 'normal',
+        compensation: newFreelanceJob.compensation.trim(),
+        label: newFreelanceJob.label.trim() || (newFreelanceJob.priority === 'urgent' ? 'Emergency / Khẩn' : ''),
+        colorMode: newFreelanceJob.colorMode || 'preset',
+        gradientId: newFreelanceJob.gradientId || 'blue',
+        customColor: newFreelanceJob.customColor || '#003087',
+        status: 'open',
+        authorName: currentUser?.fullName || currentUser?.name || (isPartner ? 'Doanh nghiệp Đối tác' : 'Giảng viên Khoa CNTT'),
+        authorRole: isPartner ? 'Doanh nghiệp' : (isAdmin ? 'Ban Quản trị Khoa' : 'Giảng viên'),
+        semesterId: curSem,
+        createdAt: Date.now(),
+        applicants: []
+      };
+
+      if ((window as any).FirebaseService?.db) {
+        try {
+          await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').doc(jobId).set(jobItem);
+        } catch {}
+      }
+
+      persistFreelanceJobs([jobItem, ...freelanceJobs]);
+      setIsCreateFreelanceOpen(false);
+      setNewFreelanceJob({
+        title: '',
+        description: '',
+        deadline: '',
+        priority: 'normal',
+        compensation: '',
+        label: '',
+        colorMode: 'preset',
+        gradientId: 'blue',
+        customColor: '#003087'
+      });
+      setNotification({ type: 'success', text: `Đã đăng việc "${jobItem.title}" lên mục Việc tìm người!` });
+      if (!isStudent) setLecturerSubTab('freelance');
+    } catch (err) {
+      alert('Lỗi đăng việc: ' + (err?.message || err));
+    } finally {
+      setSavingFreelance(false);
+    }
+  };
+
+  const handleToggleFreelanceStatus = async (job) => {
+    const nextStatus = job.status === 'closed' ? 'open' : 'closed';
+    const updated = freelanceJobs.map(item =>
+      item.id === job.id ? { ...item, status: nextStatus } : item
+    );
+    if ((window as any).FirebaseService?.db) {
+      try {
+        await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').doc(job.id).update({ status: nextStatus });
+      } catch {}
+    }
+    persistFreelanceJobs(updated);
+    if (selectedFreelanceJob?.id === job.id) {
+      setSelectedFreelanceJob({ ...job, status: nextStatus });
+    }
+    setNotification({
+      type: 'success',
+      text: nextStatus === 'closed' ? `Đã đóng việc "${job.title}".` : `Đã mở lại việc "${job.title}".`
+    });
+  };
+
+  const handleDeleteFreelanceJob = async (jobId) => {
+    if (!window.confirm('Bạn có chắc chắn muốn xóa việc tìm người này?')) return;
+    if ((window as any).FirebaseService?.db) {
+      try {
+        await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').doc(jobId).delete();
+      } catch {}
+    }
+    persistFreelanceJobs(freelanceJobs.filter(j => j.id !== jobId));
+    if (selectedFreelanceJob?.id === jobId) setSelectedFreelanceJob(null);
+    setNotification({ type: 'success', text: 'Đã xóa việc tìm người thành công.' });
+  };
+
+  const handleOpenFreelanceApply = (job) => {
+    setApplyingFreelanceJob(job);
+    setFreelanceApplyForm({
+      contact: currentUser?.email || currentUser?.phone || '',
+      note: ''
+    });
+  };
+
+  const handleSubmitFreelanceApply = async (e) => {
+    if (e) e.preventDefault();
+    if (!applyingFreelanceJob) return;
+    if (!freelanceApplyForm.contact.trim()) {
+      alert('Vui lòng nhập thông tin liên hệ (Email / SĐT / Zalo) để người đăng liên hệ.');
+      return;
+    }
+
+    const sid = String(currentUser?.studentId || currentUser?.mssv || '522H0045').toUpperCase();
+    const sname = currentUser?.fullName || currentUser?.name || 'Sinh viên TDTU';
+    const existingApplicants = Array.isArray(applyingFreelanceJob.applicants) ? applyingFreelanceJob.applicants : [];
+    if (existingApplicants.some(a => String(a.studentId).toUpperCase() === sid)) {
+      setNotification({ type: 'error', text: 'Bạn đã đăng ký nhận việc này rồi.' });
+      setApplyingFreelanceJob(null);
+      return;
+    }
+
+    const newApplicant = {
+      studentId: sid,
+      studentName: sname,
+      contact: freelanceApplyForm.contact.trim(),
+      note: freelanceApplyForm.note.trim(),
+      appliedAt: Date.now()
+    };
+    const nextApplicants = [...existingApplicants, newApplicant];
+    const updated = freelanceJobs.map(item =>
+      item.id === applyingFreelanceJob.id ? { ...item, applicants: nextApplicants } : item
+    );
+
+    if ((window as any).FirebaseService?.db) {
+      try {
+        await (window as any).FirebaseService.db.collection('tdtu_freelance_jobs').doc(applyingFreelanceJob.id).update({
+          applicants: nextApplicants
+        });
+      } catch {}
+    }
+
+    persistFreelanceJobs(updated);
+    setApplyingFreelanceJob(null);
+    setNotification({ type: 'success', text: `Đã gửi đăng ký nhận việc "${applyingFreelanceJob.title}" thành công!` });
+  };
+
+  const filteredFreelanceJobs = freelanceJobs.filter(job => {
+    const curSem = activeSemester || localStorage.getItem('tdtu_active_semester') || 'hk1_2026_2027';
+    if (job.semesterId && job.semesterId !== curSem) return false;
+    if (freelancePriorityFilter !== 'all' && job.priority !== freelancePriorityFilter) return false;
+    if (freelanceSearch.trim()) {
+      const q = freelanceSearch.toLowerCase();
+      const matchTitle = String(job.title || '').toLowerCase().includes(q);
+      const matchDesc = String(job.description || '').toLowerCase().includes(q);
+      const matchComp = String(job.compensation || '').toLowerCase().includes(q);
+      if (!matchTitle && !matchDesc && !matchComp) return false;
+    }
+    return true;
+  });
+
   const filteredJds = publishedJds.filter(jd => {
     if (fieldFilter !== 'all' && jd.field !== fieldFilter) return false;
     if (searchQuery.trim()) {
@@ -581,6 +876,16 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 <span>Đăng tin tuyển dụng mới</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setIsCreateFreelanceOpen(true)}
+              className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-[#ebf3ff] text-[#003087] border border-[#003087] rounded-lg text-[13.5px] font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg className="w-4 h-4 text-[#003087] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>Đăng việc tìm người</span>
+            </button>
           </div>
         )}
 
@@ -613,87 +918,224 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <h2 className="text-[15.5px] sm:text-[16px] font-bold text-[#003087] text-left">
                 Thông báo & Hướng dẫn chính thức từ Khoa CNTT
               </h2>
+              {announcements.length > 0 && (
+                <p className="text-[12px] text-[#4b5563]">
+                  Ghim mặc định {Math.min(3, announcements.length)}/{announcements.length} thông báo mới nhất
+                </p>
+              )}
             </div>
           </div>
 
-          {(isLecturer || isAdmin) && (
-            <button
-              type="button"
-              onClick={() => setShowBroadcastModal(true)}
-              title="Phát thông báo học vụ tới Toàn trường, Giảng viên hoặc Nhóm sinh viên"
-              className="w-full sm:w-auto px-5 py-2.5 min-h-[38px] bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            >
-              <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-              </svg>
-              <span>Phát thông báo học vụ</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Chuyển đổi Gallery View / List View (đồng bộ Student & Lecturer) */}
+            <div className="flex items-center bg-[#f8fafc] border border-[#e5e7eb] p-0.5 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setAnnouncementViewMode('gallery')}
+                title="Chế độ Gallery (Lưới)"
+                className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  announcementViewMode === 'gallery'
+                    ? 'bg-[#003087] text-white shadow-xs'
+                    : 'text-[#4b5563] hover:text-[#003087]'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span>Gallery</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAnnouncementViewMode('list')}
+                title="Chế độ List (Danh sách)"
+                className={`px-2.5 py-1.5 rounded text-[12px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  announcementViewMode === 'list'
+                    ? 'bg-[#003087] text-white shadow-xs'
+                    : 'text-[#4b5563] hover:text-[#003087]'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>List</span>
+              </button>
+            </div>
+
+            {(isLecturer || isAdmin) && (
+              <button
+                type="button"
+                onClick={() => setShowBroadcastModal(true)}
+                title="Phát thông báo học vụ tới Toàn trường, Giảng viên hoặc Nhóm sinh viên"
+                className="w-full sm:w-auto px-5 py-2.5 min-h-[38px] bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              >
+                <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                </svg>
+                <span>Phát thông báo học vụ</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Danh sách thông báo */}
+        {/* Danh sách thông báo (Default ghim 3 thông báo mới nhất, ẩn từ thông báo thứ 4 trở đi) */}
         {announcements.length === 0 ? (
           <div className="text-center py-6 text-[14.5px] text-[#1f2937] font-semibold">
             Chưa có thông báo nào từ Giảng viên trong đợt này.
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {announcements.map(anc => (
-              <div
-                key={anc.id}
-                className={`p-4 rounded-xl border transition flex flex-col justify-between ${
-                  anc.priority === 'high'
-                    ? 'bg-[#fef2f2] border-[#fecaca]'
-                    : 'bg-[#f8fafc] border-[#e5e7eb]'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className={`px-2 py-0.5 rounded text-[12.5px] font-bold ${
+        ) : (() => {
+          const visibleAnnouncements = announcementsExpanded ? announcements : announcements.slice(0, 3);
+          const hiddenCount = Math.max(0, announcements.length - 3);
+
+          return (
+            <div className="space-y-4">
+              {announcementViewMode === 'gallery' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {visibleAnnouncements.map((anc, idx) => (
+                    <div
+                      key={anc.id}
+                      className={`p-4 rounded-xl border transition flex flex-col justify-between ${
                         anc.priority === 'high'
-                          ? 'bg-white text-[#dc2626] border border-[#fecaca]'
-                          : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
-                      }`}>
-                        {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
-                      </span>
-                      {anc.targetAudience && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
-                          {anc.targetAudience}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[14px] text-[#1f2937] font-mono">{anc.date || '01/09/2026'}</span>
-                  </div>
-
-                  <h3 className={`text-[13px] font-bold line-clamp-2 ${
-                    anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'
-                  }`}>
-                    {anc.title}
-                  </h3>
-
-                  <p className="text-[13.5px] text-[#4b5563] leading-relaxed line-clamp-3 text-justify">
-                    {anc.content}
-                  </p>
-                </div>
-
-                <div className="pt-2.5 mt-3 border-t border-[#e5e7eb] flex items-center justify-between text-[14px] text-[#1f2937]">
-                  <span className="font-semibold truncate max-w-[200px]">{anc.author} · {anc.authorRole}</span>
-                  {(isLecturer || isAdmin) && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteAnnouncement(anc.id)}
-                      className="text-[#dc2626] font-bold hover:underline cursor-pointer"
-                      title="Xóa thông báo"
+                          ? 'bg-[#fef2f2] border-[#fecaca]'
+                          : 'bg-[#f8fafc] border-[#e5e7eb]'
+                      }`}
                     >
-                      Xóa
-                    </button>
-                  )}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {idx < 3 && (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
+                                Ghim #{idx + 1}
+                              </span>
+                            )}
+                            <span className={`px-2 py-0.5 rounded text-[12px] font-bold ${
+                              anc.priority === 'high'
+                                ? 'bg-white text-[#dc2626] border border-[#fecaca]'
+                                : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
+                            }`}>
+                              {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
+                            </span>
+                            {anc.targetAudience && (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
+                                {anc.targetAudience}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[12.5px] text-[#1f2937] font-mono shrink-0">{anc.date || '01/09/2026'}</span>
+                        </div>
+
+                        <h3 className={`text-[13.5px] font-bold line-clamp-2 ${
+                          anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'
+                        }`}>
+                          {anc.title}
+                        </h3>
+
+                        <p className="text-[13px] text-[#4b5563] leading-relaxed line-clamp-3 text-justify">
+                          {anc.content}
+                        </p>
+                      </div>
+
+                      <div className="pt-2.5 mt-3 border-t border-[#e5e7eb] flex items-center justify-between text-[12.5px] text-[#1f2937]">
+                        <span className="font-semibold truncate max-w-[200px]">{anc.author} · {anc.authorRole}</span>
+                        {(isLecturer || isAdmin) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAnnouncement(anc.id)}
+                            className="text-[#dc2626] font-bold hover:underline cursor-pointer"
+                            title="Xóa thông báo"
+                          >
+                            Xóa
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ) : (
+                <div className="flex flex-col divide-y divide-[#e5e7eb] border border-[#e5e7eb] rounded-xl overflow-hidden bg-white">
+                  {visibleAnnouncements.map((anc, idx) => (
+                    <div
+                      key={anc.id}
+                      className={`p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                        anc.priority === 'high' ? 'bg-[#fef2f2]/70 hover:bg-[#fef2f2]' : 'hover:bg-[#f8fafc]'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {idx < 3 && (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#003087] text-white">
+                              Ghim #{idx + 1}
+                            </span>
+                          )}
+                          <span className={`px-2 py-0.5 rounded text-[11.5px] font-bold ${
+                            anc.priority === 'high'
+                              ? 'bg-white text-[#dc2626] border border-[#fecaca]'
+                              : 'bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]'
+                          }`}>
+                            {anc.priority === 'high' ? 'Khẩn' : 'Chính thức'}
+                          </span>
+                          {anc.targetAudience && (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#f1f5f9] text-[#4b5563] border border-[#e2e8f0]">
+                              {anc.targetAudience}
+                            </span>
+                          )}
+                          <h3 className={`text-[13.5px] font-bold truncate ${
+                            anc.priority === 'high' ? 'text-[#dc2626]' : 'text-[#1f2937]'
+                          }`}>
+                            {anc.title}
+                          </h3>
+                        </div>
+                        <p className="text-[12.5px] text-[#4b5563] line-clamp-1">
+                          {anc.content}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 text-[12px] text-[#4b5563]">
+                        <span className="font-semibold truncate max-w-[180px]">{anc.author}</span>
+                        <span className="font-mono text-[#1f2937]">{anc.date || '01/09/2026'}</span>
+                        {(isLecturer || isAdmin) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAnnouncement(anc.id)}
+                            className="text-[#dc2626] font-bold hover:underline cursor-pointer"
+                            title="Xóa thông báo"
+                          >
+                            Xóa
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {hiddenCount > 0 && (
+                <div className="flex justify-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setAnnouncementsExpanded(prev => !prev)}
+                    className="px-4 py-2 rounded-lg border border-[#cbd5e1] bg-[#f8fafc] hover:bg-[#ebf3ff] hover:border-[#003087] text-[#003087] text-[12.5px] font-bold transition flex items-center gap-2 cursor-pointer"
+                  >
+                    {announcementsExpanded ? (
+                      <>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7" />
+                        </svg>
+                        <span>Thu gọn (chỉ hiện 3 thông báo mới nhất)</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                        <span>Xem thêm {hiddenCount} thông báo cũ hơn</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* 3. STUDENT VIEW: BẢNG TIN JD */}
@@ -754,7 +1196,111 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             );
           })()}
 
-          {/* Filter Bar */}
+          {/* Chuyển đổi giữa Thực tập doanh nghiệp & Việc tìm người (Task ngắn) */}
+          <div className="flex overflow-x-auto no-scrollbar border-b border-[#e5e7eb] text-[14px] font-bold gap-6">
+            <button
+              type="button"
+              onClick={() => setStudentSectionTab('jds')}
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                studentSectionTab === 'jds'
+                  ? 'border-[#003087] text-[#003087]'
+                  : 'border-transparent text-[#1f2937] hover:text-[#003087]'
+              }`}
+            >
+              <span>Thực tập doanh nghiệp</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12px] font-bold">
+                {filteredJds.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStudentSectionTab('freelance')}
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                studentSectionTab === 'freelance'
+                  ? 'border-[#003087] text-[#003087]'
+                  : 'border-transparent text-[#1f2937] hover:text-[#003087]'
+              }`}
+            >
+              <span>Việc tìm người (Task ngắn)</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] text-[12px] font-bold">
+                {filteredFreelanceJobs.filter(j => j.status !== 'closed').length}
+              </span>
+            </button>
+          </div>
+
+          {studentSectionTab === 'jds' && (
+            <div className="space-y-6">
+              {/* Spotlight "Việc tìm người" hiển thị nhanh trên Student-side */}
+              {(() => {
+                const openFreelance = filteredFreelanceJobs.filter(j => j.status !== 'closed');
+                if (openFreelance.length === 0) return null;
+                return (
+                  <div className="bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-xs space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]">
+                          Việc tìm người
+                        </span>
+                        <h3 className="text-[14.5px] font-bold text-[#003087]">
+                          Task ngắn hạn đang mở ({openFreelance.length})
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setStudentSectionTab('freelance')}
+                        className="text-[12.5px] font-bold text-[#003087] hover:underline cursor-pointer shrink-0"
+                      >
+                        Xem tất cả →
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {openFreelance.slice(0, 3).map(job => {
+                        const pMeta = getFreelancePriorityMeta(job.priority);
+                        const dInfo = getFreelanceDeadlineInfo(job.deadline);
+                        const cardStyle = getFreelanceCardStyle(job);
+                        return (
+                          <div
+                            key={job.id}
+                            style={cardStyle}
+                            onClick={() => setSelectedFreelanceJob(job)}
+                            className="rounded-xl border p-3.5 shadow-2xs hover:shadow-sm transition cursor-pointer flex flex-col justify-between space-y-2"
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${pMeta.badgeClass}`}>
+                                    {pMeta.label}
+                                  </span>
+                                  {job.label && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 text-[#1f2937] border border-[#cbd5e1]">
+                                      {job.label}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[11px] font-bold text-[#dc2626]">
+                                  {dInfo.badgeText || dInfo.text}
+                                </span>
+                              </div>
+                              <div className="font-bold text-[13.5px] text-[#1f2937] line-clamp-1">
+                                {job.title}
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-[11.5px] text-[#4b5563] pt-1 border-t border-black/5">
+                              <span className="font-bold text-[#003087] truncate max-w-[140px]">
+                                {job.compensation || 'Trao đổi'}
+                              </span>
+                              <span>Đăng: {formatFreelancePostedDate(job.createdAt)}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Filter Bar */}
           <div className="bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="relative flex-1">
               <input
@@ -934,6 +1480,162 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               ))
             )}
           </div>
+            </div>
+          )}
+
+          {/* Tab Việc tìm người (Freelancer-style Task Board cho Sinh viên) */}
+          {studentSectionTab === 'freelance' && (
+            <div className="space-y-5">
+              {/* Filter Bar Việc tìm người */}
+              <div className="bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={freelanceSearch}
+                    onChange={(e) => setFreelanceSearch(e.target.value)}
+                    placeholder="Tìm tên job, mô tả công việc, thù lao..."
+                    style={{ paddingLeft: "44px" }}
+                    className="w-full pr-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[14px] text-[#1f2937] font-medium outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                  <svg className="w-4 h-4 text-[#1f2937]/50 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+
+                <select
+                  value={freelancePriorityFilter}
+                  onChange={(e) => setFreelancePriorityFilter(e.target.value)}
+                  className="w-full md:w-auto px-3 py-2.5 rounded-lg border border-[#e5e7eb] bg-white text-[13.5px] font-semibold text-[#1f2937] focus:border-[#003087] outline-none cursor-pointer"
+                >
+                  <option value="all">Mức độ ưu tiên: Tất cả</option>
+                  <option value="urgent">Khẩn cấp</option>
+                  <option value="priority">Ưu tiên</option>
+                  <option value="normal">Bình thường</option>
+                </select>
+              </div>
+
+              <div className="text-[14px] font-bold text-[#1f2937] px-1">
+                Hiển thị {filteredFreelanceJobs.length} công việc ngắn hạn
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredFreelanceJobs.length === 0 ? (
+                  <div className="col-span-full bg-white border border-[#e5e7eb] rounded-xl p-10 text-center space-y-2 shadow-xs">
+                    <div className="font-bold text-[#1f2937] text-[15px]">
+                      Chưa có công việc "Việc tìm người" nào phù hợp
+                    </div>
+                    <p className="text-[13.5px] text-[#4b5563] max-w-md mx-auto">
+                      Các task ngắn hạn, dự án hỗ trợ từ Giảng viên hoặc Doanh nghiệp sẽ hiển thị tại đây.
+                    </p>
+                  </div>
+                ) : (
+                  filteredFreelanceJobs.map(job => {
+                    const pMeta = getFreelancePriorityMeta(job.priority);
+                    const dInfo = getFreelanceDeadlineInfo(job.deadline);
+                    const cardStyle = getFreelanceCardStyle(job);
+                    const sid = String(currentUser?.studentId || currentUser?.mssv || '522H0045').toUpperCase();
+                    const hasApplied = Array.isArray(job.applicants) && job.applicants.some(a => String(a.studentId).toUpperCase() === sid);
+                    const isClosed = job.status === 'closed';
+
+                    return (
+                      <div
+                        key={job.id}
+                        style={cardStyle}
+                        className="border rounded-xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${pMeta.badgeClass}`}>
+                                {pMeta.label}
+                              </span>
+                              {job.label && (
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${
+                                  job.label.toLowerCase().includes('emergency') || job.label.toLowerCase().includes('khẩn')
+                                    ? 'bg-[#fef2f2] text-[#dc2626] border-[#fecaca]'
+                                    : 'bg-white/90 text-[#1f2937] border-[#cbd5e1]'
+                                }`}>
+                                  {job.label}
+                                </span>
+                              )}
+                            </div>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${
+                              isClosed
+                                ? 'bg-slate-100 text-slate-600 border-slate-300'
+                                : dInfo.isExpired
+                                  ? 'bg-[#fef2f2] text-[#dc2626] border-[#fecaca]'
+                                  : 'bg-white/90 text-[#003087] border-[#bfdbfe]'
+                            }`}>
+                              {isClosed ? 'Đã đóng' : (dInfo.badgeText || dInfo.text)}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h3 className="text-[15.5px] font-bold text-[#1f2937] leading-snug">
+                              {job.title}
+                            </h3>
+                            <div className="text-[12px] text-[#4b5563] font-semibold mt-1 flex items-center justify-between gap-2 flex-wrap">
+                              <span>Người đăng: {job.authorName}</span>
+                              <span>Ngày đăng: {formatFreelancePostedDate(job.createdAt)}</span>
+                            </div>
+                          </div>
+
+                          <p className="text-[13px] text-[#1f2937] leading-relaxed line-clamp-3 text-justify">
+                            {job.description}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-black/10 space-y-3">
+                          <div className="flex items-center justify-between text-[13px]">
+                            <div>
+                              <span className="text-[11px] uppercase font-bold text-[#4b5563] block">
+                                THÙ LAO
+                              </span>
+                              <span className={`font-bold ${job.compensation ? 'text-[#003087]' : 'text-[#4b5563]'}`}>
+                                {job.compensation || 'Không thù lao / Trao đổi'}
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-[11px] uppercase font-bold text-[#4b5563] block">
+                                DEADLINE
+                              </span>
+                              <span className="font-bold text-[#1f2937]">
+                                {dInfo.text}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedFreelanceJob(job)}
+                              className="px-3 py-2 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[12.5px] font-bold transition cursor-pointer"
+                            >
+                              Chi tiết
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isClosed || hasApplied}
+                              onClick={() => handleOpenFreelanceApply(job)}
+                              className={`px-3 py-2 rounded-lg text-[12.5px] font-bold transition cursor-pointer ${
+                                hasApplied
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default'
+                                  : isClosed
+                                    ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
+                                    : 'bg-[#003087] hover:bg-[#002266] text-white'
+                              }`}
+                            >
+                              {hasApplied ? 'Đã nhận việc' : (isClosed ? 'Đã đóng' : 'Nhận việc')}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -983,6 +1685,21 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               <span>Hồ sơ SV ứng tuyển</span>
               <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[12.5px] font-bold">
                 {applications.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLecturerSubTab('freelance')}
+              className={`pb-3 px-2 border-b-2 transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                lecturerSubTab === 'freelance'
+                  ? 'border-[#003087] text-[#003087]'
+                  : 'border-transparent text-[#1f2937] hover:text-[#003087]'
+              }`}
+            >
+              <span>Việc tìm người</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] text-[12.5px] font-bold">
+                {filteredFreelanceJobs.length}
               </span>
             </button>
           </div>
@@ -1465,6 +2182,138 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
               </div>
             </div>
           )}
+
+          {/* SubTab 4: Quản lý mục Việc tìm người (Task ngắn kiểu Freelancer) */}
+          {lecturerSubTab === 'freelance' && (
+            <div className="space-y-4">
+              <div className="bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-[15.5px] font-bold text-[#003087]">
+                    Danh sách Việc tìm người (Task ngắn hạn)
+                  </h3>
+                  <p className="text-[12.5px] text-[#4b5563]">
+                    Đăng và theo dõi các công việc ngắn hạn, dự án hỗ trợ hoặc freelance dành cho sinh viên.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateFreelanceOpen(true)}
+                  className="px-4 py-2.5 bg-[#003087] hover:bg-[#002266] text-white rounded-lg text-[13px] font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                >
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Thêm việc tìm người</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredFreelanceJobs.length === 0 ? (
+                  <div className="col-span-full bg-white border border-[#e5e7eb] rounded-xl p-10 text-center space-y-2 shadow-xs">
+                    <div className="font-bold text-[#1f2937] text-[15px]">
+                      Chưa có bài đăng Việc tìm người nào
+                    </div>
+                    <p className="text-[13.5px] text-[#4b5563] max-w-md mx-auto">
+                      Nhấn nút "Thêm việc tìm người" để tạo công việc ngắn hạn mới cho sinh viên.
+                    </p>
+                  </div>
+                ) : (
+                  filteredFreelanceJobs.map(job => {
+                    const pMeta = getFreelancePriorityMeta(job.priority);
+                    const dInfo = getFreelanceDeadlineInfo(job.deadline);
+                    const cardStyle = getFreelanceCardStyle(job);
+                    const applicantsCount = Array.isArray(job.applicants) ? job.applicants.length : 0;
+                    const isClosed = job.status === 'closed';
+
+                    return (
+                      <div
+                        key={job.id}
+                        style={cardStyle}
+                        className="border rounded-xl p-5 shadow-xs flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${pMeta.badgeClass}`}>
+                                {pMeta.label}
+                              </span>
+                              {job.label && (
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${
+                                  job.label.toLowerCase().includes('emergency') || job.label.toLowerCase().includes('khẩn')
+                                    ? 'bg-[#fef2f2] text-[#dc2626] border-[#fecaca]'
+                                    : 'bg-white/90 text-[#1f2937] border-[#cbd5e1]'
+                                }`}>
+                                  {job.label}
+                                </span>
+                              )}
+                            </div>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${
+                              isClosed
+                                ? 'bg-slate-100 text-slate-600 border-slate-300'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}>
+                              {isClosed ? 'Đã đóng' : 'Đang mở'}
+                            </span>
+                          </div>
+
+                          <h4 className="font-bold text-[15px] text-[#1f2937] leading-snug">
+                            {job.title}
+                          </h4>
+
+                          <p className="text-[13px] text-[#4b5563] line-clamp-3 text-justify">
+                            {job.description}
+                          </p>
+
+                          <div className="text-[12.5px] space-y-1 pt-1">
+                            <div className="flex justify-between">
+                              <span className="text-[#4b5563]">Ngày đăng:</span>
+                              <span className="font-bold text-[#1f2937]">{formatFreelancePostedDate(job.createdAt)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#4b5563]">Deadline:</span>
+                              <span className="font-bold text-[#1f2937]">{dInfo.text} {dInfo.badgeText ? `(${dInfo.badgeText})` : ''}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#4b5563]">Thù lao:</span>
+                              <span className="font-bold text-[#003087]">{job.compensation || 'Không thù lao'}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#4b5563]">Sinh viên nhận việc:</span>
+                              <span className="font-bold text-[#dc2626]">{applicantsCount} SV</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#e5e7eb] flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFreelanceJob(job)}
+                            className="flex-1 px-3 py-2 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[12px] font-bold transition cursor-pointer"
+                          >
+                            Xem ({applicantsCount})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFreelanceStatus(job)}
+                            className="px-3 py-2 rounded-lg border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[12px] font-bold transition cursor-pointer"
+                          >
+                            {isClosed ? 'Mở lại' : 'Đóng'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteFreelanceJob(job.id)}
+                            className="px-3 py-2 rounded-lg border border-[#fecaca] text-[#dc2626] hover:bg-[#fef2f2] text-[12px] font-bold transition cursor-pointer"
+                          >
+                            Xóa
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1914,6 +2763,385 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
             }
           }}
         />
+      )}
+
+      {/* 8. MODAL: Tạo mới "Việc tìm người" (Task ngắn kiểu Freelancer) */}
+      {isCreateFreelanceOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h2 className="text-[17px] font-bold text-[#003087]">
+                  Đăng Việc tìm người (Task ngắn hạn)
+                </h2>
+                <p className="text-[12px] text-[#4b5563]">
+                  Điền thông tin ngắn gọn để sinh viên nhận việc nhanh chóng.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCreateFreelanceOpen(false)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold cursor-pointer p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateFreelanceJob} className="space-y-4">
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Tên job <span className="text-[#dc2626]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newFreelanceJob.title}
+                  onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, title: e.target.value })}
+                  placeholder="VD: Thiết kế Landing Page sự kiện Khoa CNTT"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13.5px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Mô tả công việc <span className="text-[#dc2626]">*</span>
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={newFreelanceJob.description}
+                  onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, description: e.target.value })}
+                  placeholder="Mô tả ngắn gọn yêu cầu đầu ra, kỹ năng cần có..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13.5px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                    Thời hạn <span className="text-[#dc2626]">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={newFreelanceJob.deadline}
+                    onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, deadline: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13.5px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                    Mức độ ưu tiên
+                  </label>
+                  <select
+                    value={newFreelanceJob.priority}
+                    onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, priority: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[13.5px] font-semibold text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087] cursor-pointer"
+                  >
+                    <option value="normal">Bình thường</option>
+                    <option value="priority">Ưu tiên</option>
+                    <option value="urgent">Khẩn cấp</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Thù lao (nếu có)
+                </label>
+                <input
+                  type="text"
+                  value={newFreelanceJob.compensation}
+                  onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, compensation: e.target.value })}
+                  placeholder="VD: 500.000đ, 1.000.000đ / task, hoặc để trống nếu không có"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13.5px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1.5">
+                  Nhãn / Label cho task
+                </label>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {['Emergency (Khẩn)', 'Lập trình', 'Thiết kế UI/UX', 'Dữ liệu / AI', 'Hỗ trợ sự kiện'].map(presetLabel => (
+                    <button
+                      key={presetLabel}
+                      type="button"
+                      onClick={() => setNewFreelanceJob({ ...newFreelanceJob, label: presetLabel })}
+                      className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold border transition cursor-pointer ${
+                        newFreelanceJob.label === presetLabel
+                          ? 'bg-[#003087] text-white border-[#003087]'
+                          : 'bg-[#f8fafc] text-[#1f2937] border-[#cbd5e1] hover:border-[#003087]'
+                      }`}
+                    >
+                      {presetLabel}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={newFreelanceJob.label}
+                  onChange={(e) => setNewFreelanceJob({ ...newFreelanceJob, label: e.target.value })}
+                  placeholder="Hoặc nhập nhãn tùy chỉnh (VD: Frontend React, Khẩn cấp...)"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#cbd5e1] text-[13px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1.5">
+                  Màu sắc bản tin (8 Gradient có sẵn hoặc Color Picker)
+                </label>
+                <div className="p-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] space-y-3">
+                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                    {FREELANCE_GRADIENTS.map(preset => {
+                      const isSelected = newFreelanceJob.colorMode === 'preset' && newFreelanceJob.gradientId === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          title={preset.name}
+                          onClick={() => setNewFreelanceJob({ ...newFreelanceJob, colorMode: 'preset', gradientId: preset.id })}
+                          style={{ background: preset.bg, borderColor: isSelected ? preset.accent : preset.border }}
+                          className={`h-9 rounded-lg border-2 flex items-center justify-center transition cursor-pointer ${
+                            isSelected ? 'ring-2 ring-offset-1 ring-[#003087] scale-105' : 'hover:scale-105'
+                          }`}
+                        >
+                          <span
+                            className="w-3.5 h-3.5 rounded-full"
+                            style={{ backgroundColor: preset.accent }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#e5e7eb]">
+                    <div className="flex items-center gap-2.5">
+                      <label className="text-[12px] font-semibold text-[#4b5563]">
+                        Chọn màu tùy ý:
+                      </label>
+                      <input
+                        type="color"
+                        value={newFreelanceJob.customColor}
+                        onChange={(e) => setNewFreelanceJob({
+                          ...newFreelanceJob,
+                          colorMode: 'custom',
+                          customColor: e.target.value
+                        })}
+                        className="w-9 h-7 p-0.5 rounded border border-[#cbd5e1] bg-white cursor-pointer"
+                      />
+                      <span className="text-[11.5px] font-mono text-[#1f2937]">
+                        {newFreelanceJob.colorMode === 'custom' ? newFreelanceJob.customColor : 'Đang dùng Gradient mẫu'}
+                      </span>
+                    </div>
+                    <div
+                      style={getFreelanceCardStyle(newFreelanceJob)}
+                      className="px-3 py-1 rounded-lg border text-[11.5px] font-bold text-[#1f2937]"
+                    >
+                      Xem trước
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateFreelanceOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[13px] font-bold cursor-pointer"
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingFreelance}
+                  className="px-5 py-2.5 rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
+                >
+                  {savingFreelance ? 'Đang đăng...' : 'Đăng việc tìm người'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 9. MODAL: Chi tiết Việc tìm người & Danh sách Sinh viên nhận việc */}
+      {selectedFreelanceJob && (() => {
+        const pMeta = getFreelancePriorityMeta(selectedFreelanceJob.priority);
+        const dInfo = getFreelanceDeadlineInfo(selectedFreelanceJob.deadline);
+        const applicants = Array.isArray(selectedFreelanceJob.applicants) ? selectedFreelanceJob.applicants : [];
+        return (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto safe-bottom">
+              <div className="flex items-start justify-between gap-3 border-b border-[#e5e7eb] pb-3">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border ${pMeta.badgeClass}`}>
+                      {pMeta.label}
+                    </span>
+                    {selectedFreelanceJob.label && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]">
+                        {selectedFreelanceJob.label}
+                      </span>
+                    )}
+                    <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#f8fafc] text-[#1f2937] border border-[#e5e7eb]">
+                      Ngày đăng: {formatFreelancePostedDate(selectedFreelanceJob.createdAt)}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                      Deadline: {dInfo.text} {dInfo.badgeText ? `(${dInfo.badgeText})` : ''}
+                    </span>
+                  </div>
+                  <h2 className="text-[18px] font-bold text-[#1f2937]">
+                    {selectedFreelanceJob.title}
+                  </h2>
+                  <p className="text-[12.5px] text-[#4b5563] font-semibold">
+                    Người đăng: {selectedFreelanceJob.authorName} ({selectedFreelanceJob.authorRole})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFreelanceJob(null)}
+                  className="text-[#1f2937] hover:text-[#dc2626] font-bold cursor-pointer p-1"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-3 text-[13.5px] text-[#1f2937]">
+                <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e5e7eb] flex items-center justify-between">
+                  <span className="font-bold text-[#4b5563]">Thù lao:</span>
+                  <span className="font-bold text-[#003087] text-[14.5px]">
+                    {selectedFreelanceJob.compensation || 'Không thù lao / Trao đổi'}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-[#003087] mb-1">Mô tả công việc</h4>
+                  <p className="whitespace-pre-line leading-relaxed text-justify">
+                    {selectedFreelanceJob.description}
+                  </p>
+                </div>
+
+                {!isStudent && (
+                  <div className="pt-3 border-t border-[#e5e7eb] space-y-2.5">
+                    <h4 className="font-bold text-[#003087]">
+                      Sinh viên đã đăng ký nhận việc ({applicants.length})
+                    </h4>
+                    {applicants.length === 0 ? (
+                      <div className="text-[13px] text-[#4b5563] italic">
+                        Chưa có sinh viên nào đăng ký nhận việc này.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {applicants.map((app, idx) => (
+                          <div key={idx} className="p-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] space-y-1">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-[#1f2937]">
+                                {app.studentName} ({app.studentId})
+                              </span>
+                              <span className="text-[11.5px] text-[#4b5563]">
+                                {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : ''}
+                              </span>
+                            </div>
+                            <div className="text-[12.5px] text-[#003087] font-semibold">
+                              Liên hệ: {app.contact}
+                            </div>
+                            {app.note && (
+                              <div className="text-[12.5px] text-[#4b5563]">
+                                Ghi chú: {app.note}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedFreelanceJob(null)}
+                  className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[13px] font-bold cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 10. MODAL: Sinh viên đăng ký nhận việc nhanh */}
+      {applyingFreelanceJob && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl sm:max-w-md w-full p-5 sm:p-6 space-y-4 safe-bottom">
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h2 className="text-[16px] font-bold text-[#003087]">
+                  Đăng ký nhận việc
+                </h2>
+                <p className="text-[12.5px] text-[#4b5563] font-semibold line-clamp-1">
+                  {applyingFreelanceJob.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApplyingFreelanceJob(null)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold cursor-pointer p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitFreelanceApply} className="space-y-3.5">
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Thông tin liên hệ (Email / SĐT / Zalo) <span className="text-[#dc2626]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={freelanceApplyForm.contact}
+                  onChange={(e) => setFreelanceApplyForm({ ...freelanceApplyForm, contact: e.target.value })}
+                  placeholder="VD: 522H0045@student.tdtu.edu.vn / 090..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-bold text-[#1f2937] mb-1">
+                  Lời nhắn / Kinh nghiệm liên quan
+                </label>
+                <textarea
+                  rows={3}
+                  value={freelanceApplyForm.note}
+                  onChange={(e) => setFreelanceApplyForm({ ...freelanceApplyForm, note: e.target.value })}
+                  placeholder="Giới thiệu ngắn kỹ năng hoặc link sản phẩm mẫu..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] text-[13px] text-[#1f2937] outline-none focus:ring-2 focus:ring-[#003087]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
+                <button
+                  type="button"
+                  onClick={() => setApplyingFreelanceJob(null)}
+                  className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-[13px] font-bold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-[13px] font-bold cursor-pointer"
+                >
+                  Xác nhận nhận việc
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
