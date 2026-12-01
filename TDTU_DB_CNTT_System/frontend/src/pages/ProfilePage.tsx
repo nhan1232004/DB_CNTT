@@ -887,105 +887,200 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
       </div>
 
       {/* ================================================================= */}
-      {/* PHẦN 2: CHỨNG CHỈ CỦA MÌNH (NGOẠI NGỮ & TIN HỌC)                 */}
+      {/* PHẦN 2: CHỨNG CHỈ NGOẠI NGỮ (TRÁI) & THÀNH TỰU BỔ TRỢ (PHẢI)      */}
       {/* ================================================================= */}
-      <div className="bg-white  p-6 rounded-xl border border-[#e5e7eb]  shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg"></span>
-              <h3 className="text-base font-bold text-[#1f2937] ">
-                Chứng chỉ Ngoại ngữ của bạn
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        {/* Cột trái: Chứng chỉ Ngoại ngữ */}
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base font-bold text-[#1f2937]">
+                Chứng chỉ Ngoại ngữ
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087]  ">
-                {certs.length} chứng chỉ đã ghi nhận
+              <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087]">
+                {certs.length} chứng chỉ
               </span>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => { if (onNavigateTab) onNavigateTab('certs'); }}
-            className="px-3.5 py-1.5 bg-[#ebf3ff]  text-[#003087]  border border-[#bfdbfe]  rounded-xl text-xs font-bold hover:bg-[#ebf3ff] transition flex items-center gap-1 cursor-pointer self-start sm:self-auto shrink-0"
-          >
-            <span>+ Quản lý & Nộp chứng chỉ mới</span>
-            <span>→</span>
-          </button>
-        </div>
-
-        {certs.length === 0 ? (
-          <div className="p-8 text-center text-[#1f2937] bg-[#f8fafc]  rounded-xl border border-dashed border-[#e5e7eb] ">
-            <p className="text-xs">Bạn chưa nộp chứng chỉ ngoại ngữ nào.</p>
             <button
               type="button"
               onClick={() => { if (onNavigateTab) onNavigateTab('certs'); }}
-              className="mt-2 text-xs text-[#003087]  font-bold hover:underline"
+              className="px-3 py-1.5 bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe] rounded-xl text-xs font-bold hover:bg-[#dbeafe] transition flex items-center gap-1 cursor-pointer shrink-0"
             >
-              + Khai báo chứng chỉ ngay &rarr;
+              <span>+ Nộp chứng chỉ</span>
+              <span>→</span>
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {certs.map(cert => (
-              <div
-                key={cert.id}
-                className="p-4 rounded-xl border border-[#e5e7eb]  bg-[#f8fafc]  flex flex-col justify-between space-y-3 hover:border-blue-400 transition"
+
+          {certs.length === 0 ? (
+            <div className="flex-1 p-6 text-center text-[#4b5563] bg-[#f8fafc] rounded-xl border border-dashed border-[#cbd5e1] flex flex-col items-center justify-center">
+              <p className="text-xs font-semibold text-[#1f2937]">Chưa có chứng chỉ ngoại ngữ nào.</p>
+              <button
+                type="button"
+                onClick={() => { if (onNavigateTab) onNavigateTab('certs'); }}
+                className="mt-2 text-xs text-[#003087] font-bold hover:underline cursor-pointer"
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 bg-[#ebf3ff]  text-blue-800  rounded text-[11.5px] font-bold">
-                      {cert.type || 'Ngoại ngữ'}
-                    </span>
-                    <span className="text-[10px] text-[#1f2937]">
-                      Thi: {cert.examDate || '—'} · Cấp: {cert.issueDate || cert.examDate || '—'}
-                    </span>
-                  </div>
-
-                  <div className="font-bold text-[#1f2937]  text-sm">
-                    {cert.name}
-                  </div>
-
-                  <div className="flex items-baseline gap-2 text-xs">
-                    <span className="font-black text-lg text-[#003087] ">
-                      {cert.score}
-                    </span>
-                    {cert.level && (
-                      <span className="px-2 py-0.5 bg-[#ebf3ff]  text-[#003087]  rounded text-[11px] font-bold">
-                        {cert.level}
+                + Khai báo ngay →
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {certs.map(cert => (
+                <div
+                  key={cert.id}
+                  className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] flex flex-col justify-between space-y-3 hover:border-blue-400 transition"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="px-2 py-0.5 bg-[#ebf3ff] text-blue-800 rounded text-[11px] font-bold">
+                        {cert.type || 'Ngoại ngữ'}
                       </span>
+                      <span className="text-[10.5px] text-[#4b5563]">
+                        {cert.examDate || cert.issueDate || '—'}
+                      </span>
+                    </div>
+
+                    <div className="font-bold text-[#1f2937] text-sm">
+                      {cert.name}
+                    </div>
+
+                    <div className="flex items-baseline gap-2 text-xs">
+                      <span className="font-black text-lg text-[#003087]">
+                        {cert.score}
+                      </span>
+                      {cert.level && (
+                        <span className="px-2 py-0.5 bg-[#ebf3ff] text-[#003087] rounded text-[11px] font-bold">
+                          {cert.level}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-[12px] text-[#003087] font-semibold">
+                      {cert.status || 'Đã nộp'}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#e5e7eb]/60 flex items-center justify-between">
+                    <div className="text-[10.5px] text-[#4b5563] truncate max-w-[110px]" title={cert.driveLink || cert.fileName}>
+                      {cert.driveLink ? 'Google Drive' : (cert.fileName || 'Minh chứng')}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rawLink = cert.driveLink || (cert.proofData && String(cert.proofData).startsWith('http') ? cert.proofData : null);
+                        const safeLink = rawLink && window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(rawLink, '') : rawLink;
+                        if (safeLink) {
+                          window.open(safeLink, '_blank', 'noopener,noreferrer');
+                        } else {
+                          setPreviewCertModal(cert);
+                        }
+                      }}
+                      className="text-xs font-bold text-[#003087] hover:underline cursor-pointer flex items-center gap-1"
+                    >
+                      <span>Xem minh chứng</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Cột phải: Thành tựu, Thành tích & Chứng chỉ bổ trợ */}
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base font-bold text-[#1f2937]">
+                Thành tựu & Chứng chỉ bổ trợ
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#ebf3ff] text-[#003087]">
+                {achievements.length} mục
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleOpenAchievementModal(null)}
+              className="px-3.5 py-1.5 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <span>+ Thêm thành tựu</span>
+            </button>
+          </div>
+
+          {achievementToast && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+              {achievementToast}
+            </div>
+          )}
+
+          {achievements.length === 0 ? (
+            <div className="flex-1 p-6 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center flex flex-col items-center justify-center space-y-1">
+              <div className="text-xs font-bold text-[#1f2937]">Chưa có thành tựu / chứng chỉ bổ trợ</div>
+              <p className="text-[11.5px] text-[#4b5563]">
+                Thêm giải thưởng, học bổng hoặc chứng chỉ chuyên môn để làm điểm cộng hồ sơ.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {achievements.map(item => (
+                <div key={item.id} className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] flex flex-col justify-between gap-2.5">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
+                        {item.category || 'Thành tựu'}
+                      </span>
+                      <span className="text-[11px] font-bold text-[#4b5563]">
+                        {item.year || '—'}
+                      </span>
+                    </div>
+                    <h4 className="text-[13.5px] font-bold text-[#1f2937] leading-snug">{item.title}</h4>
+                    {item.issuer && (
+                      <div className="text-[11.5px] text-[#003087] font-semibold">
+                        {item.issuer}
+                      </div>
+                    )}
+                    {item.description && (
+                      <p className="text-[11.5px] text-[#4b5563] line-clamp-2">
+                        {item.description}
+                      </p>
                     )}
                   </div>
 
-                  <div className="text-[12px] text-[#003087] font-semibold flex items-center gap-1">
-                    <span>{cert.status || 'Đạt chuẩn tốt nghiệp TDTU'}</span>
+                  <div className="pt-2 border-t border-[#e5e7eb] flex items-center justify-between gap-2 flex-wrap">
+                    {item.proofLink ? (
+                      <a
+                        href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(item.proofLink) : item.proofLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11.5px] font-bold text-[#003087] hover:underline"
+                      >
+                        Minh chứng ↗
+                      </a>
+                    ) : (
+                      <span className="text-[11px] text-[#4b5563] italic">Không có link</span>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAchievementModal(item)}
+                        className="px-2 py-1 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-[11px] font-bold cursor-pointer"
+                      >
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAchievement(item.id)}
+                        className="px-2 py-1 rounded-lg border border-[#fecaca] text-[#dc2626] hover:bg-[#fef2f2] text-[11px] font-bold cursor-pointer"
+                      >
+                        Xóa
+                      </button>
+                    </div>
                   </div>
                 </div>
-
-                <div className="pt-2 border-t border-[#e5e7eb]/60  flex items-center justify-between">
-                  <div className="text-[10px] text-[#1f2937] truncate max-w-[140px]" title={cert.driveLink || cert.fileName}>
-                    {cert.driveLink ? ' Google Drive' : ` ${cert.fileName || 'Minh chứng'}`}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const rawLink = cert.driveLink || (cert.proofData && String(cert.proofData).startsWith('http') ? cert.proofData : null);
-                      const safeLink = rawLink && window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(rawLink, '') : rawLink;
-                      if (safeLink) {
-                        window.open(safeLink, '_blank', 'noopener,noreferrer');
-                      } else {
-                        setPreviewCertModal(cert);
-                      }
-                    }}
-                    className="text-xs font-bold text-[#003087]  hover:underline cursor-pointer flex items-center gap-1"
-                  >
-                    <span>Xem minh chứng</span>
-                    <span>↗</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Modal Preview Minh Chứng Chứng Chỉ */}
@@ -1046,103 +1141,6 @@ const ProfilePage = ({ currentUser, onNavigateTab, onSemesterChange, activeSemes
           </div>
         </div>
       )}
-
-      {/* ================================================================= */}
-      {/* PHẦN BỔ SUNG: THÀNH TỰU, THÀNH TÍCH & CHỨNG CHỈ BỔ TRỢ             */}
-      {/* ================================================================= */}
-      <div className="w-full bg-white p-6 rounded-xl border border-[#e5e7eb] shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-[#1f2937]">
-              Thành tựu, Thành tích & Chứng chỉ bổ trợ
-            </h3>
-            <p className="text-[13px] text-[#4b5563] mt-0.5">
-              Khai báo các giải thưởng cuộc thi, học bổng, chứng chỉ chuyên môn hoặc thành tích nổi bật để làm điểm cộng đánh giá hồ sơ.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleOpenAchievementModal(null)}
-            className="px-4 py-2 bg-[#003087] hover:bg-[#002266] text-white rounded-xl text-sm font-bold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <span>+ Thêm thành tựu</span>
-          </button>
-        </div>
-
-        {achievementToast && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-            {achievementToast}
-          </div>
-        )}
-
-        {achievements.length === 0 ? (
-          <div className="p-6 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center space-y-1.5">
-            <div className="text-sm font-bold text-[#1f2937]">Chưa có thành tựu / chứng chỉ bổ trợ nào</div>
-            <p className="text-xs text-[#4b5563]">
-              Nhấn "+ Thêm thành tựu" để bổ sung giải thưởng, chứng chỉ kỹ năng hoặc hoạt động nổi bật của bạn.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {achievements.map(item => (
-              <div key={item.id} className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] flex flex-col justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ebf3ff] text-[#003087] border border-[#bfdbfe]">
-                      {item.category || 'Thành tựu'}
-                    </span>
-                    <span className="text-[11.5px] font-bold text-[#4b5563]">
-                      {item.year || '—'}
-                    </span>
-                  </div>
-                  <h4 className="text-[14.5px] font-bold text-[#1f2937]">{item.title}</h4>
-                  {item.issuer && (
-                    <div className="text-[12.5px] text-[#003087] font-semibold">
-                      Đơn vị cấp: {item.issuer}
-                    </div>
-                  )}
-                  {item.description && (
-                    <p className="text-[12.5px] text-[#4b5563] leading-relaxed">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-2.5 border-t border-[#e5e7eb] flex items-center justify-between gap-2 flex-wrap">
-                  {item.proofLink ? (
-                    <a
-                      href={window.ApiClient?.sanitizeExternalUrl ? window.ApiClient.sanitizeExternalUrl(item.proofLink) : item.proofLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-bold text-[#003087] hover:underline"
-                    >
-                      Xem minh chứng ↗
-                    </a>
-                  ) : (
-                    <span className="text-[11.5px] text-[#4b5563] italic">Không có link minh chứng</span>
-                  )}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAchievementModal(item)}
-                      className="px-2.5 py-1 rounded-lg border border-[#003087] text-[#003087] hover:bg-[#ebf3ff] text-xs font-bold cursor-pointer"
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteAchievement(item.id)}
-                      className="px-2.5 py-1 rounded-lg border border-[#fecaca] text-[#dc2626] hover:bg-[#fef2f2] text-xs font-bold cursor-pointer"
-                    >
-                      Xóa
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* MODAL: CHỈNH SỬA GPA (HỆ 10) CÓ CAM KẾT */}
       {isGpaModalOpen && (
