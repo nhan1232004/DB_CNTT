@@ -131,6 +131,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
     note: ''
   });
   const [inspectingStudentProfile, setInspectingStudentProfile] = React.useState(null);
+  const [confirmSelectApplicantModal, setConfirmSelectApplicantModal] = React.useState(null);
 
   const handleOpenStudentProfileModal = ({ studentId, studentName, classId = '', cvLink = '' }) => {
     const sid = String(studentId || '').trim().toUpperCase();
@@ -896,10 +897,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
   // Xác nhận chọn 1 sinh viên cho task -> tự động đóng task không nhận thêm người nữa
   const handleSelectFreelanceApplicant = async (job, applicant) => {
     if (!job || !applicant) return;
-    const confirmed = window.confirm(
-      `Xác nhận chọn sinh viên ${applicant.studentName} (${applicant.studentId}) cho công việc "${job.title}"?\n\nSau khi xác nhận, công việc sẽ tự động ĐÓNG lại và không nhận thêm ứng tuyển mới.`
-    );
-    if (!confirmed) return;
+    setConfirmSelectApplicantModal(null);
 
     const selectedInfo = {
       studentId: applicant.studentId,
@@ -3324,7 +3322,7 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                                   {canSelectThis && (
                                     <button
                                       type="button"
-                                      onClick={() => handleSelectFreelanceApplicant(selectedFreelanceJob, app)}
+                                      onClick={() => setConfirmSelectApplicantModal({ job: selectedFreelanceJob, applicant: app })}
                                       className="px-3 py-1 rounded-lg bg-[#003087] hover:bg-[#002266] text-white text-[11.5px] font-bold transition cursor-pointer"
                                     >
                                       Chọn sinh viên này
@@ -3629,6 +3627,64 @@ const BulletinPage = ({ currentUser, activeSemester, onSemesterChange, onNavigat
                 className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-xs font-bold cursor-pointer"
               >
                 Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 12. MODAL POPUP: XÁC NHẬN CHỌN SINH VIÊN CHO VIỆC TÌM NGƯỜI */}
+      {confirmSelectApplicantModal && (
+        <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#e5e7eb] shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 safe-bottom">
+            <div className="flex items-start justify-between gap-3 border-b border-[#e5e7eb] pb-3">
+              <div>
+                <h3 className="text-[16px] font-bold text-[#003087]">
+                  Xác nhận chọn sinh viên
+                </h3>
+                <p className="text-xs text-[#4b5563] mt-0.5">
+                  Vui lòng kiểm tra trước khi giao việc
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmSelectApplicantModal(null)}
+                className="text-[#1f2937] hover:text-[#dc2626] font-bold p-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-[13px] text-[#1f2937]">
+              <div className="p-3.5 rounded-xl bg-[#ebf3ff] border border-[#bfdbfe] space-y-1">
+                <div className="text-xs text-[#4b5563]">Sinh viên được chọn:</div>
+                <div className="font-bold text-[#003087] text-[14.5px]">
+                  {confirmSelectApplicantModal.applicant?.studentName} ({confirmSelectApplicantModal.applicant?.studentId})
+                </div>
+                <div className="text-xs text-[#1f2937]">
+                  Công việc: <strong>{confirmSelectApplicantModal.job?.title}</strong>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#4b5563] leading-relaxed">
+                Sau khi bấm <strong>Đồng ý</strong>, hệ thống sẽ xác nhận giao việc cho sinh viên này và <strong>tự động đóng công việc</strong>, không nhận thêm ứng tuyển mới.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e7eb]">
+              <button
+                type="button"
+                onClick={() => setConfirmSelectApplicantModal(null)}
+                className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-[#1f2937] hover:bg-slate-50 text-xs font-bold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectFreelanceApplicant(confirmSelectApplicantModal.job, confirmSelectApplicantModal.applicant)}
+                className="px-5 py-2 rounded-xl bg-[#003087] hover:bg-[#002266] text-white text-xs font-bold cursor-pointer shadow-xs"
+              >
+                Đồng ý
               </button>
             </div>
           </div>
